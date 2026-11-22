@@ -72,19 +72,21 @@
     "@adaptive-ds/git-store": "link:@adaptive-ds/git-store",
     "@adaptive-ds/mdi": "^0.1.2",
     "@adaptive-ds/result": "^0.6.0",
-    "@adaptive-ds/solid-ui": "^0.19.1",
-    "@corvu/popover": "^0.2.0",
+    "@corvu-next/dialog": "^0.1.5",
+    "@corvu-next/popover": "0.1.5",
+    "@corvu-next/utils": "0.1.4",
     "@earendil-works/pi-tui": "^0.87.1",
     "@formkit/drag-and-drop": "^0.6.1",
     "@libsql/client": "^0.17.3",
-    "@solidjs/router": "^1.0.0",
+    "@solid-primitives/scheduled": "^2.0.0",
+    "@solidjs/router": "2.0.0",
+    "@solidjs/web": "^2.0.1",
     "@stricli/core": "^1.3.0",
     "@tanstack/ai": "0.45.1",
     "@tanstack/ai-client": "0.23.2",
     "@tanstack/ai-openai": "0.19.0",
-    "@tanstack/ai-solid": "0.16.2",
-    "@tanstack/ai-solid-ui": "^0.7.15",
-    "@tanstack/solid-hotkeys": "^0.10.0",
+    "@tanstack/hotkeys": "0.8.0",
+    "@tanstack/solid-router": "2.0.0-rc.10",
     "cn": "^0.2.4",
     "colorjs.io": "^0.7.1",
     "drizzle-orm": "0.45.2",
@@ -92,24 +94,25 @@
     "idb": "^8.0.3",
     "micromark": "^4.0.2",
     "oauth4webapi": "^3.8.7",
-    "solid-js": "^1.9.12",
+    "solid-js": "^2.0.1",
     "valibot": "^1.3.1",
     "yaml": "^2.9.0"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6.4",
     "@playwright/test": "1.62.1",
+    "@solidjs/vite-plugin": "^3.0.1",
     "@tailwindcss/vite": "^4.3.3",
     "@types/bun": "^1.3.14",
     "drizzle-kit": "0.31.10",
     "fake-indexeddb": "^6.2.5",
     "tailwindcss": "^4.3.3",
     "typescript": "^6.0.3",
-    "vite": "^8.2.1",
-    "vite-plugin-solid": "^2.11.14"
+    "vite": "^8.2.1"
   },
   "overrides": {
-    "@tanstack/openai-base": "0.9.14"
+    "@tanstack/openai-base": "0.9.14",
+    "solid-js": "^2.0.1"
   },
   "author": {
     "name": "David Siewert",
@@ -118,5 +121,14 @@
   "funding": {
     "type": "individual",
     "url": "https://github.com/sponsors/david1gp"
+  },
+  "patchedDependencies": {
+    "@corvu-next/dialog@0.1.4": "patches/@corvu-next%2Fdialog@0.1.4.patch",
+    "@corvu-next/dismissible@0.1.4": "patches/@corvu-next%2Fdismissible@0.1.4.patch",
+    "@corvu-next/focus-trap@0.1.4": "patches/@corvu-next%2Ffocus-trap@0.1.4.patch",
+    "@corvu-next/popover@0.1.5": "patches/@corvu-next%2Fpopover@0.1.5.patch",
+    "@corvu-next/presence@0.1.4": "patches/@corvu-next%2Fpresence@0.1.4.patch",
+    "@corvu-next/prevent-scroll@0.1.4": "patches/@corvu-next%2Fprevent-scroll@0.1.4.patch",
+    "@corvu-next/utils@0.1.4": "patches/@corvu-next%2Futils@0.1.4.patch"
   }
 }

@@ -1,7 +1,7 @@
 import { resolve } from "node:path"
+import solid from "@solidjs/vite-plugin"
 import tailwindcss from "@tailwindcss/vite"
 import { defineConfig, loadEnv } from "vite"
-import solid from "vite-plugin-solid"
 import { oidcCallbackPathResolve } from "./src/configuration/oidcCallbackPathResolve.js"
 import { oidcCallbackProxyContextResolve } from "./src/configuration/oidcCallbackProxyContextResolve.js"
 
@@ -13,31 +13,13 @@ export default defineConfig(({ mode }) => {
   const apiPort = Number(env.PORT ?? 6001)
   const uiPort = Number(env.UI_PORT ?? 6000)
   const oidcCallbackPath = oidcCallbackPathResolve(env)
-  const solidRuntime = mode === "development" ? "solid-js/dist/dev.js" : "solid-js/dist/solid.js"
-  const solidStoreRuntime = mode === "development" ? "solid-js/store/dist/dev.js" : "solid-js/store/dist/store.js"
 
   return {
     plugins: [solid(), tailwindcss()],
     resolve: {
+      dedupe: ["solid-js", "@solidjs/web"],
       alias: [
         { find: "#ui", replacement: solidUiRoot },
-        {
-          find: "@adaptive-ds/solid-ui/static/badge/Badge",
-          replacement: resolve(solidUiRoot, "static/badge/Badge.tsx"),
-        },
-        {
-          find: "@adaptive-ds/solid-ui/static/badge/badgeCva",
-          replacement: resolve(solidUiRoot, "static/badge/badgeCva.tsx"),
-        },
-        {
-          find: "@adaptive-ds/solid-ui/utils/createSignalObject",
-          replacement: resolve(solidUiRoot, "utils/createSignalObject.ts"),
-        },
-        { find: /^solid-js$/, replacement: resolve(dependenciesRoot, solidRuntime) },
-        { find: /^solid-js\/dist\/solid\.js$/, replacement: resolve(dependenciesRoot, solidRuntime) },
-        { find: /^solid-js\/web$/, replacement: resolve(dependenciesRoot, "solid-js/web/dist/web.js") },
-        { find: /^solid-js\/store$/, replacement: resolve(dependenciesRoot, solidStoreRuntime) },
-        { find: /^@corvu\/popover$/, replacement: resolve(dependenciesRoot, "@corvu/popover") },
         {
           find: /^decode-named-character-reference$/,
           replacement: resolve(dependenciesRoot, "decode-named-character-reference/index.js"),
