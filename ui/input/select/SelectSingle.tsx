@@ -1,4 +1,4 @@
-import Popover from "@corvu/popover"
+import Popover from "@corvu-next/popover"
 import { mdiCheck } from "@adaptive-ds/mdi/mdiCheck.js"
 import { For, Show } from "solid-js"
 import type { SelectSingleEntry, SelectSingleGroupEntry } from "#ui/input/select/SelectSingleEntry.js"

@@ -1,4 +1,4 @@
-import Dialog from "@corvu/dialog"
+import Dialog from "@corvu-next/dialog"
 import { mdiCookie } from "@adaptive-ds/mdi/mdiCookie.js"
 import { mdiShieldCheckOutline } from "@adaptive-ds/mdi/mdiShieldCheckOutline.js"
 import { createSignal, For, onCleanup, onSettled, Show } from "solid-js"
