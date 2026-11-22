@@ -1,5 +1,5 @@
 import { useNavigate } from "@solidjs/router"
-import { onCleanup, onMount } from "solid-js"
+import { onCleanup, onSettled } from "solid-js"
 import type { ProjectRegistryState } from "../project/ui/projectRegistryState.js"
 import { commandMenuActionDispatch } from "./commandMenuActionDispatch.js"
 import type { CommandMenuItem } from "./commandMenuItem.js"
@@ -39,7 +39,7 @@ export function commandMenuDialogStateCreate(
     navigate(item.href)
   }
 
-  onMount(() => {
+  onSettled(() => {
     const keydown = (event: KeyboardEvent) => {
       if (!(event.ctrlKey || event.metaKey) || event.altKey || event.shiftKey || event.key.toLowerCase() !== "k") return
       if (event.isComposing || event.keyCode === 229) return

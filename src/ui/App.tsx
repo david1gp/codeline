@@ -1,5 +1,4 @@
 import { A } from "@solidjs/router"
-import type { JSX } from "solid-js"
 import { For, Show } from "solid-js"
 import { ButtonIcon } from "#ui/interactive/button/ButtonIcon.jsx"
 import { ButtonIconOnly } from "#ui/interactive/button/ButtonIconOnly.jsx"
@@ -24,6 +23,7 @@ import { primaryNavigationStateCreate } from "./primaryNavigationStateCreate.js"
 import { PwaStatusActions } from "./pwa/PwaStatusActions.js"
 import { pwaStatusContext } from "./pwa/pwaStatusContext.js"
 import { urlSettings } from "./settings_url/urlSettings.js"
+import { type JSX } from "@solidjs/web";
 
 export function App(props: {
   applicationShell?: ReturnType<typeof applicationShellStateCreate>

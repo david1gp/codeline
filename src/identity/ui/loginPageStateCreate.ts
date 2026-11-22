@@ -1,6 +1,6 @@
 import { createSignalObject } from "@adaptive-ds/solid-ui/utils/createSignalObject"
 import { useLocation } from "@solidjs/router"
-import { onCleanup, onMount } from "solid-js"
+import { onCleanup, onSettled } from "solid-js"
 import * as v from "valibot"
 import type { AuthProvidersResponse } from "../api/authProvidersResponseSchema.js"
 import { authProvidersResponseSchema } from "../api/authProvidersResponseSchema.js"
@@ -45,7 +45,7 @@ export function loginPageStateCreate(options: LoginPageStateOptions = {}) {
     }
   }
 
-  onMount(() => void load())
+  onSettled(() => void load())
   onCleanup(() => controller?.abort())
 
   return {

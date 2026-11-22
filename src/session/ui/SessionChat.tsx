@@ -1,4 +1,4 @@
-import { For, type JSX, Show } from "solid-js"
+import { For, Show } from "solid-js"
 import { MessageBody } from "../../message/ui/MessageBody.js"
 import { ProviderModelSelector } from "../../providers/ui/ProviderModelSelector.js"
 import type { providerModelSelectorStateCreate } from "../../providers/ui/providerModelSelectorStateCreate.js"
@@ -7,6 +7,7 @@ import { SessionTargetSelector } from "./SessionTargetSelector.js"
 import { sessionChatPendingMessagesCreate } from "./sessionChatPendingMessagesCreate.js"
 import type { SessionChatState } from "./sessionChatStateCreate.js"
 import type { SessionTargetSelectorState } from "./sessionTargetSelectorStateCreate.js"
+import { type JSX } from "@solidjs/web";
 
 export function SessionChat(props: {
   /** Full-height composer used by the creation surface, so the draft owns the pane. */

@@ -1,5 +1,5 @@
 import { createSignalObject } from "@adaptive-ds/solid-ui/utils/createSignalObject"
-import { onCleanup, onMount } from "solid-js"
+import { onCleanup, onSettled } from "solid-js"
 import * as v from "valibot"
 import { applicationIcon } from "./applicationIcon.js"
 
@@ -87,7 +87,7 @@ const themeLabels: Record<ThemeVariant, string> = {
 }
 
 export function themeSwitcherStateCreate() {
-  onMount(() => {
+  onSettled(() => {
     const stored = localStorage.getItem(themeLocalStorageKey)
     const result = v.safeParse(themeSchema, stored)
     themeSet(result.success ? result.output : themeVariant.os, false)

@@ -1,4 +1,4 @@
-import { createComponent, ssrElement } from "solid-js/web"
+import { createComponent, ssrElement } from "@solidjs/web"
 
 /**
  * JSX runtime shim for `bun test`.

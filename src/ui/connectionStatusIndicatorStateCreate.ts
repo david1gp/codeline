@@ -1,5 +1,5 @@
 import { createSignalObject } from "@adaptive-ds/solid-ui/utils/createSignalObject"
-import { createMemo, onCleanup, onMount } from "solid-js"
+import { createMemo, onCleanup, onSettled } from "solid-js"
 import { connectionDisconnectedDurationFormat } from "./connectionDisconnectedDurationFormat.js"
 import { connectionStatusIconResolve } from "./connectionStatusIconResolve.js"
 import { connectionStatusKind } from "./connectionStatusKind.js"
@@ -13,7 +13,7 @@ export function connectionStatusIndicatorStateCreate(input: {
   const popover = createSignalObject(false)
   const now = createSignalObject(Date.now())
 
-  onMount(() => {
+  onSettled(() => {
     const tick = window.setInterval(() => now.set(Date.now()), 1000)
     onCleanup(() => window.clearInterval(tick))
   })

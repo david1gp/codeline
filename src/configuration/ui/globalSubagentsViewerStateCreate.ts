@@ -1,5 +1,5 @@
 import { createSignalObject } from "@adaptive-ds/solid-ui/utils/createSignalObject"
-import { onMount } from "solid-js"
+import { onSettled } from "solid-js"
 import type { ProviderApiAgentsResponse } from "../../providers/api/providerApiAgentsResponseSchema.js"
 import { providerAgentsClientCreate } from "../../providers/client/providerAgentsClientCreate.js"
 
@@ -15,7 +15,7 @@ export function globalSubagentsViewerStateCreate(client = providerAgentsClientCr
     else error.set(result.errorMessage)
     loading.set(false)
   }
-  onMount(() => {
+  onSettled(() => {
     void load()
   })
   return { agents: () => agents.get(), loading: () => loading.get(), error: () => error.get(), load }

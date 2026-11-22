@@ -1,5 +1,5 @@
 import { createSignalObject } from "@adaptive-ds/solid-ui/utils/createSignalObject"
-import { onCleanup, onMount } from "solid-js"
+import { onCleanup, onSettled } from "solid-js"
 import { globalResourceClientCreate, type GlobalResourceKind } from "../client/globalResourceClientCreate.js"
 
 type Client = ReturnType<typeof globalResourceClientCreate>
@@ -133,7 +133,7 @@ export function globalResourceEditorStateCreate(
     if (remaining[0]) await entrySelect(remaining[0], true)
   }
 
-  onMount(() => {
+  onSettled(() => {
     void listLoad()
   })
   onCleanup(() => {

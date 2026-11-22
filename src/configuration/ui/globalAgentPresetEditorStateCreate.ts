@@ -1,5 +1,5 @@
 import { createSignalObject } from "@adaptive-ds/solid-ui/utils/createSignalObject"
-import { onMount } from "solid-js"
+import { onSettled } from "solid-js"
 import { dragAndDrop, parents, tearDown } from "@formkit/drag-and-drop"
 import { onCleanup } from "solid-js"
 import { globalAgentPresetClientCreate } from "../client/globalAgentPresetClientCreate.js"
@@ -516,7 +516,7 @@ export function globalAgentPresetEditorStateCreate(
     if (!error.get()) newResource.set("")
   }
 
-  onMount(() => {
+  onSettled(() => {
     void load()
   })
   return {

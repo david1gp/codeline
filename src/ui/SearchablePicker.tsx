@@ -1,9 +1,10 @@
-import { For, type JSX, Show } from "solid-js"
+import { For, Show } from "solid-js"
 import { Input } from "#ui/input/input/Input.jsx"
 import { Icon } from "#ui/static/icon/Icon.jsx"
 import { applicationIcon } from "./applicationIcon.js"
 import type { SearchablePickerItem } from "./searchablePickerItem.js"
 import { searchablePickerStateCreate } from "./searchablePickerStateCreate.js"
+import { type JSX } from "@solidjs/web";
 
 export function SearchablePicker<T extends SearchablePickerItem>(props: {
   active?: boolean

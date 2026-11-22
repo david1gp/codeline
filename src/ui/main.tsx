@@ -1,4 +1,4 @@
-import { render } from "solid-js/web"
+import { render } from "@solidjs/web"
 import { browserDiagnosticsInstall } from "./diagnostics/browserDiagnosticsInstall.js"
 import { UiRouter } from "./UiRouter.js"
 import "./tailwind.css"

@@ -1,4 +1,4 @@
-import { onCleanup, onMount } from "solid-js"
+import { onCleanup, onSettled } from "solid-js"
 import type { EventFeedSourceFactory } from "../events/client/eventFeedSourceFactory.js"
 import { streamEventSourceCreate } from "../stream/client/streamEventSourceCreate.js"
 import { applicationShellStateCreate } from "./applicationShellStateCreate.js"
@@ -36,7 +36,7 @@ export function signedInApplicationStateCreate(options: SignedInApplicationState
     reconciliation: eventFeedReconciliationCreate({ fetch: fetcher }),
   })
 
-  onMount(() => {
+  onSettled(() => {
     const browserOffline = () => eventFeed.offline()
     const browserOnline = () => eventFeed.online()
     window.addEventListener("offline", browserOffline)

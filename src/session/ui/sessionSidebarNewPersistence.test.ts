@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test"
-import { createComponent, createRoot, type JSX } from "solid-js"
+import { createComponent, createRoot } from "solid-js"
 import { applicationAccountContext } from "../../ui/applicationAccountContext.js"
 import type { SessionListState } from "./sessionListStateCreate.js"
 import { sessionSidebarNewModeRead } from "./sessionSidebarNewModeRead.js"
@@ -9,6 +9,7 @@ import { sessionSidebarNewOrderRead } from "./sessionSidebarNewOrderRead.js"
 import { sessionSidebarNewOrderStorageKey } from "./sessionSidebarNewOrderStorageKey.js"
 import { sessionSidebarNewOrderWrite } from "./sessionSidebarNewOrderWrite.js"
 import { sessionSidebarNewStateCreate } from "./sessionSidebarNewStateCreate.js"
+import { type JSX } from "@solidjs/web";
 
 function memoryStorage() {
   const values = new Map<string, string>()

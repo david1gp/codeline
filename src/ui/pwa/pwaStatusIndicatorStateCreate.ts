@@ -1,5 +1,5 @@
 import { createSignalObject } from "@adaptive-ds/solid-ui/utils/createSignalObject"
-import { onCleanup, onMount } from "solid-js"
+import { onCleanup, onSettled } from "solid-js"
 import { pwaBrowserStatusResolve } from "./pwaBrowserStatusResolve.js"
 import type { PwaInstallPromptEvent } from "./pwaInstallPromptEvent.js"
 import { pwaServiceWorkerRegister } from "./pwaServiceWorkerRegister.js"
@@ -14,7 +14,7 @@ export function pwaStatusIndicatorStateCreate(options: { initialOnline?: boolean
   const installPrompt = createSignalObject<PwaInstallPromptEvent | undefined>(undefined)
   const registration = createSignalObject<ServiceWorkerRegistration | undefined>(undefined)
 
-  onMount(() => {
+  onSettled(() => {
     const setOnline = () => {
       online.set(true)
       offlineSince.set(undefined)

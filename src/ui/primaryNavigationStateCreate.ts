@@ -1,5 +1,5 @@
 import { useLocation, useNavigate } from "@solidjs/router"
-import { onCleanup, onMount, useContext } from "solid-js"
+import { onCleanup, onSettled, useContext } from "solid-js"
 import { urlNotes } from "../note/note_url/urlNote.js"
 import { sessionDrawerContext } from "../session/ui/sessionDrawerContext.js"
 import { sessionSidebarDestinationResolve } from "../session/ui/sessionSidebarDestinationResolve.js"
@@ -40,7 +40,7 @@ export function primaryNavigationStateCreate() {
     pendingCommandIntent.set(intent)
     navigate(urlSessions(), { scroll: false })
   }
-  onMount(() => {
+  onSettled(() => {
     const keydown = (event: KeyboardEvent) => {
       if (!commandShortcutMatch(event)) return
       event.preventDefault()

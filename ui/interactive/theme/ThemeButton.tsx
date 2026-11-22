@@ -1,4 +1,4 @@
-import { onCleanup, onMount } from "solid-js"
+import { onCleanup, onSettled } from "solid-js"
 import { ButtonIconOnly } from "#ui/interactive/button/ButtonIconOnly.jsx"
 import { buttonVariant } from "#ui/interactive/button/buttonCva.js"
 import type { ThemeButtonText } from "#ui/interactive/theme/ThemeButtonText.js"
@@ -20,7 +20,7 @@ export function ThemeButton(p: ThemeButtonProps) {
 
   const texts = p.texts ?? themeButtonTextDefault
 
-  onMount(() => {
+  onSettled(() => {
     themeInit()
     window.addEventListener("keydown", handleGlobalKeyDown)
     onCleanup(() => window.removeEventListener("keydown", handleGlobalKeyDown))
