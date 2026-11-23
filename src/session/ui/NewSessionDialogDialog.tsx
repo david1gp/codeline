@@ -2,7 +2,7 @@ import { mdiClose } from "@adaptive-ds/mdi/mdiClose.js"
 import Dialog from "@corvu-next/dialog"
 import { createSignal } from "solid-js"
 import { classesDisabledDirectly } from "#ui/classes/classesDisabledDirectly.js"
-import { type ButtonCvaProps, buttonCva1, buttonCvaIconOnly, buttonVariant } from "#ui/interactive/button/buttonCva.js"
+import { type ButtonCvaProps, buttonCva2, buttonCvaIconOnly, buttonVariant } from "#ui/interactive/button/buttonCva.js"
 import { buttonIconCva } from "#ui/interactive/button/buttonIconCva.js"
 import { classesButtonClickAnimation } from "#ui/interactive/button/classesButtonClickAnimation.js"
 import type { CorcuDialogTexts } from "#ui/interactive/dialog/CorcuDialogTexts.js"
@@ -40,12 +40,7 @@ export function NewSessionDialogDialog(p: NewSessionDialogDialogProps) {
     <Dialog initialFocusEl={p.initialFocusEl} finalFocusEl={trigger()} open={p.open} onOpenChange={p.onOpenChange}>
       <Dialog.Trigger
         ref={setTrigger}
-        class={buttonCva1(
-          p.variant ?? buttonVariant.ghost,
-          classesButtonClickAnimation,
-          p.disabled && classesDisabledDirectly,
-          p.class,
-        )}
+        class={buttonCva2(p.variant, classesButtonClickAnimation, p.disabled && classesDisabledDirectly, p.class)}
       >
         {p.icon && <Icon path={p.icon} class={buttonIconCva(p.variant, p.buttonChildren && "mr-2", p.iconClass)} />}
         {p.buttonChildren}

@@ -33,7 +33,6 @@ export const ButtonIcon: Component<ButtonIconProps> = (p) => {
     "validationVariant",
     "validationIcon",
     "variant",
-    "size",
     "class",
     "disabled",
     "onClick",
@@ -55,7 +54,6 @@ export const ButtonIcon: Component<ButtonIconProps> = (p) => {
         p.class,
       )}
       variant={p.validationMessage ? p.validationVariant : p.variant}
-      size={p.size}
       onClick={onClick2}
       disabled={p.disabled}
       aria-disabled={p.isLoading || !!p.validationMessage ? "true" : "false"}

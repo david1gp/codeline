@@ -26,7 +26,6 @@ export const ButtonIconOnly: Component<ButtonIconOnlyProps> = (p) => {
   const rest = omit(
     p,
     "variant",
-    "size",
     "class",
     "isLoading",
     "title",

@@ -40,7 +40,6 @@ export function CorvuDialog(p: CorvuDialogProps) {
         class={[
           buttonCva2(
             p.variant,
-            p.size,
             classesButtonClickAnimation,
             (p.disabled || p.isDisabled?.()) && classesDisabledDirectly,
             typeof p.class === "string" ? p.class : undefined,

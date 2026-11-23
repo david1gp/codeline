@@ -1,5 +1,5 @@
 import Popover from "@corvu-next/popover"
-import { buttonCva1, buttonVariant } from "#ui/interactive/button/buttonCva.js"
+import { buttonCva2, buttonVariant } from "#ui/interactive/button/buttonCva.js"
 import { classesButtonClickAnimation } from "#ui/interactive/button/classesButtonClickAnimation.js"
 import { classesPopoverContentMerge } from "#ui/interactive/popover/classesPopoverContent.js"
 import { Icon } from "#ui/static/icon/Icon.jsx"
@@ -29,7 +29,7 @@ export function SessionProjectPopover(props: {
     >
       <Popover.Trigger
         ref={state.triggerRef}
-        class={buttonCva1(
+        class={buttonCva2(
           buttonVariant.none,
           classesButtonClickAnimation,
           "!w-full !justify-between !rounded-md !border !border-line !bg-surface !px-2 !py-1.5 !text-xs !text-foreground font-normal",

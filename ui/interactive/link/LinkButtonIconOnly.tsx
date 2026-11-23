@@ -5,11 +5,24 @@ import { buttonIconCva } from "#ui/interactive/button/buttonIconCva.js"
 import { classesButtonClickAnimation } from "#ui/interactive/button/classesButtonClickAnimation.js"
 import type { ButtonAnchorProps } from "#ui/interactive/link/LinkButtonProps.jsx"
 import { Icon } from "#ui/static/icon/Icon.jsx"
+import { classMerge } from "#ui/utils/classMerge.js"
 import { isLoading } from "#ui/utils/MayHaveIsLoading.js"
 
 /** Shared styled icon-only button-anchor; base for both link variants. */
 function ButtonIconOnlyAnchor(p: ButtonAnchorProps) {
-  const rest = omit(p, "class", "variant", "size", "newTab", "isLoading", "icon", "iconRight", "iconClass", "children", "target", "rel")
+  const rest = omit(
+    p,
+    "class",
+    "variant",
+    "newTab",
+    "isLoading",
+    "icon",
+    "iconRight",
+    "iconClass",
+    "children",
+    "target",
+    "rel",
+  )
   return (
     <a
       class={buttonCvaIconOnly(
@@ -18,7 +31,7 @@ function ButtonIconOnlyAnchor(p: ButtonAnchorProps) {
         false,
         classesButtonClickAnimation,
         "break-all", // line breaks for long links
-        p.class,
+        classMerge(p.class),
       )}
       target={p.newTab ? "_blank" : p.target}
       rel={p.newTab ? "noopener noreferrer" : p.rel}
