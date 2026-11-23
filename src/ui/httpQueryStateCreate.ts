@@ -2,14 +2,17 @@ import type { Result } from "@adaptive-ds/result"
 import { createEffect, createMemo, onCleanup, untrack } from "solid-js"
 import type { ApiEtag } from "../api/schema/apiEtagSchema.js"
 import type { ApiRevision } from "../api/schema/apiRevisionSchema.js"
-import { httpQueryCacheCreate } from "./httpQueryCacheCreate.js"
+import type { httpQueryCacheCreate } from "./httpQueryCacheCreate.js"
 import { signalObjectCreate } from "./signalObjectCreate.js"
 
-type HttpQueryStatus = "complete" | "error" | "idle" | "unknown"
-
 type HttpQueryLoadResponse<T> = { data: T; etag: ApiEtag; revision: ApiRevision; status: 200 } | { status: 304 }
-
 type HttpQueryCache = ReturnType<typeof httpQueryCacheCreate>
+type HttpQueryRequest = { key: string | undefined; version: number }
+type HttpQueryOutcome<T> = {
+  request: HttpQueryRequest
+  data: T | undefined
+  error?: string
+}
 
 type HttpQueryStateOptions<T> = {
   cache?: HttpQueryCache
@@ -30,131 +33,86 @@ function httpQueryLoadResponseResolve<T>(value: T | HttpQueryLoadResponse<T>): H
   return value as HttpQueryLoadResponse<T>
 }
 
-/**
- * Loading/error/retry/refresh envelope around a one-shot typed HTTP read, so UI
- * state creators keep the same status contract they had with reactive queries.
- * Data is retained across a refresh of the same key so callers can distinguish
- * a first load from a background revalidation, and cleared when the key changes
- * so a new selection never renders the previous subject's rows.
- */
+/** Retains data across revalidation, but never presents one key's result or status under another key. */
 export function httpQueryStateCreate<T>(options: HttpQueryStateOptions<T>) {
-  const data = signalObjectCreate<T | undefined>(undefined)
-  const status = signalObjectCreate<HttpQueryStatus>("unknown")
-  const errorMessage = signalObjectCreate<string | undefined>(undefined)
   const version = signalObjectCreate(0)
   const activeKey = createMemo(() => ((options.enabled?.() ?? true) ? options.key() : undefined))
-  const resultKey = signalObjectCreate<string | undefined>(undefined)
+  const activeRequest = createMemo<HttpQueryRequest>(() => ({
+    key: activeKey(),
+    version: version.get(),
+  }))
+  const outcome = signalObjectCreate<HttpQueryOutcome<T> | undefined>(undefined)
   const currentStatus = createMemo(() => {
-    const key = activeKey()
-    if (key === undefined) return "idle"
-    return resultKey.get() === key ? status.get() : "unknown"
+    const request = activeRequest()
+    if (request.key === undefined) return "idle"
+    const value = outcome.get()
+    if (value?.request !== request) return "unknown"
+    return value.error === undefined ? "complete" : "error"
   })
   const currentData = createMemo(() => {
-    const key = activeKey()
+    const { key } = activeRequest()
     if (key === undefined) return undefined
-    return resultKey.get() === key ? data.get() : options.cache?.get<T>(key)?.data
+    const value = outcome.get()
+    return value?.request.key === key ? value.data : options.cache?.get<T>(key)?.data
   })
-  let controller: AbortController | undefined
-  let loadedKey: string | undefined
-  let activeLoad: Promise<void> | undefined
+
+  let disposed = false
   let pendingRefresh: { promise: Promise<void>; resolve: () => void } | undefined
-
-  createEffect(
-    () => [activeKey(), version.get()] as const,
-    ([key]) => {
-      controller?.abort()
-      controller = undefined
-      resultKey.set(key)
-
-      if (key !== loadedKey) {
-        const cached = key === undefined ? undefined : options.cache?.get<T>(key)
-        data.set(() => cached?.data)
-        loadedKey = key
+  createEffect(activeRequest, (request) => {
+    const requested = pendingRefresh
+    pendingRefresh = undefined
+    const { key } = request
+    if (key === undefined) {
+      requested?.resolve()
+      return
+    }
+    const controller = new AbortController()
+    const cached = options.cache?.get<T>(key)
+    const previous = untrack(currentData)
+    const finish = () => requested?.resolve()
+    const publish = (data: T | undefined, error?: string) => {
+      if (!controller.signal.aborted) outcome.set({ request, data, error })
+    }
+    const load = async () => {
+      try {
+        const result = await options.load(key, controller.signal, cached)
+        if (controller.signal.aborted) return
+        if (!result.success) {
+          publish(previous, result.errorMessage)
+          return
+        }
+        const response = httpQueryLoadResponseResolve(result.data)
+        if (response?.status === 304) {
+          if (cached === undefined) publish(previous, "The conditional response has no cached representation.")
+          else publish(cached.data)
+          return
+        }
+        if (response?.status === 200) {
+          const replaced = options.cache?.replace(key, response)
+          publish(replaced === false ? (options.cache?.get<T>(key)?.data ?? previous) : response.data)
+          return
+        }
+        publish(result.data as T)
+      } catch {
+        publish(previous, "The request failed.")
+      } finally {
+        finish()
       }
-
-      const requestedRefresh = pendingRefresh
-      pendingRefresh = undefined
-
-      if (key === undefined) {
-        // A disabled or keyless query has no read in flight, so it reports idle
-        // instead of loading and callers never render an indefinite spinner.
-        status.set("idle")
-        errorMessage.set(undefined)
-        data.set(undefined)
-        requestedRefresh?.resolve()
-        return
-      }
-
-      const active = new AbortController()
-      controller = active
-      status.set("unknown")
-      errorMessage.set(undefined)
-
-      const cached = options.cache?.get<T>(key)
-      if (cached !== undefined) data.set(() => cached.data)
-      let resolveCompletion!: () => void
-      const completion = requestedRefresh?.promise ?? new Promise<void>((resolve) => (resolveCompletion = resolve))
-      if (requestedRefresh !== undefined) resolveCompletion = requestedRefresh.resolve
-      activeLoad = completion
-      const finish = (): void => {
-        if (activeLoad === completion) activeLoad = undefined
-        resolveCompletion()
-      }
-      void untrack(() => options.load(key, active.signal, cached))
-        .then((result) => {
-          if (active.signal.aborted) return
-          if (!result.success) {
-            status.set("error")
-            errorMessage.set(result.errorMessage)
-            return
-          }
-
-          const response = httpQueryLoadResponseResolve(result.data)
-          if (response?.status === 304) {
-            if (cached === undefined) {
-              status.set("error")
-              errorMessage.set("The conditional response has no cached representation.")
-              return
-            }
-            data.set(() => cached.data)
-            errorMessage.set(undefined)
-            status.set("complete")
-            return
-          }
-
-          if (response?.status === 200) {
-            const replaced = options.cache?.replace(key, response)
-            if (replaced === false) {
-              const current = options.cache?.get<T>(key)
-              if (current !== undefined) data.set(() => current.data)
-              errorMessage.set(undefined)
-              status.set("complete")
-              return
-            }
-            data.set(() => response.data)
-          } else {
-            data.set(() => result.data as T)
-          }
-          errorMessage.set(undefined)
-          status.set("complete")
-        })
-        .catch(() => {
-          if (!active.signal.aborted) {
-            status.set("error")
-            errorMessage.set("The request failed.")
-          }
-        })
-        .finally(finish)
-    },
-  )
+    }
+    void untrack(load)
+    return () => {
+      controller.abort()
+      finish()
+    }
+  })
 
   onCleanup(() => {
-    controller?.abort()
+    disposed = true
     pendingRefresh?.resolve()
     pendingRefresh = undefined
   })
-
   const reload = (): Promise<void> => {
+    if (disposed) return Promise.resolve()
     if (pendingRefresh !== undefined) return pendingRefresh.promise
     let resolve!: () => void
     const promise = new Promise<void>((completionResolve) => {
@@ -174,7 +132,7 @@ export function httpQueryStateCreate<T>(options: HttpQueryStateOptions<T>) {
 
   return {
     data: currentData,
-    errorMessage: () => (currentStatus() === "error" ? errorMessage.get() : undefined),
+    errorMessage: () => (currentStatus() === "error" ? outcome.get()?.error : undefined),
     invalidate,
     isComplete: () => currentStatus() === "complete",
     isError: () => currentStatus() === "error",

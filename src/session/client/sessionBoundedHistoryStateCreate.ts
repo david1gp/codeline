@@ -1,5 +1,5 @@
 import type { IDBPDatabase } from "idb"
-import { createEffect, onCleanup, untrack } from "solid-js"
+import { createEffect, createMemo, onCleanup, untrack } from "solid-js"
 import { httpQueryStateCreate } from "../../ui/httpQueryStateCreate.js"
 import { signalObjectCreate } from "../../ui/signalObjectCreate.js"
 import type { SessionBoundedHistoryPage } from "../api/sessionBoundedHistoryPageSchema.js"
@@ -141,8 +141,16 @@ export function sessionBoundedHistoryStateCreate(options: SessionBoundedHistoryS
         signal,
       }),
   })
-  const cachedSnapshot = signalObjectCreate<SessionBoundedSnapshot | undefined>(undefined)
-  const cacheReadStatus = signalObjectCreate<"error" | "loading" | "ready">("loading")
+  const cacheEntry = signalObjectCreate<
+    { key: string; snapshot?: SessionBoundedSnapshot; status: "error" | "ready" } | undefined
+  >(undefined)
+  const currentCacheEntry = createMemo(() => {
+    const entry = cacheEntry.get()
+    return entry?.key === selectedSessionKey() ? entry : undefined
+  })
+  const cacheReadStatus = createMemo(() =>
+    options.sessionId() === null || !options.userId?.() ? "ready" : (currentCacheEntry()?.status ?? "loading"),
+  )
   const olderSteps = signalObjectCreate<readonly SessionHistoryStateStep[]>([])
   const nextCursor = signalObjectCreate<string | null>(null)
   const olderStatus = signalObjectCreate<OlderHistoryStatus>("idle")
@@ -175,7 +183,7 @@ export function sessionBoundedHistoryStateCreate(options: SessionBoundedHistoryS
   }
 
   const selectedSnapshot = () => {
-    const snapshot = onlineSnapshot() ?? cachedSnapshot.get()
+    const snapshot = onlineSnapshot() ?? currentCacheEntry()?.snapshot
     const sessionId = options.sessionId()
     return snapshot?.session.id === sessionId ? snapshot : undefined
   }
@@ -203,28 +211,17 @@ export function sessionBoundedHistoryStateCreate(options: SessionBoundedHistoryS
     () => [options.sessionId(), options.userId?.() ?? null] as const,
     ([sessionId, userId]) => {
       const activeGeneration = ++cacheGeneration
-      cachedSnapshot.set(undefined)
-      cacheReadStatus.set("loading")
-      untrack(pagesReset)
-      if (sessionId === null || userId === null) {
-        cacheReadStatus.set("ready")
-        return
-      }
-
+      if (sessionId === null || userId === null) return
+      const key = `${userId}\u0000${sessionId}`
       void (async () => {
         const database = await databaseResolve()
         if (activeGeneration !== cacheGeneration || database === undefined) {
-          if (activeGeneration === cacheGeneration) cacheReadStatus.set("error")
+          if (activeGeneration === cacheGeneration) cacheEntry.set({ key, status: "error" })
           return
         }
         const read = await sessionCacheSnapshotRead(database, { sessionId, userId })
         if (activeGeneration !== cacheGeneration) return
-        if (!read.success) {
-          cacheReadStatus.set("error")
-          return
-        }
-        cachedSnapshot.set(read.data)
-        cacheReadStatus.set("ready")
+        cacheEntry.set(read.success ? { key, snapshot: read.data, status: "ready" } : { key, status: "error" })
       })()
     },
   )
@@ -250,8 +247,7 @@ export function sessionBoundedHistoryStateCreate(options: SessionBoundedHistoryS
           options.sessionId() !== sessionId
         )
           return
-        cachedSnapshot.set(snapshot)
-        cacheReadStatus.set("ready")
+        cacheEntry.set({ key: `${userId}\u0000${sessionId}`, snapshot, status: "ready" })
       })()
       snapshotPersistence = persistence
     },
@@ -417,11 +413,11 @@ export function sessionBoundedHistoryStateCreate(options: SessionBoundedHistoryS
   }
 
   const cacheStatus = (): SessionCacheStatus => {
-    if (cacheReadStatus.get() === "loading") return "loading"
+    if (cacheReadStatus() === "loading") return "loading"
     if (onlineSnapshot() !== undefined) return "ready"
     if (!(options.isOnline?.() ?? true)) return selectedSnapshot() === undefined ? "ready" : "offline"
     if (query.isLoading() && selectedSnapshot() !== undefined) return "revalidating"
-    if (cacheReadStatus.get() === "error" || query.isError()) return "error"
+    if (cacheReadStatus() === "error" || query.isError()) return "error"
     return "ready"
   }
 
@@ -434,7 +430,7 @@ export function sessionBoundedHistoryStateCreate(options: SessionBoundedHistoryS
     isOlderError: () => olderStatus.get() === "error",
     isOlderLoading: () => olderStatus.get() === "loading",
     isRefreshing: () => query.isLoading() && selectedSnapshot() !== undefined,
-    hasCachedSnapshot: () => cachedSnapshot.get() !== undefined,
+    hasCachedSnapshot: () => currentCacheEntry()?.snapshot !== undefined,
     hasOnlineSnapshot: () => onlineSnapshot() !== undefined,
     latestAnswer: () => selectedSnapshot()?.latestAnswer ?? null,
     loadOlder,

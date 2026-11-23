@@ -207,7 +207,6 @@ export function sessionTargetSelectorStateCreate(options: SessionTargetSelectorS
   const sessionCreateStatus = signalObjectCreate<"idle" | "creating" | "error">("idle")
   const sessionCreateErrorMessage = signalObjectCreate<string | undefined>(undefined)
   const agentDetail = signalObjectCreate<AgentDetail | null>(null)
-  const agentDetailStatus = signalObjectCreate<"idle" | "loading" | "ready" | "error">("idle")
   const agentDraft = signalObjectCreate<AgentDraft>(agentDraftEmpty())
   const agentCreateMode = signalObjectCreate(false)
   const configurationErrorMessage = signalObjectCreate<string | null>(null)
@@ -365,6 +364,12 @@ export function sessionTargetSelectorStateCreate(options: SessionTargetSelectorS
     },
   })
 
+  const agentDetailStatus = () => {
+    if (agentDetailQuery.isIdle()) return "idle"
+    if (agentDetailQuery.data()?.agent !== undefined) return "ready"
+    return agentDetailQuery.isError() ? "error" : "loading"
+  }
+
   createEffect(
     () => [serverQuery.data()?.servers, serverQuery.isError(), serverQuery.errorMessage()] as const,
     ([list, isError, error]) => {
@@ -513,17 +518,14 @@ export function sessionTargetSelectorStateCreate(options: SessionTargetSelectorS
     (state) => {
       if (state === undefined) {
         agentDetail.set(null)
-        agentDetailStatus.set("idle")
         return
       }
       const { detail, isError, error } = state
       if (detail === undefined) {
         if (!isError) {
-          agentDetailStatus.set("loading")
           return
         }
         configurationErrorMessage.set(error ?? "The selected agent could not be loaded.")
-        agentDetailStatus.set("error")
         return
       }
 
@@ -535,7 +537,6 @@ export function sessionTargetSelectorStateCreate(options: SessionTargetSelectorS
           ? "Deterministic agents can be selected, but only Multisub and CLIProxyAPI agents can be edited here."
           : null,
       )
-      agentDetailStatus.set("ready")
     },
   )
 
@@ -812,9 +813,9 @@ export function sessionTargetSelectorStateCreate(options: SessionTargetSelectorS
           ? "server-error"
           : currentServerStatus === "empty"
             ? "no-server"
-            : currentAgentStatus === "loading" || (!agentCreateMode.get() && agentDetailStatus.get() === "loading")
+            : currentAgentStatus === "loading" || (!agentCreateMode.get() && agentDetailStatus() === "loading")
               ? "loading"
-              : currentAgentStatus === "error" || agentDetailStatus.get() === "error"
+              : currentAgentStatus === "error" || agentDetailStatus() === "error"
                 ? "agent-error"
                 : currentAgentStatus === "empty"
                   ? "no-agent"
@@ -828,7 +829,7 @@ export function sessionTargetSelectorStateCreate(options: SessionTargetSelectorS
         agentListQuery.retry()
         return
       }
-      if (agentDetailStatus.get() === "error") agentDetailQuery.retry()
+      if (agentDetailStatus() === "error") agentDetailQuery.retry()
     }
 
     return {
