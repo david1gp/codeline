@@ -6,9 +6,9 @@ import type { simulateAppStateCreate } from "./simulateAppStateCreate.js"
 export function SimulateShell(props: { state: ReturnType<typeof simulateAppStateCreate> }) {
   return (
     <div class="grid min-h-0 grid-rows-[auto_minmax(0,1fr)_auto]">
-      <header class="flex min-h-11 items-center gap-3 overflow-x-auto border-line-subtle border-b bg-surface px-4 py-2 text-xs">
+      <header class="flex min-h-11 items-center gap-3 border-line-subtle border-b bg-surface px-4 py-2 text-xs">
         <span class="shrink-0 font-mono text-[10px] font-bold tracking-[0.12em] text-accent uppercase">Simulation</span>
-        <nav class="flex min-w-0 gap-1" aria-label="Simulation scenarios">
+        <nav class="flex min-w-0 flex-1 gap-1 overflow-x-auto" aria-label="Simulation scenarios">
           <For each={props.state.scenarios}>
             {(scenario) => (
               <a
@@ -24,7 +24,9 @@ export function SimulateShell(props: { state: ReturnType<typeof simulateAppState
             )}
           </For>
         </nav>
-        <span class="ml-auto shrink-0 font-mono text-[10px] text-placeholder">{props.state.scenario().sessionId}</span>
+        <span class="shrink-0 whitespace-nowrap font-mono text-[10px] text-placeholder max-sm:hidden">
+          {props.state.scenario().sessionId}
+        </span>
       </header>
       <WorkspacePage state={props.state.workspace} />
       <SimulateInspector state={props.state.inspector} />
