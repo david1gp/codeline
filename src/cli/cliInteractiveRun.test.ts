@@ -84,10 +84,6 @@ async function fixtureCreate() {
   }
 }
 
-const tick = async () => {
-  await Bun.sleep(30)
-}
-
 async function terminalWait(ready: () => boolean): Promise<void> {
   const deadline = Date.now() + 1_000
   do {
@@ -116,13 +112,13 @@ describe("interactive command lifecycle", () => {
         return createResult({
           sessionId: () => undefined,
           prompt: async (text: string, onText: (delta: string) => void) => {
-            prompts.push(text)
+            const turn = prompts.push(text)
             onSession?.("created-session")
             onText("Streaming ")
             await new Promise<void>((resolve) => {
               release = resolve
             })
-            onText("reply")
+            onText(turn === 1 ? "reply" : "second reply")
             return createResult(undefined)
           },
           cancel: () => {},
@@ -147,7 +143,7 @@ describe("interactive command lifecycle", () => {
       await terminalWait(() => prompts.length === 2)
       expect(prompts).toEqual(["First", "Second"])
       release()
-      await tick()
+      await terminalWait(() => fixture.terminal.output.includes("Streaming second reply"))
       fixture.terminal.input("\x03")
       await running
       expect(fixture.process.exitCode).toBe(130)
@@ -179,12 +175,12 @@ describe("interactive command lifecycle", () => {
         createResult({
           sessionId: () => "existing",
           prompt: async (_text: string, onText: (delta: string) => void) => {
-            starts++
+            const turn = ++starts
             onText("partial ")
             await new Promise<void>((resolve) => {
               cancel = resolve
             })
-            return createResultErrorCode("prompt", "secret-cookie provider error", "interrupted")
+            return createResultErrorCode("prompt", `secret-cookie provider error ${turn}`, "interrupted")
           },
           cancel: () => cancel?.(),
           shutdown: async () => {
@@ -193,12 +189,12 @@ describe("interactive command lifecycle", () => {
           },
         })) as typeof cliConversationCreate
       const running = fixture.launch(["chat", "--backend", "https://remote.test", "--session", "existing"])
-      await tick()
+      await terminalWait(() => fixture.terminal.starts === 1)
       fixture.terminal.input("Hello")
       fixture.terminal.input("\r")
-      await tick()
+      await terminalWait(() => starts === 1)
       fixture.handlers.interrupt?.()
-      await tick()
+      await terminalWait(() => fixture.terminal.output.includes("provider error 1"))
       expect(starts).toBe(1)
       expect(shutdowns).toBe(0)
       expect(fixture.terminal.output).toContain("You: Hello")
@@ -207,10 +203,9 @@ describe("interactive command lifecycle", () => {
       expect(fixture.terminal.output).not.toContain("secret-cookie")
       fixture.terminal.input("Again")
       fixture.terminal.input("\r")
-      await tick()
-      expect(starts).toBe(2)
+      await terminalWait(() => starts === 2)
       fixture.terminal.input("\x03")
-      await tick()
+      await terminalWait(() => fixture.terminal.output.includes("provider error 2"))
       fixture.terminal.input("\x03")
       await running
       expect(shutdowns).toBe(1)
@@ -232,7 +227,7 @@ describe("interactive command lifecycle", () => {
           shutdown: async () => createResult(undefined),
         })) as typeof cliConversationCreate
       const running = fixture.launch(["chat"])
-      await tick()
+      await terminalWait(() => fixture.handlers.interrupt !== undefined && fixture.terminal.starts === 1)
       fixture.handlers.interrupt?.()
       await running
       expect(fixture.process.exitCode).toBe(130)
@@ -263,10 +258,10 @@ describe("interactive command lifecycle", () => {
           },
         })) as typeof cliConversationCreate
       const running = fixture.launch(["chat"])
-      await tick()
+      await terminalWait(() => fixture.terminal.starts === 1)
       fixture.terminal.input("Hello")
       fixture.terminal.input("\r")
-      await tick()
+      await terminalWait(() => release !== undefined)
       fixture.handlers.terminate?.()
       await running
       expect(fixture.process.exitCode).toBe(143)
@@ -289,7 +284,7 @@ describe("interactive command lifecycle", () => {
           shutdown: async () => createResult(undefined),
         })) as typeof cliConversationCreate
       const running = fixture.launch(["chat"])
-      await tick()
+      await terminalWait(() => fixture.handlers.terminate !== undefined && fixture.terminal.starts === 1)
       fixture.handlers.terminate?.()
       await running
       expect(fixture.process.exitCode).toBe(143)
@@ -335,13 +330,13 @@ describe("interactive command lifecycle", () => {
         throw new Error(`Unexpected request ${path}`)
       }
       const running = fixture.launch(["chat", "--backend", "https://remote.test", "--session", "existing"])
-      await tick()
+      await terminalWait(() => fixture.terminal.starts === 1)
       fixture.terminal.input("First")
       fixture.terminal.input("\r")
-      await tick()
+      await terminalWait(() => fixture.terminal.output.includes("Reply 1"))
       fixture.terminal.input("Second")
       fixture.terminal.input("\r")
-      await tick()
+      await terminalWait(() => fixture.terminal.output.includes("Reply 2"))
       fixture.terminal.input("\x03")
       await running
       expect(fixture.process.exitCode).toBe(130)
@@ -391,14 +386,13 @@ describe("interactive command lifecycle", () => {
           shutdown: async () => createResult(undefined),
         })) as typeof cliConversationCreate
       const running = fixture.launch(["chat", "--backend", "https://remote.test", "--session", "existing"])
-      await tick()
+      await terminalWait(() => fixture.terminal.starts === 1)
       fixture.terminal.input("First")
       fixture.terminal.input("\r")
-      await tick()
-      expect(fixture.stderr.join("")).toContain("[redacted] provider failed")
+      await terminalWait(() => fixture.stderr.join("").includes("[redacted] provider failed"))
       fixture.terminal.input("Retry")
       fixture.terminal.input("\r")
-      await tick()
+      await terminalWait(() => fixture.terminal.output.includes("Recovered"))
       fixture.terminal.input("\x03")
       await running
       expect(turns).toBe(2)

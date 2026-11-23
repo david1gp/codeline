@@ -372,22 +372,20 @@ test("offline cache rendering stays empty without an account or matching cache",
     }),
   }))
 
-  await settle()
-  flush()
-  expect(root.state.snapshot()).toBeUndefined()
-  userIdSet("user-a")
-  flush()
-  await settle()
-  flush()
-  expect(root.state.snapshot()).toBeUndefined()
-  userIdSet("user-b")
-  flush()
-  await settle()
-  flush()
-  expect(root.state.snapshot()?.session.title).toBe("Account B")
-  root.dispose()
-  database.close()
-  flush()
+  try {
+    flush()
+    expect(root.state.snapshot()).toBeUndefined()
+    userIdSet("user-a")
+    await taskWait(() => root.state.cacheStatus() === "ready")
+    expect(root.state.snapshot()).toBeUndefined()
+    userIdSet("user-b")
+    await taskWait(() => root.state.snapshot()?.session.title === "Account B")
+    expect(root.state.cacheStatus()).toBe("offline")
+  } finally {
+    root.dispose()
+    database.close()
+    flush()
+  }
 })
 
 test("clears expanded cached detail before reading the same detail for another account", async () => {
