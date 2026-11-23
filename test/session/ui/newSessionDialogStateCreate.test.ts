@@ -199,6 +199,42 @@ test("the selected project handoff does not change the active project", () => {
   dispose()
 })
 
+test("opening a controlled dialog snapshots the project defaults without untracked reads", () => {
+  const [open, setOpen] = createSignal(false)
+  const [projects, setProjects] = createSignal([{ projectLabel: "First", projectPath: "/first" }])
+  const projectPathOverride = signalObjectCreate<string | null>(null)
+  const warn = console.warn
+  const diagnostics: string[] = []
+  console.warn = (message, ...args) => {
+    if (String(message).includes("[STRICT_READ_UNTRACKED]")) diagnostics.push(String(message))
+    else warn(message, ...args)
+  }
+  const root = createRoot((dispose) => ({
+    dispose,
+    state: newSessionDialogStateCreate({
+      activeProject: activeProjectStateCreate({ label: "First", path: "/first" }),
+      open,
+      projects,
+      projectPathOverride,
+      sessionTarget: { canCreateSession: () => true } as SessionTargetSelectorState,
+    }),
+  }))
+  try {
+    flush()
+    setOpen(true)
+    flush()
+    expect(root.state.open()).toBe(true)
+    expect(projectPathOverride.get()).toBe("/first")
+    setProjects([{ projectLabel: "Second", projectPath: "/second" }])
+    flush()
+    expect(projectPathOverride.get()).toBe("/first")
+    expect(diagnostics).toEqual([])
+  } finally {
+    root.dispose()
+    console.warn = warn
+  }
+})
+
 test("a controlled dialog closes after project handoff without clearing its pending project", () => {
   const [dialogOpen, setDialogOpen] = createSignal(false)
   const activeProject = activeProjectStateCreate()

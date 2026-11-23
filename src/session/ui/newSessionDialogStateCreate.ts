@@ -1,4 +1,4 @@
-import { type Accessor, createEffect, useContext } from "solid-js"
+import { type Accessor, createEffect, untrack, useContext } from "solid-js"
 import type { ProjectRegistryApiProject } from "../../project/api/projectRegistryApiProjectSchema.js"
 import type { ActiveProjectState } from "../../project/ui/activeProjectStateCreate.js"
 import type { ProjectRegistryState } from "../../project/ui/projectRegistryState.js"
@@ -79,7 +79,6 @@ export function newSessionDialogStateCreate(options: NewSessionDialogStateOption
   const selectedProjectOverrideId = signalObjectCreate<string | null>(null)
   const formElement = signalObjectCreate<HTMLFormElement | null>(null)
   const searchInputElement = signalObjectCreate<HTMLInputElement | null>(null)
-  let externalOpen: boolean | undefined
 
   const projects = (): readonly NewSessionProjectItem[] => {
     const raw: readonly NewSessionProject[] = projectRegistry
@@ -142,59 +141,43 @@ export function newSessionDialogStateCreate(options: NewSessionDialogStateOption
     return options.projectPathOverride.get() ?? options.activeProject.project().path
   }
 
-  const openChange = (nextOpen: boolean, notifyExternal = true) => {
-    open.set(nextOpen)
-    if (notifyExternal) options.onOpenChange?.(nextOpen)
-    if (nextOpen) {
-      newProjectSelected.set(false)
-      selectedProjectOverrideId.set(null)
+  const initializeOpen = () => {
+    // Seed the editable choice once on opening. Registry updates must not reset it.
+    const match = untrack(() => {
       const current = options.activeProject.project()
-      const availableList = projects()
+      const availableList = projects().filter((project) => project.available)
       const requestedId = options.projectIdOverride?.get()
-      const requestedMatch =
-        requestedId === null || requestedId === undefined
-          ? undefined
-          : availableList.find((project) => project.id === requestedId && project.available)
-      if (requestedMatch !== undefined) {
-        options.projectIdOverride?.set(requestedMatch.id)
-        options.projectPathOverride.set(requestedMatch.path ?? null)
-        return
-      }
-      const currentMatch = availableList.find(
-        (p) => (current.id ? p.id === current.id : p.path === current.path) && p.available,
+      return (
+        availableList.find((project) => project.id === requestedId) ??
+        availableList.find((project) => (current.id ? project.id === current.id : project.path === current.path)) ??
+        availableList[0]
       )
-      if (currentMatch !== undefined) {
-        options.projectIdOverride?.set(currentMatch.id)
-        options.projectPathOverride.set(currentMatch.path ?? null)
-      } else {
-        const firstAvailable = availableList.find((p) => p.available)
-        if (firstAvailable !== undefined) {
-          options.projectIdOverride?.set(firstAvailable.id)
-          options.projectPathOverride.set(firstAvailable.path ?? null)
-        } else {
-          options.projectIdOverride?.set(null)
-          options.projectPathOverride.set(null)
-        }
-      }
-    }
-    if (!nextOpen) {
-      newProjectSelected.set(false)
-      selectedProjectOverrideId.set(null)
-      options.projectIdOverride?.set(null)
-      options.projectPathOverride.set(null)
-      newProjectOpen.set(false)
-    }
+    })
+    newProjectSelected.set(false)
+    selectedProjectOverrideId.set(null)
+    options.projectIdOverride?.set(match?.id ?? null)
+    options.projectPathOverride.set(match?.path ?? null)
   }
 
-  createEffect(
-    () => options.open?.(),
-    (nextOpen) => {
-      if (nextOpen === undefined || nextOpen === externalOpen) return
-      externalOpen = nextOpen
-      if (nextOpen) openChange(true, false)
-      else open.set(false)
-    },
-  )
+  const openChange = (nextOpen: boolean) => {
+    if (options.open === undefined) open.set(nextOpen)
+    options.onOpenChange?.(nextOpen)
+    if (nextOpen) {
+      if (options.open === undefined) initializeOpen()
+      return
+    }
+    newProjectSelected.set(false)
+    selectedProjectOverrideId.set(null)
+    options.projectIdOverride?.set(null)
+    options.projectPathOverride.set(null)
+    newProjectOpen.set(false)
+  }
+
+  if (options.open !== undefined) {
+    createEffect(options.open, (nextOpen) => {
+      if (nextOpen) initializeOpen()
+    })
+  }
 
   // The project form is shown inside the same dialog, so only one modal is ever
   // open and the nested overlays cannot dismiss each other.
@@ -224,7 +207,7 @@ export function newSessionDialogStateCreate(options: NewSessionDialogStateOption
     if (match === undefined || !match.available) return
     options.projectIdOverride?.set(match.id)
     options.projectPathOverride.set(match.path ?? null)
-    open.set(false)
+    if (options.open === undefined) open.set(false)
     options.onOpenChange?.(false)
     options.sessionTarget.sessionNew?.()
   }
