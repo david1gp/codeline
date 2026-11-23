@@ -1,9 +1,17 @@
 import { urlDemoItem } from "../demo_url/urlDemo.js"
+import { urlDemoButtons } from "../demo_url/urlDemoButtons.js"
 import { urlDemoChatArea } from "../demo_url/urlDemoChatArea.js"
 import { urlDemoNewSessionDialog } from "../demo_url/urlDemoNewSessionDialog.js"
 import type { DemoSpecimen } from "./demoSpecimen.js"
 
 export const demoComponentSpecimenRegistry = [
+  {
+    description: "Button variants, icons, links, triggers, and compact application controls.",
+    href: urlDemoButtons(),
+    label: "Buttons",
+    slug: "buttons",
+    variants: ["ready"],
+  },
   {
     description: "T3code-inspired conversation composer that rests when the reader scrolls upward.",
     href: urlDemoChatArea(),

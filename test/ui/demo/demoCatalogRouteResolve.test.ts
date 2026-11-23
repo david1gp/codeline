@@ -33,6 +33,11 @@ test("demo catalog registers and resolves backend-independent configuration edit
 })
 
 test("demo catalog resolves specimens with a validated variant", () => {
+  expect(demoCatalogRouteResolve("/demo/buttons")).toMatchObject({
+    kind: "specimen",
+    specimen: { slug: "buttons", href: "/demo/buttons" },
+    variant: "ready",
+  })
   expect(demoCatalogRouteResolve("/demo/chatarea")).toMatchObject({
     kind: "specimen",
     specimen: { href: "/demo/chatarea", slug: "chatarea" },

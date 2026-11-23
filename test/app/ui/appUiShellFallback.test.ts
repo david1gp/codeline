@@ -26,6 +26,7 @@ test("known application, demo, and simulation paths resolve to the UI shell", as
     "/demo/screens/written-files",
     "/demo/components",
     "/demo/config",
+    "/demo/buttons?buttonDialog=open",
     "/demo/chatarea",
     "/demo/screens/workspace-screen",
     "/demo/screens/session-completed",

@@ -20,6 +20,7 @@ import { SessionList } from "../../session/ui/SessionList.js"
 import { SessionTargetSelector } from "../../session/ui/SessionTargetSelector.js"
 import { ThemeSwitcher } from "../ThemeSwitcher.js"
 import { WorkspacePage } from "../WorkspacePage.js"
+import { ButtonsDemo } from "./ButtonsDemo.js"
 import { ChatAreaDemo } from "./ChatAreaDemo.js"
 import { NewSessionDialogDemo } from "./NewSessionDialogDemo.js"
 import type { DemoSpecimen } from "./demoSpecimen.js"
@@ -31,6 +32,9 @@ export function DemoSpecimenPanel(props: {
 }) {
   return (
     <Switch>
+      <Match when={props.specimen.slug === "buttons"}>
+        <ButtonsDemo />
+      </Match>
       <Match when={props.specimen.slug === "chatarea"}>
         <ChatAreaDemo state={props.state.chatArea} />
       </Match>
