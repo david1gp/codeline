@@ -68,7 +68,7 @@ export function SessionCreationResourceSidebar(props: {
             <p class="text-xs text-danger">
               {props.target.presetErrorMessage() ?? "Agent presets could not be loaded."}
             </p>
-            <Button variant="outlineRed" size="sm" onClick={() => props.target.presetRetry()}>
+            <Button variant="outlineRed" onClick={() => props.target.presetRetry()}>
               Retry
             </Button>
           </div>
@@ -79,7 +79,7 @@ export function SessionCreationResourceSidebar(props: {
             The preset execution agent is unavailable. Choose another preset, or select a server and agent below to
             start without this preset.
           </p>
-          <Button variant="outline" size="sm" onClick={() => props.target.presetSelect("")}>
+          <Button variant="outline" onClick={() => props.target.presetSelect("")}>
             Use current agent without preset
           </Button>
         </Show>
@@ -105,7 +105,7 @@ export function SessionCreationResourceSidebar(props: {
           {(message) => (
             <div role="alert">
               <p class="text-xs text-danger">{message()}</p>
-              <Button variant="outlineRed" size="sm" onClick={() => props.target.projectAgentsRetry()}>
+              <Button variant="outlineRed" onClick={() => props.target.projectAgentsRetry()}>
                 Retry project agents
               </Button>
             </div>

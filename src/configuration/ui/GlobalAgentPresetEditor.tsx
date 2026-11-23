@@ -2,7 +2,7 @@ import { For, Show } from "solid-js"
 import { Checkbox } from "#ui/input/check/Checkbox.jsx"
 import { Input } from "#ui/input/input/Input.jsx"
 import { Button } from "#ui/interactive/button/Button.jsx"
-import { buttonSize, buttonVariant } from "#ui/interactive/button/buttonCva.js"
+import { buttonVariant } from "#ui/interactive/button/buttonCva.js"
 import { globalAgentPresetEditorStateCreate } from "./globalAgentPresetEditorStateCreate.js"
 
 const categories = [
@@ -27,7 +27,6 @@ export function GlobalAgentPresetEditor() {
           </p>
         </div>
         <Button
-          size={buttonSize.sm}
           variant={buttonVariant.outline}
           disabled={!state.document() || state.busy() || state.isDraft()}
           onClick={() => void state.entryCreate()}
@@ -167,15 +166,10 @@ export function GlobalAgentPresetEditor() {
                   </Show>
                 </div>
                 <div class="flex gap-2">
-                  <Button
-                    size={buttonSize.sm}
-                    disabled={state.busy() || !state.fieldsValid()}
-                    onClick={() => void state.entryRename()}
-                  >
+                  <Button disabled={state.busy() || !state.fieldsValid()} onClick={() => void state.entryRename()}>
                     {state.isDraft() ? "Create preset" : "Save preset fields"}
                   </Button>
                   <Button
-                    size={buttonSize.sm}
                     variant={buttonVariant.outlineRed}
                     disabled={state.busy()}
                     onClick={() => void state.entryDelete()}
@@ -243,7 +237,6 @@ export function GlobalAgentPresetEditor() {
                       </select>
                     </div>
                     <Button
-                      size={buttonSize.sm}
                       variant={buttonVariant.outline}
                       disabled={!state.newResource() || !state.agentsLoaded() || state.busy()}
                       onClick={() => void state.individualAdd()}
@@ -260,12 +253,7 @@ export function GlobalAgentPresetEditor() {
       <Show when={state.error()}>
         <p role="alert" class="text-danger">
           {state.error()}{" "}
-          <Button
-            size={buttonSize.sm}
-            variant={buttonVariant.outline}
-            disabled={state.busy()}
-            onClick={() => void state.load()}
-          >
+          <Button variant={buttonVariant.outline} disabled={state.busy()} onClick={() => void state.load()}>
             Reload
           </Button>
         </p>

@@ -46,7 +46,7 @@ export function FilesProjectSelector(props: { compact?: boolean; state: FilesScr
           <Match when={state.status() === "error"}>
             <div class="flex items-center gap-3 text-xs text-danger" role="alert">
               <span>Couldn't load projects.</span>
-              <Button variant="none" size="none" class="text-[var(--accent)]" onClick={state.retry}>
+              <Button variant="none" class="p-0 text-[var(--accent)]" onClick={state.retry}>
                 Retry
               </Button>
             </div>

@@ -40,7 +40,7 @@ export function SessionCapturedContextInspector(props: { idPrefix?: string; stat
         <Match when={state.errorMessage() !== null}>
           <div class="flex flex-wrap items-center justify-between gap-3" role="alert">
             <p class="m-0 text-xs text-danger">{state.errorMessage()}</p>
-            <Button variant="outlineRed" size="sm" onClick={state.retry}>
+            <Button variant="outlineRed" onClick={state.retry}>
               Retry
             </Button>
           </div>

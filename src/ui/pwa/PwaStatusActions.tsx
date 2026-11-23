@@ -12,7 +12,7 @@ export function PwaStatusActions(props: { placement: "settings" | "shell"; state
           <Show when={props.state.installable()}>
             <ButtonIcon
               icon={applicationIcon.download}
-              iconClass="size-4 fill-current dark:fill-current"
+              iconClass="fill-current dark:fill-current"
               variant={buttonVariant.outline}
               onClick={() => void props.state.install()}
             >
@@ -31,7 +31,7 @@ export function PwaStatusActions(props: { placement: "settings" | "shell"; state
         <div class="flex flex-wrap items-center gap-2">
           <ButtonIcon
             icon={applicationIcon.update}
-            iconClass="size-4 fill-current dark:fill-current"
+            iconClass="fill-current dark:fill-current"
             variant={buttonVariant.outline}
             class="border-accent-border text-accent"
             onClick={props.state.reloadForUpdate}

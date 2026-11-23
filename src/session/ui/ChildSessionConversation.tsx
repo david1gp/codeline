@@ -24,7 +24,7 @@ export function ChildSessionConversation(props: { link: SessionChildConversation
             <Show when={state.childDetail.isError() && state.childDetail.data() === undefined}>
               <div class="flex items-center gap-2 text-[12px] text-danger" role="alert">
                 <span>Child conversation could not be loaded.</span>
-                <Button class="!h-8 !px-3 !text-xs" variant="outline" onClick={state.childDetail.retry}>
+                <Button variant="outline" onClick={state.childDetail.retry}>
                   Retry
                 </Button>
               </div>
@@ -61,7 +61,7 @@ export function ChildSessionConversation(props: { link: SessionChildConversation
             <Show when={state.history.isError() && state.history.snapshot() === undefined}>
               <div class="flex items-center gap-2 text-[12px] text-danger" role="alert">
                 <span>Child conversation could not be loaded.</span>
-                <Button class="!h-8 !px-3 !text-xs" variant="outline" onClick={state.history.retry}>
+                <Button variant="outline" onClick={state.history.retry}>
                   Retry
                 </Button>
               </div>
@@ -90,7 +90,6 @@ export function ChildSessionConversation(props: { link: SessionChildConversation
                 fallback={
                   <div class="flex items-center gap-2">
                     <Button
-                      class="!h-8 !px-3 !text-xs"
                       disabled={state.history.isOlderLoading()}
                       aria-busy={state.history.isOlderLoading() ? "true" : "false"}
                       variant="outline"
@@ -108,7 +107,7 @@ export function ChildSessionConversation(props: { link: SessionChildConversation
               >
                 <div class="flex items-center gap-2 text-[12px] text-danger" role="alert">
                   <span>Older child activity could not be loaded.</span>
-                  <Button class="!h-8 !px-3 !text-xs" variant="outline" onClick={state.history.retryOlder}>
+                  <Button variant="outline" onClick={state.history.retryOlder}>
                     Retry
                   </Button>
                 </div>

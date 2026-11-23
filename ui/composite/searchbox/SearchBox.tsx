@@ -228,7 +228,7 @@ function FilterButtons(p: {
                 }
                 aria-pressed={p.activeFilterKey() === filter.key ? "true" : "false"}
                 onClick={() => p.onFilterClick(filter.key)}
-                class="min-w-0 flex-1 justify-center rounded-full border text-sm font-medium shadow-sm"
+                class="min-w-0 flex-1 justify-center rounded-full border font-medium shadow-sm"
               >
                 <span class="min-w-0 truncate">{getButtonText(filter)}</span>
               </ButtonIcon>

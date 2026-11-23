@@ -1,7 +1,7 @@
 import { For, Loading, Show } from "solid-js"
 import { ButtonIcon } from "#ui/interactive/button/ButtonIcon.jsx"
 import { ButtonIconOnly } from "#ui/interactive/button/ButtonIconOnly.jsx"
-import { buttonCva2, buttonCvaIconOnly, buttonSize, buttonVariant } from "#ui/interactive/button/buttonCva.js"
+import { buttonCva1, buttonCvaIconOnly, buttonVariant } from "#ui/interactive/button/buttonCva.js"
 import { Icon } from "#ui/static/icon/Icon.jsx"
 import { Img } from "#ui/static/img/Img.jsx"
 import { AccountPopover } from "../identity/ui/AccountPopover.js"
@@ -58,8 +58,7 @@ export function App(props: {
                 <div class="flex items-center gap-0.5 max-[760px]:shrink-0">
                   <ButtonIcon
                     icon={applicationIcon.sessionCreate}
-                    iconClass="size-4 fill-current dark:fill-current"
-                    size={buttonSize.sm}
+                    iconClass="fill-current dark:fill-current"
                     variant={buttonVariant.contrast}
                     title="New session"
                     aria-label="New session"
@@ -116,7 +115,7 @@ export function App(props: {
 
             <div class="flex items-center gap-1 max-[760px]:col-start-2 max-[760px]:row-start-1">
               <Show when={props.auth}>{(auth) => <AccountPopover auth={auth()} />}</Show>
-              <a class={buttonCva2(buttonVariant.ghost, buttonSize.sm, "text-xs")} href={urlDemo()} title="Demo">
+              <a class={buttonCva1(buttonVariant.ghost)} href={urlDemo()} title="Demo">
                 D
               </a>
               <a

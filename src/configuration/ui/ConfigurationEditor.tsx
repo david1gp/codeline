@@ -3,7 +3,7 @@ import { Checkbox } from "#ui/input/check/Checkbox.jsx"
 import { Input } from "#ui/input/input/Input.jsx"
 import { Textarea } from "#ui/input/textarea/Textarea.jsx"
 import { Button } from "#ui/interactive/button/Button.jsx"
-import { buttonSize, buttonVariant } from "#ui/interactive/button/buttonCva.js"
+import { buttonVariant } from "#ui/interactive/button/buttonCva.js"
 import type { configurationEditorStateCreate } from "./configurationEditorStateCreate.js"
 export function ConfigurationEditor(props: { state: ReturnType<typeof configurationEditorStateCreate> }) {
   return (
@@ -16,7 +16,7 @@ export function ConfigurationEditor(props: { state: ReturnType<typeof configurat
           </h1>
           <p class="mt-1 mb-0 text-faint text-sm">{props.state.details.description}</p>
         </div>
-        <Button variant={buttonVariant.outline} size={buttonSize.sm} onClick={props.state.entryCreate}>
+        <Button variant={buttonVariant.outline} onClick={props.state.entryCreate}>
           Add {props.state.details.itemLabel}
         </Button>
       </header>
@@ -97,12 +97,7 @@ export function ConfigurationEditor(props: { state: ReturnType<typeof configurat
                 >
                   <span class="text-sm">Enabled</span>
                 </Checkbox>
-                <Button
-                  class="!text-danger"
-                  variant={buttonVariant.outlineRed}
-                  size={buttonSize.sm}
-                  onClick={props.state.entryDelete}
-                >
+                <Button class="!text-danger" variant={buttonVariant.outlineRed} onClick={props.state.entryDelete}>
                   Delete
                 </Button>
               </div>
@@ -112,7 +107,7 @@ export function ConfigurationEditor(props: { state: ReturnType<typeof configurat
       </div>
       <footer class="flex flex-wrap items-center justify-between gap-3 text-faint text-xs">
         <p class="m-0">{props.state.storageMessage()}</p>
-        <Button variant={buttonVariant.ghost} size={buttonSize.sm} onClick={props.state.entriesReset}>
+        <Button variant={buttonVariant.ghost} onClick={props.state.entriesReset}>
           Restore fixture defaults
         </Button>
       </footer>

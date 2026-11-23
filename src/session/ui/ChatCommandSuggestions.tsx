@@ -110,7 +110,7 @@ export function ChatCommandSuggestions(props: { state: ChatCommandComposerView }
             <div class="flex items-center justify-between gap-3" role="alert">
               <p class="m-0 text-[11px] text-danger">{message()}</p>
               <Show when={props.state.status() === "error"}>
-                <Button variant="outlineRed" size="sm" onClick={props.state.retry}>
+                <Button variant="outlineRed" onClick={props.state.retry}>
                   Retry
                 </Button>
               </Show>

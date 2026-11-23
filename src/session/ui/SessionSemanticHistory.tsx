@@ -72,7 +72,6 @@ export function SessionSemanticHistory(props: { state: SelectedSessionView }) {
               fallback={
                 <>
                   <Button
-                    class="!h-8 !px-3 !text-xs"
                     disabled={props.state.isOlderHistoryLoading()}
                     aria-busy={props.state.isOlderHistoryLoading() ? "true" : "false"}
                     variant="outline"
@@ -90,7 +89,7 @@ export function SessionSemanticHistory(props: { state: SelectedSessionView }) {
             >
               <div class="flex items-center gap-2 text-[12px] text-danger" role="alert">
                 <span>Older activity could not be loaded.</span>
-                <Button class="!h-8 !px-3 !text-xs" variant="outline" onClick={props.state.retryOlderHistory}>
+                <Button variant="outline" onClick={props.state.retryOlderHistory}>
                   Retry
                 </Button>
               </div>

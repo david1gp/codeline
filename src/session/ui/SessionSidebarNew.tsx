@@ -78,7 +78,7 @@ export function SessionSidebarNew(props: {
           <Match when={props.workspace.sessionList.newSidebar.isError()}>
             <div class="sessions-workspace-list-message" role="alert">
               Couldn't load conversations.{" "}
-              <Button variant="none" size="none" onClick={props.workspace.sessionList.newSidebar.retry}>
+              <Button variant="none" class="p-0" onClick={props.workspace.sessionList.newSidebar.retry}>
                 Retry
               </Button>
             </div>

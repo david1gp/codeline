@@ -59,7 +59,7 @@ export function SessionSemanticStepRow(props: {
               <Show when={state.isDetailError()}>
                 <div class="flex items-center gap-2 text-[12px] text-danger" role="alert">
                   <span>Full details could not be loaded.</span>
-                  <Button class="!h-7 !px-2 !text-xs" variant="outline" onClick={state.detailRetry}>
+                  <Button variant="outline" onClick={state.detailRetry}>
                     Retry
                   </Button>
                 </div>
@@ -72,7 +72,7 @@ export function SessionSemanticStepRow(props: {
         </div>
         <Show when={props.step.kind === "tool" && props.step.childReference != null}>
           <Button
-            class="!mt-1 !h-8 !w-full !justify-start !px-2 !text-xs"
+            class="!mt-1 !w-full !justify-start"
             data-child-run-id={props.step.kind === "tool" ? props.step.childReference?.childRunId : undefined}
             data-child-session-id={props.step.kind === "tool" ? props.step.childReference?.childSessionId : undefined}
             variant="outline"

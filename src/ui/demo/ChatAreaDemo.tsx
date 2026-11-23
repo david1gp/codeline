@@ -118,16 +118,14 @@ export function ChatAreaDemo(props: { state: ReturnType<typeof demoChatAreaState
             >
               <Button
                 variant="ghost"
-                size="none"
-                class="h-8 rounded-lg px-2.5 text-[11px] text-faint"
+                class="h-8 rounded-lg px-2.5 py-0 text-[11px] text-faint"
                 tabindex={props.state.collapsed() ? -1 : 0}
               >
                 ＋ Context
               </Button>
               <Button
                 variant="ghost"
-                size="none"
-                class="h-8 rounded-lg px-2.5 text-[11px] text-faint"
+                class="h-8 rounded-lg px-2.5 py-0 text-[11px] text-faint"
                 tabindex={props.state.collapsed() ? -1 : 0}
               >
                 Auto
@@ -138,7 +136,6 @@ export function ChatAreaDemo(props: { state: ReturnType<typeof demoChatAreaState
               <Button
                 type="submit"
                 variant="none"
-                size="none"
                 class="grid size-8 place-items-center rounded-full bg-accent p-0 text-accent-contrast hover:brightness-110 disabled:opacity-40"
                 aria-label="Send message"
                 disabled={props.state.draft().trim() === ""}

@@ -78,7 +78,7 @@ export function WorkspaceSetupPanel(props: { configuration: SessionTargetConfigu
               <Show when={props.configuration.status === "agent-error"}>
                 <div class="mt-4 flex items-center justify-between gap-3" role="alert">
                   <p class="m-0 text-sm text-danger">The selected agent could not be loaded.</p>
-                  <Button variant="outlineRed" size="sm" onClick={props.configuration.retry}>
+                  <Button variant="outlineRed" onClick={props.configuration.retry}>
                     Retry agent
                   </Button>
                 </div>

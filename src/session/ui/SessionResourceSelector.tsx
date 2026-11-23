@@ -57,7 +57,7 @@ export function SessionResourceSelector(props: { idPrefix?: string; state: Sessi
             <p class="m-0 text-xs text-danger">
               {props.state.errorMessage() ?? "The session resources could not be loaded."}
             </p>
-            <Button variant="outlineRed" size="sm" onClick={props.state.retry}>
+            <Button variant="outlineRed" onClick={props.state.retry}>
               Retry
             </Button>
           </div>

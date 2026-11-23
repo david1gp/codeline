@@ -2,7 +2,7 @@ import { For, Show } from "solid-js"
 import { Checkbox } from "#ui/input/check/Checkbox.jsx"
 import { Input } from "#ui/input/input/Input.jsx"
 import { Button } from "#ui/interactive/button/Button.jsx"
-import { buttonSize, buttonVariant } from "#ui/interactive/button/buttonCva.js"
+import { buttonVariant } from "#ui/interactive/button/buttonCva.js"
 import Dialog from "@corvu-next/dialog"
 import { classesDialogContentMerge, classesDialogOverlayMerge } from "#ui/interactive/dialog/classesDialogContent.js"
 import type { GlobalAgentPresetResourceCategory } from "../globalAgentPresetResourcesResolve.js"
@@ -26,7 +26,6 @@ export function GlobalAgentSetEditor(props: { category: GlobalAgentPresetResourc
           </p>
         </div>
         <Button
-          size={buttonSize.sm}
           variant={buttonVariant.outline}
           disabled={!state.document() || state.busy()}
           onClick={() => void state.entryCreate()}
@@ -132,17 +131,12 @@ export function GlobalAgentSetEditor(props: { category: GlobalAgentPresetResourc
                     <label for="set-name">Set name</label>
                     <Input id="set-name" value={state.name()} onInput={state.nameInput} disabled={state.busy()} />
                   </div>
-                  <Button
-                    size={buttonSize.sm}
-                    disabled={state.busy() || !state.name().trim()}
-                    onClick={() => void state.entryRename()}
-                  >
+                  <Button disabled={state.busy() || !state.name().trim()} onClick={() => void state.entryRename()}>
                     Save name
                   </Button>
                 </div>
                 <div class="flex flex-wrap items-center gap-3">
                   <Button
-                    size={buttonSize.sm}
                     variant={buttonVariant.outline}
                     disabled={state.busy() || state.document()?.categories[props.category].defaultSetId === set().id}
                     onClick={() => void state.defaultChoose()}
@@ -150,7 +144,6 @@ export function GlobalAgentSetEditor(props: { category: GlobalAgentPresetResourc
                     Make default
                   </Button>
                   <Button
-                    size={buttonSize.sm}
                     variant={buttonVariant.outlineRed}
                     disabled={state.busy() || state.document()?.categories[props.category].defaultSetId === set().id}
                     onClick={() => void state.entryDelete()}
@@ -195,7 +188,6 @@ export function GlobalAgentSetEditor(props: { category: GlobalAgentPresetResourc
                         </select>
                       </div>
                       <Button
-                        size={buttonSize.sm}
                         variant={buttonVariant.outline}
                         disabled={!state.newResource() || !state.agentsLoaded() || state.busy()}
                         onClick={() => void state.resourceAdd()}
@@ -242,12 +234,7 @@ export function GlobalAgentSetEditor(props: { category: GlobalAgentPresetResourc
       <Show when={state.error()}>
         <p role="alert" class="text-danger">
           {state.error()}{" "}
-          <Button
-            size={buttonSize.sm}
-            variant={buttonVariant.outline}
-            disabled={state.busy()}
-            onClick={() => void state.load()}
-          >
+          <Button variant={buttonVariant.outline} disabled={state.busy()} onClick={() => void state.load()}>
             Reload
           </Button>
         </p>

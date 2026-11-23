@@ -109,7 +109,6 @@ export function SessionList(props: {
               <span>Couldn't load conversations.</span>
               <Button
                 variant="none"
-                size="none"
                 class="border-0 bg-transparent p-0 text-[11px] text-accent"
                 onClick={props.state.retry}
               >
@@ -206,7 +205,6 @@ export function SessionList(props: {
           <div class="flex justify-center p-2">
             <Button
               variant="none"
-              size="none"
               class="px-2 py-1 text-[11px] text-accent"
               disabled={props.state.sidebar.isLoadingMore()}
               onClick={props.state.sidebar.loadMore}

@@ -48,7 +48,7 @@ export function NewProjectForm(props: { state: NewProjectDialogState }) {
                 {(suggestion) => (
                   <li>
                     <Button
-                      class="h-auto w-full justify-start px-2 py-1.5 text-left"
+                      class="w-full justify-start text-left"
                       data-path={suggestion.path}
                       variant={buttonVariant.ghost}
                       onClick={state.suggestionClick}

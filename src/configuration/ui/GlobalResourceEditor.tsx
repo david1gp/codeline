@@ -2,7 +2,7 @@ import { For, Show } from "solid-js"
 import { Input } from "#ui/input/input/Input.jsx"
 import { Textarea } from "#ui/input/textarea/Textarea.jsx"
 import { Button } from "#ui/interactive/button/Button.jsx"
-import { buttonSize, buttonVariant } from "#ui/interactive/button/buttonCva.js"
+import { buttonVariant } from "#ui/interactive/button/buttonCva.js"
 import type { GlobalResourceKind } from "../client/globalResourceClientCreate.js"
 import { globalResourceEditorStateCreate } from "./globalResourceEditorStateCreate.js"
 
@@ -21,7 +21,7 @@ export function GlobalResourceEditor(props: { kind: GlobalResourceKind }) {
             resources are not edited here.
           </p>
         </div>
-        <Button variant={buttonVariant.outline} size={buttonSize.sm} disabled={state.busy()} onClick={state.entryNew}>
+        <Button variant={buttonVariant.outline} disabled={state.busy()} onClick={state.entryNew}>
           Add {props.kind === "skills" ? "skill" : "command"}
         </Button>
       </header>
@@ -99,17 +99,12 @@ export function GlobalResourceEditor(props: { kind: GlobalResourceKind }) {
           <div class="flex flex-wrap items-center justify-between gap-3 border-line border-t pt-4">
             <Button
               variant={buttonVariant.outlineRed}
-              size={buttonSize.sm}
               disabled={!state.selected() || state.busy() || state.loading()}
               onClick={() => void state.entryDelete()}
             >
               Delete
             </Button>
-            <Button
-              size={buttonSize.sm}
-              disabled={state.busy() || state.loading() || !state.dirty()}
-              onClick={() => void state.entrySave()}
-            >
+            <Button disabled={state.busy() || state.loading() || !state.dirty()} onClick={() => void state.entrySave()}>
               {state.busy() ? "Saving…" : "Save source file"}
             </Button>
           </div>
@@ -121,7 +116,7 @@ export function GlobalResourceEditor(props: { kind: GlobalResourceKind }) {
         </p>
       </Show>
       <Show when={state.error() && !state.dirty()}>
-        <Button variant={buttonVariant.outline} size={buttonSize.sm} onClick={() => void state.listLoad()}>
+        <Button variant={buttonVariant.outline} onClick={() => void state.listLoad()}>
           Retry loading
         </Button>
       </Show>

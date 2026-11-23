@@ -25,25 +25,17 @@ export function SessionSidebarMenu(props: {
       }}
     >
       <Show when={props.onRename !== undefined}>
-        <Button
-          class="h-8 justify-start px-2 text-xs font-normal"
-          variant={buttonVariant.ghost}
-          onClick={props.onRename}
-        >
+        <Button class="justify-start font-normal" variant={buttonVariant.ghost} onClick={props.onRename}>
           Rename
         </Button>
       </Show>
       <Show when={props.onMove !== undefined}>
-        <Button class="h-8 justify-start px-2 text-xs font-normal" variant={buttonVariant.ghost} onClick={props.onMove}>
+        <Button class="justify-start font-normal" variant={buttonVariant.ghost} onClick={props.onMove}>
           Move
         </Button>
       </Show>
       <Show when={props.onDelete !== undefined}>
-        <Button
-          class="h-8 justify-start px-2 text-xs font-normal text-danger"
-          variant={buttonVariant.ghost}
-          onClick={props.onDelete}
-        >
+        <Button class="justify-start font-normal text-danger" variant={buttonVariant.ghost} onClick={props.onDelete}>
           {props.deleteLabel ?? "Delete"}
         </Button>
       </Show>

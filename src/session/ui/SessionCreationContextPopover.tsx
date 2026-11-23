@@ -18,9 +18,9 @@ export function SessionCreationContextPopover(props: { idPrefix?: string; state:
   return (
     <CorvuPopover
       icon={applicationIcon.promptContext}
-      buttonChildren={<span class="text-xs">Prompt and context</span>}
+      buttonChildren="Prompt and context"
       variant={buttonVariant.outline}
-      class="!w-full !justify-start !px-2 !py-1 !text-xs"
+      class="!w-full !justify-start"
       innerClass="max-h-[70vh] w-[min(560px,calc(100vw-2rem))] overflow-y-auto border border-line bg-surface-raised text-foreground shadow-lg max-[760px]:w-[calc(100vw-2rem)]"
       open={state.open()}
       onOpenChange={state.openChange}

@@ -1,5 +1,5 @@
 import { Button } from "#ui/interactive/button/Button.jsx"
-import { buttonSize, buttonVariant } from "#ui/interactive/button/buttonCva.js"
+import { buttonVariant } from "#ui/interactive/button/buttonCva.js"
 import { CorvuPopoverIcon } from "#ui/interactive/popover/CorvuPopoverIcon.jsx"
 import { Icon } from "#ui/static/icon/Icon.jsx"
 import { applicationIcon } from "../../ui/applicationIcon.js"
@@ -26,7 +26,6 @@ export function AccountPopover(props: { auth: AuthShellView }) {
         </div>
         <Button
           variant={buttonVariant.ghost}
-          size={buttonSize.none}
           class="flex w-full items-center gap-2 rounded-md px-2 py-2 text-left text-sm hover:bg-surface-hover disabled:opacity-60"
           disabled={props.auth.busy()}
           onClick={state.logout}

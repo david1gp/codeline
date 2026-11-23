@@ -36,9 +36,8 @@ export function NewProjectDialog(props: {
       title="New Project"
       description="Select an existing folder. Codeline will not create a directory."
       buttonChildren={props.buttonChildren ?? "New Project"}
-      class={props.buttonClass ?? "h-8 w-full justify-start px-2 text-xs font-normal text-faint"}
+      class={props.buttonClass ?? "w-full justify-start font-normal text-faint"}
       icon={applicationIcon.projectCreate}
-      iconClass="size-4"
       innerClass="w-[min(92vw,36rem)]"
       open={state.open()}
       onOpenChange={(open) => {

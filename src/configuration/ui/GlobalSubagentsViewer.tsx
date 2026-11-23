@@ -1,6 +1,6 @@
 import { For, Show } from "solid-js"
 import { Button } from "#ui/interactive/button/Button.jsx"
-import { buttonSize, buttonVariant } from "#ui/interactive/button/buttonCva.js"
+import { buttonVariant } from "#ui/interactive/button/buttonCva.js"
 import { globalSubagentsViewerStateCreate } from "./globalSubagentsViewerStateCreate.js"
 
 export function GlobalSubagentsViewer() {
@@ -23,7 +23,7 @@ export function GlobalSubagentsViewer() {
       <Show when={state.error()}>
         <p role="alert" class="text-danger">
           {state.error()}{" "}
-          <Button size={buttonSize.sm} variant={buttonVariant.outline} onClick={() => void state.load()}>
+          <Button variant={buttonVariant.outline} onClick={() => void state.load()}>
             Retry
           </Button>
         </p>

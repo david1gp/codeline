@@ -53,10 +53,9 @@ export function NewSessionDialog(props: {
       title={state.dialogTitle()}
       description={state.dialogDescription()}
       buttonChildren="New Session"
-      class={props.buttonClass ?? "h-9 w-full justify-center"}
+      class={props.buttonClass ?? "w-full justify-center"}
       disabled={!state.canCreateSession()}
       icon={applicationIcon.sessionCreate}
-      iconClass="size-4"
       innerClass="w-[min(92vw,28rem)] !p-4"
       initialFocusEl={state.searchInputElement()}
       open={state.open()}
