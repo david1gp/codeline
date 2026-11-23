@@ -151,6 +151,12 @@ export function App(props: {
             </div>
           </header>
 
+          <div class="fixed end-4 bottom-4 z-20 pointer-events-none" role="status">
+            <Show when={navigation.isRouting()}>
+              <span class="rounded-md bg-surface px-3 py-2 text-sm text-foreground shadow">Loading workspace…</span>
+            </Show>
+          </div>
+
           <AppShellContext value={props.state}>
             <ApplicationNavigationContext value={navigation}>
               <SessionDrawerContext value={navigation.sessionDrawer}>

@@ -30,6 +30,7 @@ import type { RouteComponent, RouteConfig } from "../../src/ui/routeConfig.js"
 // checks exercise each lazy import callback without evaluating server-only APIs in Bun.
 mock.module("@solidjs/router", () => ({
   A: () => null,
+  useIsRouting: () => () => false,
   useLocation: () => ({ query: {} }),
   useNavigate: () => () => undefined,
   useParams: () => ({}),
@@ -169,6 +170,18 @@ test("route builders preserve URLs and encode dynamic parameters", () => {
   expect(urlWorkspace.sessionsLegacyNew({ tab: "projects" })).toBe("/sessions-legacy/new?tab=projects")
   expect(urlWorkspace.sessionLegacyDetail("session/id?", { tab: "search" })).toBe(
     "/sessions-legacy/session%2Fid%3F?tab=search",
+  )
+})
+
+test("the shell announces pending navigation outside the lazy route boundary", async () => {
+  const shell = await Bun.file(new URL("../../src/ui/App.tsx", import.meta.url)).text()
+  const navigation = await Bun.file(new URL("../../src/ui/primaryNavigationStateCreate.ts", import.meta.url)).text()
+  const boundaryStart = shell.indexOf("<Loading")
+
+  expect(boundaryStart).toBeGreaterThan(-1)
+  expect(navigation).toMatch(/isRouting: useIsRouting\(\)/u)
+  expect(shell.slice(0, boundaryStart)).toMatch(
+    /role="status"[^>]*>\s*<Show when=\{navigation\.isRouting\(\)\}>\s*<span[^>]*>Loading workspace…/u,
   )
 })
 

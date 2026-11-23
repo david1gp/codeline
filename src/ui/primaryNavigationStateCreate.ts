@@ -1,4 +1,4 @@
-import { useLocation, useNavigate } from "@solidjs/router"
+import { useIsRouting, useLocation, useNavigate } from "@solidjs/router"
 import { onCleanup, onSettled, untrack, useContext } from "solid-js"
 import { urlNotes } from "../note/note_url/urlNote.js"
 import { sessionDrawerContext } from "../session/ui/sessionDrawerContext.js"
@@ -57,6 +57,7 @@ export function primaryNavigationStateCreate() {
   }
 
   return {
+    isRouting: useIsRouting(),
     settingsIsActive: () => primaryNavigationPathIsActive(pathname(), pageRouteSettings.settings),
     commandDispatch,
     projectCreateDialogOpen: projectCreate.dialogOpen,
