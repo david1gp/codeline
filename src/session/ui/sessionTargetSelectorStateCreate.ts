@@ -1,6 +1,6 @@
 import { createResultError, type Result } from "@adaptive-ds/result"
 import type { Accessor } from "solid-js"
-import { createEffect, onCleanup, untrack } from "solid-js"
+import { createEffect, createMemo, onCleanup, untrack } from "solid-js"
 import * as v from "valibot"
 import { type AgentDetailResponse, agentDetailResponseSchema } from "../../agents/api/agentDetailResponseSchema.js"
 import type { AgentListResponse } from "../../agents/api/agentListResponseSchema.js"
@@ -176,8 +176,6 @@ export function sessionTargetSelectorStateCreate(options: SessionTargetSelectorS
     },
   })
   const savedSelections = sessionTargetSelectionRead(storage)
-  const servers = signalObjectCreate<SessionTargetServer[]>([])
-  const agents = signalObjectCreate<SessionTargetAgent[]>([])
   const projectAgents = () =>
     options.selectedSessionId() === null && projectAgentsQuery.data()?.projectId === activeProjectId()
       ? projectAgentsQuery.data()
@@ -190,7 +188,7 @@ export function sessionTargetSelectorStateCreate(options: SessionTargetSelectorS
     )
     const shadowed = new Set(local?.projectAgentIds ?? [])
     return [
-      ...agents.get().filter(({ id }) => !shadowed.has(id)),
+      ...agents().filter(({ id }) => !shadowed.has(id)),
       ...overrides.map(({ id, description }) => ({
         id,
         name: description || id,
@@ -200,8 +198,6 @@ export function sessionTargetSelectorStateCreate(options: SessionTargetSelectorS
       })),
     ]
   }
-  const serverStatus = signalObjectCreate<SessionTargetSelectorStatus>("loading")
-  const agentStatus = signalObjectCreate<SessionTargetSelectorStatus>("loading")
   const selectedServerId = signalObjectCreate<string | null>(null)
   const selectedAgentId = signalObjectCreate<string | null>(null)
   const sessionCreateStatus = signalObjectCreate<"idle" | "creating" | "error">("idle")
@@ -246,7 +242,7 @@ export function sessionTargetSelectorStateCreate(options: SessionTargetSelectorS
     if (agent !== undefined) selectedAgentIdSet(agent.id)
     if (agent !== undefined) return
     void (async () => {
-      for (const server of servers.get()) {
+      for (const server of servers()) {
         if (server.id === selectedServerId.get()) continue
         const result = await agentListFetch(server.id, { fetch: fetchImplementation })
         if (isDisposed || selectedPresetId.get() !== id) return
@@ -302,7 +298,7 @@ export function sessionTargetSelectorStateCreate(options: SessionTargetSelectorS
     sessionCreateErrorClear()
   }
   const alternativeServerSelect = (serverId: string) => {
-    if (!servers.get().some((server) => server.id === serverId)) return
+    if (!servers().some((server) => server.id === serverId)) return
     selectedPresetId.set(null)
     modelOverride.set(null)
     selectedServerIdSet(serverId)
@@ -364,32 +360,44 @@ export function sessionTargetSelectorStateCreate(options: SessionTargetSelectorS
     },
   })
 
-  const agentDetailStatus = () => {
+  const servers = createMemo<SessionTargetServer[]>(() => serverQuery.data()?.servers ?? [])
+  const agents = createMemo<SessionTargetAgent[]>(() =>
+    (agentListQuery.data()?.agents ?? []).filter((agent) => agent.parentAgentId === null && agent.role === "primary"),
+  )
+  const serverStatus = createMemo<SessionTargetSelectorStatus>(() => {
+    const list = serverQuery.data()?.servers
+    if (list === undefined) return serverQuery.isError() ? "error" : "loading"
+    return list.length === 0 ? "empty" : "ready"
+  })
+  const agentStatus = createMemo<SessionTargetSelectorStatus>(() => {
+    if (selectedServerId.get() === null) {
+      const status = serverStatus()
+      return status === "ready" ? "loading" : status
+    }
+    if (agentListQuery.data() === undefined) return agentListQuery.isError() ? "error" : "loading"
+    return agents().length > 0 || selectableAgents().length > 0 ? "ready" : "empty"
+  })
+  const agentDetailStatus = createMemo(() => {
     if (agentDetailQuery.isIdle()) return "idle"
     if (agentDetailQuery.data()?.agent !== undefined) return "ready"
     return agentDetailQuery.isError() ? "error" : "loading"
-  }
+  })
 
   createEffect(
     () => [serverQuery.data()?.servers, serverQuery.isError(), serverQuery.errorMessage()] as const,
     ([list, isError, error]) => {
       if (list === undefined) {
-        servers.set([])
         if (!isError) {
-          serverStatus.set("loading")
           return
         }
         configurationErrorMessage.set(error ?? "Servers could not be loaded.")
-        serverStatus.set("error")
         return
       }
 
       // A retained list stays selectable while its revalidation fails; the stale data status reports it.
       configurationErrorMessage.set(isError ? (error ?? "Servers could not be loaded.") : null)
-      servers.set([...list])
       if (list.length === 0) {
         untrack(() => selectedServerIdSet(null))
-        serverStatus.set("empty")
         return
       }
       untrack(() => {
@@ -398,7 +406,6 @@ export function sessionTargetSelectorStateCreate(options: SessionTargetSelectorS
           selectedServerIdSet(list[0]?.id ?? null)
         }
       })
-      serverStatus.set("ready")
     },
   )
 
@@ -406,7 +413,7 @@ export function sessionTargetSelectorStateCreate(options: SessionTargetSelectorS
     () => {
       const serverId = selectedServerId.get()
       return serverId === null
-        ? ({ serverId, serverOutcome: serverStatus.get() } as const)
+        ? ({ serverId } as const)
         : ({
             serverId,
             list: agentListQuery.data()?.agents,
@@ -417,42 +424,31 @@ export function sessionTargetSelectorStateCreate(options: SessionTargetSelectorS
     (input) => {
       const { serverId } = input
       if (serverId === null) {
-        agents.set([])
         untrack(() => selectedAgentIdSet(null))
-        // Without a usable server the agent list mirrors the server outcome instead of
-        // claiming an independent empty state while the servers are loading or failing.
-        const { serverOutcome } = input
-        agentStatus.set(serverOutcome === "loading" || serverOutcome === "error" ? serverOutcome : "empty")
         return
       }
 
       const { list, isError, error } = input
       if (list === undefined) {
-        agents.set([])
         if (!isError) {
-          agentStatus.set("loading")
           return
         }
         configurationErrorMessage.set(error ?? "Execution agents could not be loaded.")
-        agentStatus.set("error")
         return
       }
 
       configurationErrorMessage.set(isError ? (error ?? "Execution agents could not be loaded.") : null)
       const primaryAgents = list.filter((agent) => agent.parentAgentId === null && agent.role === "primary")
-      agents.set(primaryAgents)
       if (primaryAgents.length === 0) {
         const localPrimaries = untrack(selectableAgents)
         if (localPrimaries.length > 0) {
           untrack(() => selectedAgentIdSet(localPrimaries[0]?.id ?? null))
           agentCreateMode.set(false)
-          agentStatus.set("ready")
           return
         }
         untrack(() => selectedAgentIdSet(null))
         agentCreateMode.set(true)
         agentDraft.set(agentDraftEmpty())
-        agentStatus.set("empty")
         return
       }
       untrack(() => {
@@ -469,7 +465,6 @@ export function sessionTargetSelectorStateCreate(options: SessionTargetSelectorS
         }
         agentCreateMode.set(false)
       })
-      agentStatus.set("ready")
     },
   )
 
@@ -492,7 +487,6 @@ export function sessionTargetSelectorStateCreate(options: SessionTargetSelectorS
       if (available === undefined || available.length === 0) return
       if (untrack(agentCreateMode.get)) {
         agentCreateMode.set(false)
-        agentStatus.set("ready")
       }
       if (!available.some(({ id }) => id === untrack(selectedAgentId.get))) {
         untrack(() => selectedAgentIdSet(available[0]?.id ?? null))
@@ -795,7 +789,7 @@ export function sessionTargetSelectorStateCreate(options: SessionTargetSelectorS
    */
   const dataStatus = (): SessionTargetSelectorDataStatus => {
     if (options.isOnline?.() === false) return "offline"
-    const hasRetained = servers.get().length > 0 || agents.get().length > 0
+    const hasRetained = servers().length > 0 || agents().length > 0
     if (targetQueries.some((query) => query.isError())) return hasRetained ? "stale" : "reconciling"
     if (hasRetained && targetQueries.some((query) => query.isLoading() && query.data() !== undefined))
       return "reconciling"
@@ -803,29 +797,24 @@ export function sessionTargetSelectorStateCreate(options: SessionTargetSelectorS
     return "ready"
   }
 
+  const configurationStatus = createMemo<SessionTargetConfigurationView["status"]>(() => {
+    const server = serverStatus()
+    if (server === "loading") return "loading"
+    if (server === "error") return "server-error"
+    if (server === "empty") return "no-server"
+    const agent = agentStatus()
+    const detail = agentDetailStatus()
+    if (agent === "loading" || detail === "loading") return "loading"
+    if (agent === "error" || detail === "error") return "agent-error"
+    return agent === "empty" ? "no-agent" : "ready"
+  })
   const configurationReadiness = (): SessionTargetConfigurationView => {
-    const currentServerStatus = serverStatus.get()
-    const currentAgentStatus = agentStatus.get()
-    const status: SessionTargetConfigurationView["status"] =
-      currentServerStatus === "loading"
-        ? "loading"
-        : currentServerStatus === "error"
-          ? "server-error"
-          : currentServerStatus === "empty"
-            ? "no-server"
-            : currentAgentStatus === "loading" || (!agentCreateMode.get() && agentDetailStatus() === "loading")
-              ? "loading"
-              : currentAgentStatus === "error" || agentDetailStatus() === "error"
-                ? "agent-error"
-                : currentAgentStatus === "empty"
-                  ? "no-agent"
-                  : "ready"
     const retry = () => {
-      if (serverStatus.get() === "error" || serverStatus.get() === "empty") {
+      if (serverStatus() === "error" || serverStatus() === "empty") {
         serverQuery.retry()
         return
       }
-      if (agentStatus.get() === "error" || agentStatus.get() === "empty") {
+      if (agentStatus() === "error" || agentStatus() === "empty") {
         agentListQuery.retry()
         return
       }
@@ -833,7 +822,9 @@ export function sessionTargetSelectorStateCreate(options: SessionTargetSelectorS
     }
 
     return {
-      agents: agents.get(),
+      get agents() {
+        return agents()
+      },
       agentCreateBegin: () => {
         if (selectedServerId.get() === null) return
         agentCreateMode.set(true)
@@ -841,17 +832,23 @@ export function sessionTargetSelectorStateCreate(options: SessionTargetSelectorS
         configurationOperationReset()
       },
       agentSelect: (agentId: string) => {
-        if (!agents.get().some((agent) => agent.id === agentId)) return
+        if (!agents().some((agent) => agent.id === agentId)) return
         agentCreateMode.set(false)
         selectedAgentIdSet(agentId)
         agentSelectionPersist(agentId)
         configurationOperationReset()
         sessionCreateErrorClear()
       },
-      connectionTest: connectionTest.get(),
+      get connectionTest() {
+        return connectionTest.get()
+      },
       connectionTestStart: () => providerRequestStart("connection-test"),
-      connectionTestStatus: connectionTestStatus.get(),
-      draft: agentDraft.get(),
+      get connectionTestStatus() {
+        return connectionTestStatus.get()
+      },
+      get draft() {
+        return agentDraft.get()
+      },
       draftBaseUrlChange: (baseUrl: string) => agentDraftChange({ baseUrl }),
       draftModelChange: (model: string) => agentDraftChange({ model }),
       draftNameChange: (name: string) => agentDraftChange({ name }),
@@ -862,31 +859,54 @@ export function sessionTargetSelectorStateCreate(options: SessionTargetSelectorS
         })
       },
       draftRoleChange: (role: string) => agentDraftChange({ role }),
-      errorMessage: configurationErrorMessage.get(),
-      isConfigurableAgent:
-        agentCreateMode.get() ||
-        agentDetail.get()?.configuration.provider === "cliproxyapi" ||
-        agentDetail.get()?.configuration.provider === "multisub",
-      isCreatingAgent: agentCreateMode.get(),
-      models: models.get(),
+      get errorMessage() {
+        return configurationErrorMessage.get()
+      },
+      get isConfigurableAgent() {
+        return (
+          agentCreateMode.get() ||
+          agentDetail.get()?.configuration.provider === "cliproxyapi" ||
+          agentDetail.get()?.configuration.provider === "multisub"
+        )
+      },
+      get isCreatingAgent() {
+        return agentCreateMode.get()
+      },
+      get models() {
+        return models.get()
+      },
       modelsDiscover: () => providerRequestStart("models"),
-      modelsStatus: modelsStatus.get(),
+      get modelsStatus() {
+        return modelsStatus.get()
+      },
       retry,
       save: agentSave,
-      saveStatus: saveStatus.get(),
-      selectedAgentId: selectedAgentId.get(),
-      selectedServerId: selectedServerId.get(),
+      get saveStatus() {
+        return saveStatus.get()
+      },
+      get selectedAgentId() {
+        return selectedAgentId.get()
+      },
+      get selectedServerId() {
+        return selectedServerId.get()
+      },
       serverSelect: (serverId: string) => {
-        if (!servers.get().some((server) => server.id === serverId)) return
+        if (!servers().some((server) => server.id === serverId)) return
         selectedServerIdSet(serverId)
         configurationOperationReset()
         sessionCreateErrorClear()
       },
-      servers: servers.get(),
+      get servers() {
+        return servers()
+      },
       sessionCreateStart,
       sessionCreateErrorMessage: sessionCreateErrorMessage.get() ?? null,
-      sessionCreateStatus: sessionCreateStatus.get(),
-      status,
+      get sessionCreateStatus() {
+        return sessionCreateStatus.get()
+      },
+      get status() {
+        return configurationStatus()
+      },
     }
   }
 
@@ -1056,7 +1076,7 @@ export function sessionTargetSelectorStateCreate(options: SessionTargetSelectorS
     agentsReload: () => {
       agentListQuery.refresh()
     },
-    agentStatus: agentStatus.get,
+    agentStatus: () => agentStatus(),
     dataStatus,
     canCreateSession: () =>
       pendingTarget() !== null &&
@@ -1095,9 +1115,9 @@ export function sessionTargetSelectorStateCreate(options: SessionTargetSelectorS
       selectableAgents().find((agent) => agent.id === selectedAgentId.get())?.name ?? "Local execution agent",
     selectedSessionId: options.selectedSessionId,
     selectedServerId: selectedServerId.get,
-    servers: servers.get,
+    servers: () => servers(),
     serverSelect: (serverId: string) => {
-      if (!servers.get().some((server) => server.id === serverId)) return
+      if (!servers().some((server) => server.id === serverId)) return
       selectedServerIdSet(serverId)
       configurationOperationReset()
       sessionCreateErrorClear()
@@ -1105,7 +1125,7 @@ export function sessionTargetSelectorStateCreate(options: SessionTargetSelectorS
     serversReload: () => {
       serverQuery.refresh()
     },
-    serverStatus: serverStatus.get,
+    serverStatus: () => serverStatus(),
     targetRevalidate,
     sessionNew: options.sessionNew,
     sessionNewInProject,
