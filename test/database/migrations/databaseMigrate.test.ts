@@ -148,9 +148,8 @@ test("the session selection migration preserves sessions created before the colu
     const baseline = await Bun.file(
       new URL("../../../src/database/migrations/0000_sqlite_baseline.sql", import.meta.url),
     ).text()
-    for (const statement of baseline.split("--> statement-breakpoint")) {
-      if (statement.trim() !== "") await client.execute(statement)
-    }
+    // Set up the old schema in one transaction rather than syncing the fixture to disk per statement.
+    await client.executeMultiple(`BEGIN;\n${baseline}\nCOMMIT;`)
 
     await client.execute("INSERT INTO identity_user (id, display_name) VALUES ('migration-user', 'Migration User')")
     await client.execute(
