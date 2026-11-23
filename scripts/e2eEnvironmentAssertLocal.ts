@@ -11,7 +11,7 @@ export type E2eLocalEnvironment = {
   publicOrigin: string
 }
 
-const managedPublicOrigin = "https://preview.codeline.work"
+const managedPublicOrigin = "https://codeline-preview.david-siewert.com"
 
 function environmentValueRead(name: string): string | undefined {
   const value = Bun.env[name]

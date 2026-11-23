@@ -8,7 +8,7 @@ Replace the split managed preview API/Vite stack with one no-watch Bun service t
 
 - Keep Vite only as the UI build tool; remove the managed Vite preview runtime.
 - Add `bun run start` for the compiled server and `bun run deploy` for build plus managed-service restart and readiness verification.
-- Route `preview.codeline.work` directly to port `6001`.
+- Route the current private preview hostname, `codeline-preview.david-siewert.com`, to port `6001` through project-registry.
 - Keep all development/application services repository-managed under `ops/dev`.
 - Document in `AGENTS.md` that the combined managed preview service is the required post-change test target.
 

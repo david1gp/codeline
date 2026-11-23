@@ -17,7 +17,9 @@ export async function e2eFixtureContextResolve() {
     throw new Error("E2E_RUN_ID, E2E_TARGET and E2E_FIXTURE_API_TOKEN are required for API fixtures")
   const origin = e2eOriginGet()
   const expectedOrigin =
-    parsedTarget.output === "production" ? "https://preview.codeline.work" : (process.env.E2E_DEV_ORIGIN ?? origin)
+    parsedTarget.output === "production"
+      ? "https://codeline-preview.david-siewert.com"
+      : (process.env.E2E_DEV_ORIGIN ?? origin)
   if (
     !origin ||
     !expectedOrigin ||

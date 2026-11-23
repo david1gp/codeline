@@ -12,7 +12,8 @@ e2eEnvironmentFileLoad()
 const mode = process.argv[2]
 if (mode !== "production" && mode !== "dev") throw new Error("Specify production or dev target")
 const devOrigin = e2eOriginGet(process.env.E2E_DEV_ORIGIN ?? process.env.PUBLIC_ORIGIN, "E2E_DEV_ORIGIN")
-const origin = mode === "production" ? "https://preview.codeline.work" : devOrigin
+const productionOrigin = "https://codeline-preview.david-siewert.com"
+const origin = mode === "production" ? productionOrigin : devOrigin
 if (!origin.startsWith("https://") || new URL(origin).origin !== origin)
   throw new Error("E2E_DEV_ORIGIN must be an HTTPS origin for dev mode")
 const token = process.env.E2E_FIXTURE_API_TOKEN
@@ -25,9 +26,9 @@ await e2eSuitesRun({
   origin,
   suites,
   store: e2eCheckpointStoreCreate(),
-  cleanup: e2eFixtureCleanupCreate(token, { production: "https://preview.codeline.work", dev: devOrigin }),
+  cleanup: e2eFixtureCleanupCreate(token, { production: productionOrigin, dev: devOrigin }),
   cleanupExpiredServerRuns: e2eExpiredFixturesCleanupCreate(token, {
-    production: "https://preview.codeline.work",
+    production: productionOrigin,
     dev: devOrigin,
   }),
   suiteRun: e2eSuiteStepsRun,

@@ -10,7 +10,7 @@ import type { E2eSuite } from "./e2eSuiteSchema.js"
 import { e2eSuitesRun } from "./e2eSuitesRun.js"
 import * as v from "valibot"
 
-const origin = "https://preview.codeline.work"
+const origin = "https://codeline-preview.david-siewert.com"
 const issuedSchema = v.object({
   exists: v.literal(true),
   createdAt: v.pipe(v.string(), v.isoTimestamp()),

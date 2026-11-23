@@ -185,7 +185,7 @@ async function harnessCreate(options: HarnessOptions = {}): Promise<Harness> {
     `
 NODE_ENV=development
 AUTH_MODE=development
-PUBLIC_ORIGIN=https://preview.codeline.work
+PUBLIC_ORIGIN=https://codeline-preview.david-siewert.com
 HOST=0.0.0.0
 PORT=6001
 DEVELOPMENT_IDENTITY_KEY=local-development

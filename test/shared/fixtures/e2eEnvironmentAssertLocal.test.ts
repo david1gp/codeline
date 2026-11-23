@@ -26,7 +26,7 @@ function environmentApply(overrides: Partial<Record<(typeof guardedNames)[number
   const values: Record<string, string | undefined> = {
     DATABASE_URL: `file:./${databasePath}`,
     NODE_ENV: "development",
-    PUBLIC_ORIGIN: "https://preview.codeline.work",
+    PUBLIC_ORIGIN: "https://codeline-preview.david-siewert.com",
     OIDC_AUTHWORKS_ISSUER: undefined,
     OIDC_AUTHWORKS_ORGANIZATION_ID: undefined,
     OIDC_AUTHWORKS_ALLOWED_ORGANIZATION_ID: undefined,
@@ -62,7 +62,7 @@ test("the local guard accepts the repository-managed development environment", (
   expect(result.success).toBe(true)
   if (!result.success) return
   expect(result.data.organizationExternalId).toBe("contentoren-organization")
-  expect(result.data.publicOrigin).toBe("https://preview.codeline.work")
+  expect(result.data.publicOrigin).toBe("https://codeline-preview.david-siewert.com")
 })
 
 test("the local guard accepts relative and absolute forms of the managed SQLite database", () => {

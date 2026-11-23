@@ -11,7 +11,7 @@ if (runId === undefined || process.argv.length !== 3)
 e2eEnvironmentFileLoad()
 const token = process.env.E2E_FIXTURE_API_TOKEN
 if (!token) throw new Error("E2E_FIXTURE_API_TOKEN is required")
-const origin = "https://preview.codeline.work"
+const origin = "https://codeline-preview.david-siewert.com"
 const recovered = await e2eCheckpointRecover({
   runId,
   target: "production",

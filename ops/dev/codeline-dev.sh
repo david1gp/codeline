@@ -98,8 +98,8 @@ validate_database_environment() {
 validate_public_origin() {
   local public_origin=${loaded_env[PUBLIC_ORIGIN]%/}
   [[ "$public_origin" =~ ^https?://[^/]+$ ]] || fail "PUBLIC_ORIGIN must be an absolute origin without a path"
-  [[ "$public_origin" == https://preview.codeline.work ]] ||
-    fail "PUBLIC_ORIGIN must equal https://preview.codeline.work for the managed preview stack"
+  [[ "$public_origin" == https://codeline-preview.david-siewert.com ]] ||
+    fail "PUBLIC_ORIGIN must equal https://codeline-preview.david-siewert.com for the managed preview stack"
 }
 
 validate_environment() {
