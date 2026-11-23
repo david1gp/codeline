@@ -153,11 +153,13 @@ export function ProjectGitPanel(props: { state: ProjectGitPanelView }) {
           </div>
           <Show when={state.message()}>
             <p
-              class="mt-3 mb-0 text-xs"
-              classList={{
-                "text-danger": state.actionStatus() === "error",
-                "text-success": state.actionStatus() === "success",
-              }}
+              class={[
+                "mt-3 mb-0 text-xs",
+                {
+                  "text-danger": state.actionStatus() === "error",
+                  "text-success": state.actionStatus() === "success",
+                },
+              ]}
               role={state.actionStatus() === "error" ? "alert" : "status"}
             >
               {state.message()}

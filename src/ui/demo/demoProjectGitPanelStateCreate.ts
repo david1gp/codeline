@@ -1,4 +1,4 @@
-import { createSignalObject } from "@adaptive-ds/solid-ui/utils/createSignalObject"
+import { createSignalObject } from "#ui/utils/createSignalObject.js"
 import type { ProjectGitPanelView } from "../../project/ui/projectGitPanelView.js"
 import { demoProjectGitFixture } from "./demoProjectGitFixture.js"
 import type { DemoSessionScreenVariant } from "./demoSessionScreenVariant.js"

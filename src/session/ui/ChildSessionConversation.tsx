@@ -92,7 +92,7 @@ export function ChildSessionConversation(props: { link: SessionChildConversation
                     <Button
                       class="!h-8 !px-3 !text-xs"
                       disabled={state.history.isOlderLoading()}
-                      aria-busy={state.history.isOlderLoading()}
+                      aria-busy={state.history.isOlderLoading() ? "true" : "false"}
                       variant="outline"
                       onClick={() => void state.history.loadOlder()}
                     >

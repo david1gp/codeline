@@ -19,8 +19,8 @@ type NoteListQueryStateOptions = {
  * rendered while the other screen revalidates it conditionally.
  */
 export function noteListQueryStateCreate(options: NoteListQueryStateOptions) {
-  const account = useContext(applicationAccountContext)
-  const shell = useContext(appShellContext)
+  const account = useContext(applicationAccountContext) ?? undefined
+  const shell = useContext(appShellContext) ?? undefined
   const accountCache = httpQueryAccountCacheCreate(() => options.accountId?.() ?? account?.userId() ?? null)
   const isOnline = options.isOnline ?? (() => shell === undefined || shell.pwa.status() !== "offline")
   const query = httpQueryStateCreate<NoteListResponse>({

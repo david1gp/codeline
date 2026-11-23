@@ -1,4 +1,4 @@
-import { createSignalObject } from "@adaptive-ds/solid-ui/utils/createSignalObject"
+import { createSignalObject } from "#ui/utils/createSignalObject.js"
 import { skillPresetAll } from "../../skills/skillPresetAll.js"
 import { sessionProjectSelectorOptionsDerive } from "../../session/ui/sessionProjectSelectorOptionsDerive.js"
 import type { SessionResourceSelectorView } from "../../session/ui/sessionResourceSelectorView.js"

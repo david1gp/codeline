@@ -46,7 +46,7 @@ export function WorkspacePage(props: { state: WorkspaceScreenView }) {
           role="dialog"
           aria-modal="true"
           aria-labelledby="mobile-session-drawer-heading"
-          tabIndex={-1}
+          tabindex={-1}
           ref={state.sessionDrawerElement}
         >
           <SessionSidebar
@@ -72,7 +72,7 @@ export function WorkspacePage(props: { state: WorkspaceScreenView }) {
             class="hidden min-h-11 shrink-0 items-center rounded-lg border border-accent-border bg-accent-soft px-4 text-sm font-semibold text-accent max-[760px]:flex"
             type="button"
             aria-controls="mobile-session-drawer"
-            aria-expanded={state.isSessionDrawerOpen()}
+            aria-expanded={state.isSessionDrawerOpen() ? "true" : "false"}
             onClick={(event) => state.sessionDrawerOpen(event.currentTarget)}
           >
             Sessions

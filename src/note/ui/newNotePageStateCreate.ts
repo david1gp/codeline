@@ -1,4 +1,4 @@
-import { createSignalObject } from "@adaptive-ds/solid-ui/utils/createSignalObject"
+import { createSignalObject } from "#ui/utils/createSignalObject.js"
 import { useNavigate } from "@solidjs/router"
 import * as v from "valibot"
 import type { ProjectRegistryState } from "../../project/ui/projectRegistryState.js"

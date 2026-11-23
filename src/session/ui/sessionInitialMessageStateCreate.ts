@@ -1,5 +1,5 @@
 import type { Accessor } from "solid-js"
-import { createEffect } from "solid-js/dist/solid.js"
+import { createEffect } from "solid-js"
 import type { CommandInvocation } from "../../commands/schema/commandInvocationSchema.js"
 import { chatCommandComposerStateCreate } from "./chatCommandComposerStateCreate.js"
 import { chatCommandKeyDownHandle } from "./chatCommandKeyDownHandle.js"
@@ -47,13 +47,15 @@ export function sessionInitialMessageStateCreate(options: SessionInitialMessageS
           idPrefix: "initial-command",
         })
 
-  createEffect(() => {
-    const selectedSessionId = options.selectedSessionId()
-    if (isPending.get() || selectedSessionId === null || selectedSessionId === createdSessionId) return
-    createdSessionId = null
-    createdChat = null
-    errorMessage.set(undefined)
-  })
+  createEffect(
+    () => [options.selectedSessionId(), isPending.get()] as const,
+    ([selectedSessionId, pending]) => {
+      if (pending || selectedSessionId === null || selectedSessionId === createdSessionId) return
+      createdSessionId = null
+      createdChat = null
+      errorMessage.set(undefined)
+    },
+  )
 
   const submit = () => {
     if (submission !== null) return submission

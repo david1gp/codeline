@@ -1,5 +1,5 @@
 import { createResult, type Result } from "@adaptive-ds/result"
-import { createSignalObject } from "@adaptive-ds/solid-ui/utils/createSignalObject"
+import { createSignalObject } from "#ui/utils/createSignalObject.js"
 import { onCleanup, useContext } from "solid-js"
 import type { RunFailureMetadata } from "../../run/schema/runFailureMetadataSchema.js"
 import { eventFeedCoordinatorContext } from "../eventFeedCoordinatorContext.js"
@@ -72,7 +72,7 @@ export function simulateInspectorStateCreate(options: SimulateInspectorOptions) 
     key: options.sessionId,
     load: (sessionId, signal) => options.load?.(sessionId, signal) ?? Promise.resolve(simulateInspectorSnapshotEmpty()),
   })
-  const eventFeed = useContext(eventFeedCoordinatorContext)
+  const eventFeed = useContext(eventFeedCoordinatorContext) ?? undefined
   const unregisterEventFeed = eventFeed?.registerSelectedSession({
     refresh: () => {
       backendQuery.refresh()

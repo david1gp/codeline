@@ -1,4 +1,4 @@
-import { createSignalObject } from "@adaptive-ds/solid-ui/utils/createSignalObject"
+import { createSignalObject } from "#ui/utils/createSignalObject.js"
 import type { FilesScreenView } from "../../project/ui/filesScreenView.js"
 import { filesProjectSelectorOptionsDerive } from "../../project/ui/filesProjectSelectorOptionsDerive.js"
 import { demoProjectBrowserStateCreate } from "./demoProjectBrowserStateCreate.js"

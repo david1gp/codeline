@@ -55,9 +55,9 @@ type SelectedSessionStateOptions = {
 }
 
 export function selectedSessionStateCreate(options: SelectedSessionStateOptions): SelectedSessionView {
-  const eventFeed = useContext(eventFeedCoordinatorContext)
-  const account = useContext(applicationAccountContext)
-  const fetcher = useContext(apiFetchContext)
+  const eventFeed = useContext(eventFeedCoordinatorContext) ?? undefined
+  const account = useContext(applicationAccountContext) ?? undefined
+  const fetcher = useContext(apiFetchContext) ?? undefined
   const pwa = useContext(appShellContext)?.pwa
   const displayMode = sessionDisplayModeStateCreate()
   const selectedSessionId = () => options.navigation().selectedSessionId()
@@ -66,10 +66,12 @@ export function selectedSessionStateCreate(options: SelectedSessionStateOptions)
   const isOnline = () => pwa?.status() !== "offline"
   const selectedDetailEnabled = () => eventFeed?.eventFeed.selectedDetailEnabled() ?? true
   const cacheUserId = () => account?.userId() ?? sessionLastActiveAccountRead()
-  createEffect(() => {
-    const userId = account?.userId() ?? null
-    if (userId !== null) sessionLastActiveAccountWrite(userId)
-  })
+  createEffect(
+    () => account?.userId() ?? null,
+    (userId) => {
+      if (userId !== null) sessionLastActiveAccountWrite(userId)
+    },
+  )
   const boundedHistory = sessionBoundedHistoryStateCreate({
     enabled: () => isSignedIn() && isOnline(),
     ...(fetcher === undefined ? {} : { fetch: fetcher }),
@@ -337,34 +339,37 @@ export function selectedSessionStateCreate(options: SelectedSessionStateOptions)
     for (const unregister of unregisterEventFeed) unregister()
   })
 
-  createEffect(() => {
-    const selectedId = selectedSessionId()
-    if (selectedId !== viewedSelectionId) {
-      if (viewedSelectionId !== null) sessionView.reset(viewedSelectionId)
-      viewedSelectionId = selectedId
-    }
-    const current = liveSession()
-    if (
-      selectedId !== null &&
-      current?.id === selectedId &&
-      sessionResult().type === "complete" &&
-      isOnline() &&
-      isSignedIn()
-    )
-      selectedSessionViewAcknowledge()
-  })
+  createEffect(
+    () => {
+      const selectedId = selectedSessionId()
+      const acknowledge =
+        selectedId !== null &&
+        liveSession()?.id === selectedId &&
+        sessionResult().type === "complete" &&
+        isOnline() &&
+        isSignedIn()
+      return { selectedId, acknowledge }
+    },
+    ({ selectedId, acknowledge }) => {
+      if (selectedId !== viewedSelectionId) {
+        if (viewedSelectionId !== null) sessionView.reset(viewedSelectionId)
+        viewedSelectionId = selectedId
+      }
+      if (acknowledge) selectedSessionViewAcknowledge()
+    },
+  )
 
-  createEffect(() => {
-    if (
-      selectedSessionId() === null ||
-      initialMessage.isVisible() ||
-      readOnlyReason() !== null ||
-      sessionResult().type !== "complete" ||
-      session() !== undefined
-    )
-      return
-    options.navigation().clearSession()
-  })
+  createEffect(
+    () =>
+      selectedSessionId() !== null &&
+      !initialMessage.isVisible() &&
+      readOnlyReason() === null &&
+      sessionResult().type === "complete" &&
+      session() === undefined,
+    (clear) => {
+      if (clear) options.navigation().clearSession()
+    },
+  )
 
   // Automatic parent continuation for background subagents. When a
   // background child finalizes, its result waits in the delegations list
@@ -375,35 +380,42 @@ export function selectedSessionStateCreate(options: SelectedSessionStateOptions)
   // next safe boundary once the current run settles and the queue drains.
   const continuationInflight = new Set<string>()
   const continuationAttempts = new Map<string, number>()
-  createEffect(() => {
-    const current = session()
-    if (current === undefined || !isSignedIn() || !isOnline()) return
-    const chat = chatCreate(current.id)
-    if (chat.isBusy() || chat.isStopping()) return
-    if ((chat.queuedMessages?.() ?? []).length > 0) return
-    if (readOnlyReason() !== null) return
-    const pending = backgroundContinuationSelect(delegations() ?? [])
-    if (pending === undefined) return
-    if (continuationInflight.has(pending.delegationId)) return
-    const attempts = continuationAttempts.get(pending.delegationId) ?? 0
-    if (attempts >= 3) return
-    continuationInflight.add(pending.delegationId)
-    continuationAttempts.set(pending.delegationId, attempts + 1)
-    void (async () => {
-      try {
-        const active = await runActiveRunsFetch(current.id, fetcher === undefined ? {} : { fetch: fetcher })
-        if (!active.success) return
-        if (active.data.runs.some((run) => run.status === "accepted" || run.status === "running")) return
-        const sent = await chat.sendBackgroundContinuation?.(pending.message)
-        if (sent !== true) return
-        await runContinuationAckRequest(current.id, pending.delegationId, {
-          ...(fetcher === undefined ? {} : { fetch: fetcher }),
-        })
-      } finally {
-        continuationInflight.delete(pending.delegationId)
-      }
-    })()
-  })
+  createEffect(
+    () => {
+      const current = session()
+      if (current === undefined || !isSignedIn() || !isOnline()) return
+      const chat = chatCreate(current.id)
+      if (chat.isBusy() || chat.isStopping()) return
+      if ((chat.queuedMessages?.() ?? []).length > 0) return
+      if (readOnlyReason() !== null) return
+      const pending = backgroundContinuationSelect(delegations() ?? [])
+      if (pending === undefined) return
+      return { current, chat, pending }
+    },
+    (continuation) => {
+      if (continuation === undefined) return
+      const { current, chat, pending } = continuation
+      if (continuationInflight.has(pending.delegationId)) return
+      const attempts = continuationAttempts.get(pending.delegationId) ?? 0
+      if (attempts >= 3) return
+      continuationInflight.add(pending.delegationId)
+      continuationAttempts.set(pending.delegationId, attempts + 1)
+      void (async () => {
+        try {
+          const active = await runActiveRunsFetch(current.id, fetcher === undefined ? {} : { fetch: fetcher })
+          if (!active.success) return
+          if (active.data.runs.some((run) => run.status === "accepted" || run.status === "running")) return
+          const sent = await chat.sendBackgroundContinuation?.(pending.message)
+          if (sent !== true) return
+          await runContinuationAckRequest(current.id, pending.delegationId, {
+            ...(fetcher === undefined ? {} : { fetch: fetcher }),
+          })
+        } finally {
+          continuationInflight.delete(pending.delegationId)
+        }
+      })()
+    },
+  )
 
   return {
     chatCreate,

@@ -1,4 +1,4 @@
-import { createSignalObject } from "@adaptive-ds/solid-ui/utils/createSignalObject"
+import { createSignalObject } from "#ui/utils/createSignalObject.js"
 import type { NewNoteScreenView } from "../../note/ui/newNoteScreenView.js"
 import { noteContentFieldStateCreate } from "../../note/ui/noteContentFieldStateCreate.js"
 import { noteTitleStateCreate } from "../../note/ui/noteTitleStateCreate.js"

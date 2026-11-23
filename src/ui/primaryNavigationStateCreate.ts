@@ -47,7 +47,7 @@ export function primaryNavigationStateCreate() {
       commandDispatch({ kind: "new-session" })
     }
     window.addEventListener("keydown", keydown)
-    onCleanup(() => window.removeEventListener("keydown", keydown))
+    return () => window.removeEventListener("keydown", keydown)
   })
   const sessionsIsActive = () => primaryNavigationPathIsActive(pathname(), sessionSidebarDestinationResolve(href()))
   const sessionsActivate = (event: PrimaryNavigationActivationEvent) => {

@@ -239,36 +239,38 @@ export function sessionDetailStateCreate(options: SessionDetailStateOptions) {
     }
   }
 
-  createEffect(() => {
-    const snapshot = options.enabled?.() === false ? undefined : options.snapshot()
-    const snapshotChanged = snapshot !== installedSnapshot
-    const selectionChanged = snapshot?.session.id !== currentSessionId
-    if (!snapshotChanged && !selectionChanged) return
-    installedSnapshot = snapshot
+  createEffect(
+    () => (options.enabled?.() === false ? undefined : options.snapshot()),
+    (snapshot) => {
+      const snapshotChanged = snapshot !== installedSnapshot
+      const selectionChanged = snapshot?.session.id !== currentSessionId
+      if (!snapshotChanged && !selectionChanged) return
+      installedSnapshot = snapshot
 
-    if (
-      resnapshotRequested &&
-      !selectionChanged &&
-      snapshot !== undefined &&
-      snapshot.throughPosition < replacementMinimumPosition
-    ) {
-      status.set("resnapshotting")
-      return
-    }
+      if (
+        resnapshotRequested &&
+        !selectionChanged &&
+        snapshot !== undefined &&
+        snapshot.throughPosition < replacementMinimumPosition
+      ) {
+        status.set("resnapshotting")
+        return
+      }
 
-    generation += 1
-    sourceClose()
-    entriesClear()
-    resnapshotRequested = false
-    replacementMinimumPosition = 0
-    currentCursor = snapshot?.detailCursor
-    currentSessionId = snapshot?.session.id
-    throughPosition = snapshot?.throughPosition ?? 0
-    lastChangePosition = throughPosition
-    snapshotTerminalStatesInstall(snapshot)
-    status.set(snapshot === undefined ? "idle" : "connecting")
-    if (snapshot !== undefined) sourceOpen()
-  })
+      generation += 1
+      sourceClose()
+      entriesClear()
+      resnapshotRequested = false
+      replacementMinimumPosition = 0
+      currentCursor = snapshot?.detailCursor
+      currentSessionId = snapshot?.session.id
+      throughPosition = snapshot?.throughPosition ?? 0
+      lastChangePosition = throughPosition
+      snapshotTerminalStatesInstall(snapshot)
+      status.set(snapshot === undefined ? "idle" : "connecting")
+      if (snapshot !== undefined) sourceOpen()
+    },
+  )
 
   onCleanup(() => {
     generation += 1

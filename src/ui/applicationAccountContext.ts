@@ -5,4 +5,4 @@ export type ApplicationAccountView = {
   userId: () => string | null
 }
 
-export const applicationAccountContext = createContext<ApplicationAccountView>()
+export const applicationAccountContext = createContext<ApplicationAccountView | null>(null)

@@ -1,4 +1,3 @@
-import { A } from "@solidjs/router"
 import { For, Match, Switch } from "solid-js"
 import { ConfigurationEditor } from "../../configuration/ui/ConfigurationEditor.js"
 import { urlDemo, urlDemoSection } from "../demo_url/urlDemo.js"
@@ -12,22 +11,22 @@ export function DemoCatalogShell(props: { state: ReturnType<typeof demoAppStateC
   return (
     <main class="h-dvh overflow-hidden bg-surface-sunken text-foreground [font-family:Inter,ui-sans-serif,system-ui,sans-serif]">
       <header class="flex h-12 items-center gap-3 border-line border-b bg-surface px-4 min-[761px]:hidden">
-        <A class="flex items-center gap-2 text-sm font-semibold no-underline" href={urlDemo()}>
+        <a class="flex items-center gap-2 text-sm font-semibold no-underline" href={urlDemo()}>
           <span class="grid size-6 place-items-center rounded-md bg-accent font-mono text-[11px] text-accent-contrast">
             C/
           </span>
           Demo catalog
-        </A>
+        </a>
         <nav class="ml-auto flex gap-1 text-xs" aria-label="Catalog sections">
-          <A class="rounded-md px-2 py-1.5 no-underline hover:bg-surface-hover" href={urlDemoSection("screens")}>
+          <a class="rounded-md px-2 py-1.5 no-underline hover:bg-surface-hover" href={urlDemoSection("screens")}>
             Screens
-          </A>
-          <A class="rounded-md px-2 py-1.5 no-underline hover:bg-surface-hover" href={urlDemoSection("components")}>
+          </a>
+          <a class="rounded-md px-2 py-1.5 no-underline hover:bg-surface-hover" href={urlDemoSection("components")}>
             Components
-          </A>
-          <A class="rounded-md px-2 py-1.5 no-underline hover:bg-surface-hover" href={urlDemoSection("config")}>
+          </a>
+          <a class="rounded-md px-2 py-1.5 no-underline hover:bg-surface-hover" href={urlDemoSection("config")}>
             Config
-          </A>
+          </a>
         </nav>
       </header>
 
@@ -39,7 +38,7 @@ export function DemoCatalogShell(props: { state: ReturnType<typeof demoAppStateC
           class="flex min-h-0 flex-col border-line border-r bg-surface max-[760px]:hidden"
           aria-label="Demo catalog directory"
         >
-          <A
+          <a
             class="flex h-14 items-center gap-2 border-line border-b px-4 text-sm font-semibold no-underline"
             href={urlDemo()}
           >
@@ -47,31 +46,33 @@ export function DemoCatalogShell(props: { state: ReturnType<typeof demoAppStateC
               C/
             </span>
             Demo catalog
-          </A>
+          </a>
           <nav class="min-h-0 flex-1 overflow-auto p-3" aria-label="Catalog specimens">
             <For each={props.state.sections}>
               {(section) => (
                 <section class="mb-5">
-                  <A
+                  <a
                     class="mb-1 block px-2 font-mono text-[10px] tracking-[0.1em] text-faint uppercase no-underline"
                     href={urlDemoSection(section.slug)}
                   >
                     {section.label} · {section.items.length}
-                  </A>
+                  </a>
                   <For each={section.items}>
                     {(item) => (
-                      <A
-                        class="block rounded-md border border-transparent px-2.5 py-2 text-sm no-underline transition-colors hover:border-line hover:bg-surface-hover hover:text-foreground focus-visible:border-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-border"
-                        classList={{
-                          "border-accent-border bg-accent-soft font-medium text-foreground":
-                            props.state.activeSlug() === item.slug,
-                          "text-subtle": props.state.activeSlug() !== item.slug,
-                        }}
+                      <a
+                        class={[
+                          "block rounded-md border border-transparent px-2.5 py-2 text-sm no-underline transition-colors hover:border-line hover:bg-surface-hover hover:text-foreground focus-visible:border-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-border",
+                          {
+                            "border-accent-border bg-accent-soft font-medium text-foreground":
+                              props.state.activeSlug() === item.slug,
+                            "text-subtle": props.state.activeSlug() !== item.slug,
+                          },
+                        ]}
                         href={item.href}
                         aria-current={props.state.activeSlug() === item.slug ? "page" : undefined}
                       >
                         {item.label}
-                      </A>
+                      </a>
                     )}
                   </For>
                 </section>
@@ -83,9 +84,11 @@ export function DemoCatalogShell(props: { state: ReturnType<typeof demoAppStateC
           </p>
         </aside>
         <hr
-          class="application-shell-resize-handle demo-catalog-sidebar-resize-handle"
-          classList={{ "is-resizing": props.state.sidebar.isResizing() }}
-          tabIndex={0}
+          class={[
+            "application-shell-resize-handle demo-catalog-sidebar-resize-handle",
+            { "is-resizing": props.state.sidebar.isResizing() },
+          ]}
+          tabindex={0}
           aria-label="Resize demo catalog sidebar"
           aria-orientation="vertical"
           aria-valuemin={props.state.sidebar.minimumWidth()}
@@ -111,9 +114,9 @@ export function DemoCatalogShell(props: { state: ReturnType<typeof demoAppStateC
               {(configuration) => (
                 <div class="grid h-full min-h-0 grid-rows-[auto_minmax(0,1fr)]">
                   <div class="flex min-h-12 items-center gap-3 border-line border-b bg-surface px-4 max-[760px]:min-h-11">
-                    <A class="text-xs text-faint no-underline hover:text-foreground" href={urlDemo()}>
+                    <a class="text-xs text-faint no-underline hover:text-foreground" href={urlDemo()}>
                       Catalog
-                    </A>
+                    </a>
                     <span class="text-placeholder">/</span>
                     <strong class="text-xs">{configuration().label}</strong>
                     <span class="ml-auto font-mono text-[9px] tracking-[0.08em] text-faint uppercase">
@@ -130,9 +133,9 @@ export function DemoCatalogShell(props: { state: ReturnType<typeof demoAppStateC
               {(specimen) => (
                 <div class="grid h-full min-h-0 grid-rows-[auto_minmax(0,1fr)]">
                   <div class="flex min-h-12 flex-wrap items-center gap-3 border-line border-b bg-surface px-4 max-[760px]:min-h-11">
-                    <A class="text-xs text-faint no-underline hover:text-foreground" href={urlDemo()}>
+                    <a class="text-xs text-faint no-underline hover:text-foreground" href={urlDemo()}>
                       Catalog
-                    </A>
+                    </a>
                     <span class="text-placeholder">/</span>
                     <strong class="text-xs">{specimen().label}</strong>
                     <nav class="ml-auto flex gap-1" aria-label="Specimen variants">
@@ -140,11 +143,13 @@ export function DemoCatalogShell(props: { state: ReturnType<typeof demoAppStateC
                         {(variant) => (
                           <button
                             type="button"
-                            class="rounded-md border border-line px-2 py-1 font-mono text-[10px] text-faint uppercase"
-                            classList={{
-                              "border-accent bg-accent-soft text-accent": props.state.variant() === variant,
-                            }}
-                            aria-pressed={props.state.variant() === variant}
+                            class={[
+                              "rounded-md border border-line px-2 py-1 font-mono text-[10px] text-faint uppercase",
+                              {
+                                "border-accent bg-accent-soft text-accent": props.state.variant() === variant,
+                              },
+                            ]}
+                            aria-pressed={props.state.variant() === variant ? "true" : "false"}
                             onClick={() => props.state.variantSelect(variant)}
                           >
                             {variant}
@@ -163,9 +168,9 @@ export function DemoCatalogShell(props: { state: ReturnType<typeof demoAppStateC
               {(scenario) => (
                 <div class="grid h-full min-h-0 grid-rows-[auto_minmax(0,1fr)] overflow-hidden">
                   <div class="flex min-h-12 items-center gap-3 border-line border-b bg-surface px-4 max-[760px]:min-h-11">
-                    <A class="text-xs text-faint no-underline hover:text-foreground" href={urlDemo()}>
+                    <a class="text-xs text-faint no-underline hover:text-foreground" href={urlDemo()}>
                       Catalog
-                    </A>
+                    </a>
                     <span class="text-placeholder">/</span>
                     <strong class="text-xs">{scenario().label}</strong>
                     <span class="ml-auto font-mono text-[9px] tracking-[0.08em] text-faint uppercase">

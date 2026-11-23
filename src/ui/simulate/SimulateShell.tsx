@@ -1,4 +1,3 @@
-import { A } from "@solidjs/router"
 import { For } from "solid-js"
 import { WorkspacePage } from "../WorkspacePage.js"
 import { SimulateInspector } from "./SimulateInspector.js"
@@ -12,14 +11,16 @@ export function SimulateShell(props: { state: ReturnType<typeof simulateAppState
         <nav class="flex min-w-0 gap-1" aria-label="Simulation scenarios">
           <For each={props.state.scenarios}>
             {(scenario) => (
-              <A
-                class="shrink-0 rounded-md px-2.5 py-1.5 text-faint no-underline transition-colors hover:bg-surface-hover hover:text-foreground"
-                classList={{ "bg-accent-soft text-accent": scenario.href === props.state.scenario().href }}
+              <a
+                class={[
+                  "shrink-0 rounded-md px-2.5 py-1.5 text-faint no-underline transition-colors hover:bg-surface-hover hover:text-foreground",
+                  { "bg-accent-soft text-accent": scenario.href === props.state.scenario().href },
+                ]}
                 href={scenario.href}
                 aria-current={scenario.href === props.state.scenario().href ? "page" : undefined}
               >
                 {scenario.label}
-              </A>
+              </a>
             )}
           </For>
         </nav>

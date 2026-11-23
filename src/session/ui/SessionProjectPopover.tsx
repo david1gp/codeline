@@ -1,4 +1,4 @@
-import Popover from "@corvu/popover"
+import Popover from "@corvu-next/popover"
 import { buttonCva2, buttonSize, buttonVariant } from "#ui/interactive/button/buttonCva.js"
 import { classesButtonClickAnimation } from "#ui/interactive/button/classesButtonClickAnimation.js"
 import { classesPopoverContentMerge } from "#ui/interactive/popover/classesPopoverContent.js"

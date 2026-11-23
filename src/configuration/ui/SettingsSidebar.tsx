@@ -1,4 +1,3 @@
-import { A } from "@solidjs/router"
 import { For } from "solid-js"
 import { Icon } from "#ui/static/icon/Icon.jsx"
 import { applicationIcon } from "../../ui/applicationIcon.js"
@@ -34,17 +33,19 @@ export function SettingsSidebar(props: { activeSection: SettingsSection }) {
               <nav class="grid gap-1 max-[760px]:flex" aria-label={`${group.label} settings`}>
                 <For each={group.items}>
                   {(item) => (
-                    <A
-                      class="flex min-h-9 items-center gap-2 rounded-md border border-transparent px-2.5 text-sm text-foreground no-underline transition-colors hover:border-line hover:bg-surface-hover focus-visible:border-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-border"
-                      classList={{
-                        "border-accent-border bg-accent-soft font-medium": props.activeSection === item.section,
-                      }}
+                    <a
+                      class={[
+                        "flex min-h-9 items-center gap-2 rounded-md border border-transparent px-2.5 text-sm text-foreground no-underline transition-colors hover:border-line hover:bg-surface-hover focus-visible:border-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-border",
+                        {
+                          "border-accent-border bg-accent-soft font-medium": props.activeSection === item.section,
+                        },
+                      ]}
                       href={urlSettings(item.section)}
                       aria-current={props.activeSection === item.section ? "page" : undefined}
                     >
                       <Icon path={item.icon} class="size-4 shrink-0 fill-current dark:fill-current" />
                       <span>{item.label}</span>
-                    </A>
+                    </a>
                   )}
                 </For>
               </nav>

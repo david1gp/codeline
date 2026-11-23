@@ -11,11 +11,13 @@ export function FilesProjectSelector(props: { compact?: boolean; state: FilesScr
 
   return (
     <section
-      class="border-[var(--border)] bg-[var(--surface)]"
-      classList={{
-        "mb-4 rounded-xl border p-3": !props.compact,
-        "shrink-0 border-x-0 border-t-0 px-3 py-3": props.compact,
-      }}
+      class={[
+        "border-[var(--border)] bg-[var(--surface)]",
+        {
+          "mb-4 rounded-xl border p-3": !props.compact,
+          "shrink-0 border-x-0 border-t-0 px-3 py-3": props.compact,
+        },
+      ]}
       aria-labelledby={props.compact ? "panel-project-selector-heading" : "project-selector-heading"}
     >
       <div class="flex flex-wrap items-center justify-between gap-2">

@@ -1,5 +1,5 @@
 import type { Accessor } from "solid-js"
-import { createEffect } from "solid-js/dist/solid.js"
+import { createEffect } from "solid-js"
 import * as v from "valibot"
 import { sessionRouteResolve } from "./sessionRouteResolve.js"
 import { sessionSidebarRouteHrefResolve } from "./sessionSidebarRouteHrefResolve.js"
@@ -66,11 +66,11 @@ export function sessionSidebarRouteStateCreate(options: SessionSidebarRouteState
   const initial = routeResolve(href(), storage)
   const activeTab = signalObjectCreate<SessionSidebarTab>(initial.tab)
 
-  createEffect(() => {
-    const current = routeResolve(href(), storage)
+  createEffect(href, (currentHref) => {
+    const current = routeResolve(currentHref, storage)
     activeTab.set(current.tab)
     storedTabWrite(storage, current.tab)
-    const currentUrl = new URL(href(), "https://codeline.local")
+    const currentUrl = new URL(currentHref, "https://codeline.local")
     const currentPath = `${currentUrl.pathname}${currentUrl.search}${currentUrl.hash}`
     if (currentPath !== current.href) navigate(current.href, { replace: true, scroll: false })
   })

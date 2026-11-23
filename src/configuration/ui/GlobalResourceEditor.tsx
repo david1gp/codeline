@@ -41,9 +41,11 @@ export function GlobalResourceEditor(props: { kind: GlobalResourceKind }) {
                 <li>
                   <button
                     type="button"
-                    class="min-h-11 w-full rounded-md border border-transparent px-2.5 py-2 text-left text-sm hover:border-line hover:bg-surface-hover focus-visible:ring-2 focus-visible:ring-accent-border"
-                    classList={{ "border-accent-border bg-accent-soft": state.selected() === name }}
-                    aria-pressed={state.selected() === name}
+                    class={[
+                      "min-h-11 w-full rounded-md border border-transparent px-2.5 py-2 text-left text-sm hover:border-line hover:bg-surface-hover focus-visible:ring-2 focus-visible:ring-accent-border",
+                      { "border-accent-border bg-accent-soft": state.selected() === name },
+                    ]}
+                    aria-pressed={state.selected() === name ? "true" : "false"}
                     onClick={() => void state.entrySelect(name)}
                   >
                     {name}

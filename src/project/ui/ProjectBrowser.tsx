@@ -14,8 +14,7 @@ export function ProjectBrowser(props: { compact?: boolean; state: ProjectBrowser
 
   return (
     <section
-      class="grid min-h-0 min-w-0 grid-cols-1"
-      classList={{ "gap-4": !props.compact, "h-full": props.compact }}
+      class={["grid min-h-0 min-w-0 grid-cols-1", { "gap-4": !props.compact, "h-full": props.compact }]}
       aria-label="Project browser"
     >
       <Show when={!props.compact}>
@@ -23,18 +22,22 @@ export function ProjectBrowser(props: { compact?: boolean; state: ProjectBrowser
       </Show>
 
       <div
-        class="grid min-h-0 grid-cols-1"
-        classList={{
-          "gap-4 lg:grid-cols-[minmax(16rem,0.75fr)_minmax(0,1.25fr)]": !props.compact,
-          "h-full gap-2 grid-rows-[minmax(10rem,2fr)_minmax(12rem,3fr)]": props.compact,
-        }}
+        class={[
+          "grid min-h-0 grid-cols-1",
+          {
+            "gap-4 lg:grid-cols-[minmax(16rem,0.75fr)_minmax(0,1.25fr)]": !props.compact,
+            "h-full gap-2 grid-rows-[minmax(10rem,2fr)_minmax(12rem,3fr)]": props.compact,
+          },
+        ]}
       >
         <div
-          class="min-h-0 border-line bg-surface p-3"
-          classList={{
-            "overflow-auto rounded-xl border shadow-[0_1px_2px_var(--shadow-color)]": props.compact,
-            "rounded-xl border": !props.compact,
-          }}
+          class={[
+            "min-h-0 border-line bg-surface p-3",
+            {
+              "overflow-auto rounded-xl border shadow-[0_1px_2px_var(--shadow-color)]": props.compact,
+              "rounded-xl border": !props.compact,
+            },
+          ]}
         >
           <header class="mb-3 flex items-center gap-2 border-b border-line pb-3">
             <Button
@@ -78,8 +81,10 @@ export function ProjectBrowser(props: { compact?: boolean; state: ProjectBrowser
                         <Button
                           variant="none"
                           size="none"
-                          class="grid w-full grid-cols-[2.5rem_minmax(0,1fr)] items-center gap-2 rounded-lg px-2.5 py-2 text-left text-xs text-faint hover:bg-surface-raised hover:text-strong"
-                          classList={{ "bg-accent-soft text-accent": state.selectedFile()?.path === entry.path }}
+                          class={[
+                            "grid w-full grid-cols-[2.5rem_minmax(0,1fr)] items-center gap-2 rounded-lg px-2.5 py-2 text-left text-xs text-faint hover:bg-surface-raised hover:text-strong",
+                            { "bg-accent-soft text-accent": state.selectedFile()?.path === entry.path },
+                          ]}
                           disabled={entry.type === "other"}
                           aria-label={projectEntryAccessibleName(entry)}
                           onClick={() =>
@@ -113,11 +118,13 @@ export function ProjectBrowser(props: { compact?: boolean; state: ProjectBrowser
         </div>
 
         <div
-          class="min-w-0 overflow-hidden border-line bg-surface"
-          classList={{
-            "min-h-0 flex flex-col rounded-xl border shadow-[0_1px_2px_var(--shadow-color)]": props.compact,
-            "min-h-[16rem] rounded-xl border": !props.compact,
-          }}
+          class={[
+            "min-w-0 overflow-hidden border-line bg-surface",
+            {
+              "min-h-0 flex flex-col rounded-xl border shadow-[0_1px_2px_var(--shadow-color)]": props.compact,
+              "min-h-[16rem] rounded-xl border": !props.compact,
+            },
+          ]}
         >
           <Show when={state.tabs().length > 0}>
             <nav
@@ -127,8 +134,10 @@ export function ProjectBrowser(props: { compact?: boolean; state: ProjectBrowser
               <For each={state.tabs()}>
                 {(tab) => (
                   <div
-                    class="flex shrink-0 items-center border-r border-line text-xs text-faint"
-                    classList={{ "bg-surface-raised text-strong": state.selectedFile()?.path === tab.path }}
+                    class={[
+                      "flex shrink-0 items-center border-r border-line text-xs text-faint",
+                      { "bg-surface-raised text-strong": state.selectedFile()?.path === tab.path },
+                    ]}
                   >
                     <Button
                       variant="none"
@@ -152,7 +161,7 @@ export function ProjectBrowser(props: { compact?: boolean; state: ProjectBrowser
               </For>
             </nav>
           </Show>
-          <div class="p-3" classList={{ "min-h-0 flex-1 overflow-auto": props.compact }}>
+          <div class={["p-3", { "min-h-0 flex-1 overflow-auto": props.compact }]}>
             <Show when={state.selectedFile()} fallback={<p class="text-xs text-faint">Select a file to preview it.</p>}>
               {(file) => (
                 <>
@@ -182,9 +191,11 @@ export function ProjectBrowser(props: { compact?: boolean; state: ProjectBrowser
                               <Button
                                 variant="none"
                                 size="none"
-                                class="rounded px-2 py-1 text-[10px] capitalize text-faint"
-                                classList={{ "bg-line text-strong": state.displayMode() === mode }}
-                                aria-pressed={state.displayMode() === mode}
+                                class={[
+                                  "rounded px-2 py-1 text-[10px] capitalize text-faint",
+                                  { "bg-line text-strong": state.displayMode() === mode },
+                                ]}
+                                aria-pressed={state.displayMode() === mode ? "true" : "false"}
                                 onClick={() => state.displayModeSelect(mode)}
                               >
                                 {mode}

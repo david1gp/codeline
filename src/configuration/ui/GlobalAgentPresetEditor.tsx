@@ -77,9 +77,11 @@ export function GlobalAgentPresetEditor() {
               {(preset) => (
                 <button
                   type="button"
-                  class="rounded-md px-3 py-2 text-left hover:bg-surface-hover"
-                  aria-pressed={state.selectedId() === preset.id}
-                  classList={{ "bg-accent-soft": state.selectedId() === preset.id }}
+                  class={[
+                    "rounded-md px-3 py-2 text-left hover:bg-surface-hover",
+                    { "bg-accent-soft": state.selectedId() === preset.id },
+                  ]}
+                  aria-pressed={state.selectedId() === preset.id ? "true" : "false"}
                   onClick={() => state.select(preset.id)}
                 >
                   {preset.name}
@@ -131,7 +133,7 @@ export function GlobalAgentPresetEditor() {
                     onChange={state.agentInput}
                     disabled={state.busy()}
                     required
-                    aria-invalid={!state.executionAgents().includes(state.executionAgentId())}
+                    aria-invalid={!state.executionAgents().includes(state.executionAgentId()) ? "true" : "false"}
                   >
                     <option value="">Choose an execution agent</option>
                     <For each={state.executionAgents()}>{(agent) => <option value={agent}>{agent}</option>}</For>
@@ -149,7 +151,9 @@ export function GlobalAgentPresetEditor() {
                     onChange={state.modelInput}
                     disabled={state.busy() || state.modelOptions().length === 0}
                     required
-                    aria-invalid={!state.modelOptions().some((model) => model.id === state.modelId())}
+                    aria-invalid={
+                      !state.modelOptions().some((model) => model.id === state.modelId()) ? "true" : "false"
+                    }
                   >
                     <option value="">Choose a model</option>
                     <For each={state.modelOptions()}>{(model) => <option value={model.id}>{model.label}</option>}</For>

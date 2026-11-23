@@ -1,10 +1,9 @@
+import { flush } from "solid-js"
 import { expect, mock, test } from "bun:test"
-import * as solidRuntime from "solid-js/dist/solid.js"
-import { createRoot } from "solid-js/dist/solid.js"
+import * as solidRuntime from "solid-js"
+import { createRoot } from "solid-js"
 import type { ProjectRegistryApiProject } from "../project/api/projectRegistryApiProjectSchema.js"
 import type { ProjectRegistryState } from "../project/ui/projectRegistryState.js"
-
-mock.module("solid-js", () => solidRuntime)
 
 const { commandMenuStateCreate } = await import("./commandMenuStateCreate.js")
 
@@ -56,12 +55,16 @@ test("command menu cancels stale searches and can load subsequent server result 
   const root = createRoot((dispose) => ({ dispose, state: commandMenuStateCreate({ fetcher, projectRegistry }) }))
 
   root.state.querySet("stale")
+  flush()
   for (let attempt = 0; staleResolve === undefined && attempt < 5; attempt += 1) {
     await new Promise((resolve) => setTimeout(resolve, 0))
   }
+  flush()
   expect(staleResolve).toBeDefined()
   root.state.querySet("current")
+  flush()
   await new Promise((resolve) => setTimeout(resolve, 0))
+  flush()
   expect(staleSignal?.aborted).toBe(true)
   expect(staleResolve).toBeDefined()
   expect(root.state.items().map(({ label }) => label)).toContain("Current match")
@@ -70,11 +73,13 @@ test("command menu cancels stale searches and can load subsequent server result 
 
   root.state.loadMoreSessions()
   await new Promise((resolve) => setTimeout(resolve, 0))
+  flush()
   expect(root.state.items().map(({ label }) => label)).toContain("Current second page")
   expect(root.state.hasMoreSessions()).toBe(false)
 
   staleResolve?.(sessionPage("Stale match", null))
   await new Promise((resolve) => setTimeout(resolve, 0))
+  flush()
   expect(root.state.items().map(({ label }) => label)).not.toContain("Stale match")
   root.dispose()
 })
@@ -101,8 +106,10 @@ test("command menu reflects project registry updates without fetching a separate
     return { dispose, projectsSet: setProjects, state: commandMenuStateCreate({ projectRegistry: registry }) }
   })
 
+  flush()
   expect(root.state.items().map(({ label }) => label)).toContain("First project")
   root.projectsSet([nextProject])
+  flush()
   expect(root.state.items().map(({ label }) => label)).toContain("Renamed project")
   expect(root.state.items().map(({ label }) => label)).not.toContain("First project")
   root.dispose()

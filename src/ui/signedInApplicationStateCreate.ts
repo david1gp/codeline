@@ -42,10 +42,10 @@ export function signedInApplicationStateCreate(options: SignedInApplicationState
     window.addEventListener("offline", browserOffline)
     window.addEventListener("online", browserOnline)
     if (navigator.onLine === false) browserOffline()
-    onCleanup(() => {
+    return () => {
       window.removeEventListener("offline", browserOffline)
       window.removeEventListener("online", browserOnline)
-    })
+    }
   })
 
   onCleanup(eventFeed.close)

@@ -7,7 +7,7 @@ import { resizableSidebarStateCreate } from "../../ui/resizableSidebarStateCreat
 import { settingsSectionSchema } from "./settingsSectionSchema.js"
 
 export function settingsRoutePageStateCreate() {
-  const appShell = useContext(appShellContext)
+  const appShell = useContext(appShellContext) ?? undefined
   const [searchParams] = useSearchParams()
   const sidebar = resizableSidebarStateCreate({
     defaultWidth: 240,
@@ -24,7 +24,7 @@ export function settingsRoutePageStateCreate() {
     activeSection,
     connection: appShell?.connection,
     projectRegistry: appShell?.projectRegistry,
-    pwa: useContext(pwaStatusContext),
+    pwa: useContext(pwaStatusContext) ?? undefined,
     sidebar,
     theme: appShell?.theme,
   }

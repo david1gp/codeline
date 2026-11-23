@@ -1,9 +1,9 @@
-import { createSignalObject } from "@adaptive-ds/solid-ui/utils/createSignalObject"
-import { useChat } from "@tanstack/ai-solid"
-import { createEffect, createMemo } from "solid-js"
+import { createSignalObject } from "#ui/utils/createSignalObject.js"
+import { createEffect, createMemo, untrack } from "solid-js"
 import type { CommandInvocation } from "../../commands/schema/commandInvocationSchema.js"
 import type { CodelineExecution } from "../../providers/schema/codelineExecutionSchema.js"
 import { runCancelCommand } from "../../run/client/runCancelCommand.js"
+import { chatAdapterCreate } from "./chatAdapterCreate.js"
 import { chatComposerStop } from "./chatComposerStop.js"
 import { sessionChatConnectionCreate } from "./sessionChatConnectionCreate.js"
 import { streamActivityStateCreate } from "./streamActivityStateCreate.js"
@@ -54,7 +54,7 @@ export function chatComposerStateCreate(options: ChatComposerOptions) {
   // Keep one token per submission because queued sends start after the submitting
   // call has already returned.
   const pendingCommands: Array<{ invocation?: CommandInvocation }> = []
-  let manualCompactionReloadVersion = options.authoritativeReloadVersion?.()
+  let manualCompactionReloadVersion = untrack(() => options.authoritativeReloadVersion?.())
   let runFailed = false
   const connection = sessionChatConnectionCreate({
     command: () => pendingCommands.shift()?.invocation,
@@ -63,8 +63,7 @@ export function chatComposerStateCreate(options: ChatComposerOptions) {
     sessionId: options.sessionId,
   })
   const forwardedProps: Record<string, unknown> = {}
-  const syncForwardedProps = () => {
-    const execution = options.codelineExecution?.() ?? null
+  const syncForwardedProps = (execution: CodelineExecution | null) => {
     if (execution === null) {
       delete forwardedProps.codelineExecution
       return
@@ -72,7 +71,7 @@ export function chatComposerStateCreate(options: ChatComposerOptions) {
     forwardedProps.codelineExecution = execution
   }
   const activity = streamActivityStateCreate()
-  const chat = useChat({
+  const chat = chatAdapterCreate({
     connection,
     forwardedProps,
     queue: "queue",
@@ -87,13 +86,15 @@ export function chatComposerStateCreate(options: ChatComposerOptions) {
     },
     threadId: options.sessionId,
   })
-  createEffect(syncForwardedProps)
-  createEffect(() => {
-    const current = options.authoritativeReloadVersion?.()
-    if (current === undefined || current === manualCompactionReloadVersion) return
-    manualCompactionReloadVersion = current
-    manualCompactionHidden.set(true)
-  })
+  createEffect(() => options.codelineExecution?.() ?? null, syncForwardedProps)
+  createEffect(
+    () => options.authoritativeReloadVersion?.(),
+    (current) => {
+      if (current === undefined || current === manualCompactionReloadVersion) return
+      manualCompactionReloadVersion = current
+      manualCompactionHidden.set(true)
+    },
+  )
 
   const transientMessages = createMemo<Array<TransientMessage>>(() =>
     chat
@@ -134,7 +135,7 @@ export function chatComposerStateCreate(options: ChatComposerOptions) {
     draft.set("")
     stopError.set(undefined)
     if (!isQueueing) activity.turnReset()
-    syncForwardedProps()
+    syncForwardedProps(options.codelineExecution?.() ?? null)
     try {
       await chat.sendMessage(prompt)
     } catch (error) {
@@ -210,8 +211,8 @@ export function chatComposerStateCreate(options: ChatComposerOptions) {
     })
   }
 
-  createEffect(() => {
-    if (gracefulStopPending.get() && !chat.isLoading()) {
+  createEffect(chat.isLoading, (loading) => {
+    if (gracefulStopPending.get() && !loading) {
       gracefulStopPending.set(false)
       stopping.set(false)
     }

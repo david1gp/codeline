@@ -1,4 +1,4 @@
-import { createSignal } from "solid-js/dist/solid.js"
+import { createSignal } from "solid-js"
 
 type AuthLogoutStateOptions = {
   fetcher?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>

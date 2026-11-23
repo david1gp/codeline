@@ -1,14 +1,8 @@
-import type { Accessor } from "solid-js"
-import * as solidRuntime from "solid-js/dist/solid.js"
+import { type Accessor, createEffect, createSignal, onCleanup, untrack } from "solid-js"
 import * as v from "valibot"
 import { apiHttpClientCreate } from "../../api/client/apiHttpClientCreate.js"
 import type { SessionShell } from "../api/sessionShellSchema.js"
 import { sessionListPageLoad } from "../client/sessionListPageLoad.js"
-
-const { createEffect, createSignal, onCleanup } = solidRuntime as unknown as Pick<
-  typeof import("solid-js"),
-  "createEffect" | "createSignal" | "onCleanup"
->
 
 const searchSchema = v.pipe(v.string(), v.trim(), v.maxLength(100))
 const sessionSearchLimit = 100
@@ -35,7 +29,7 @@ export function sessionSearchStateCreate(
   options: SessionSearchStateOptions = {},
 ) {
   const getNavigation = typeof navigation === "function" ? navigation : () => navigation
-  const [query, setQuery] = createSignal(searchResolve(getNavigation()))
+  const [query, setQuery] = createSignal(untrack(() => searchResolve(getNavigation())))
   const [sessions, setSessions] = createSignal<SessionShell[]>([])
   const [status, setStatus] = createSignal<"idle" | "loading" | "complete" | "error">("idle")
   const [retryVersion, setRetryVersion] = createSignal(0)
@@ -56,45 +50,46 @@ export function sessionSearchStateCreate(
   const handlePopstate = () => setQuery(searchResolve(getNavigation()))
   const revalidate = () => setRetryVersion((version) => version + 1)
 
-  createEffect(() => {
-    const value = query()
-    retryVersion()
-    const currentVersion = ++requestVersion
-    abortController?.abort()
-    abortController = undefined
+  createEffect(
+    () => [query(), retryVersion()] as const,
+    ([value]) => {
+      const currentVersion = ++requestVersion
+      abortController?.abort()
+      abortController = undefined
 
-    if (value === "") {
-      setSessions([])
-      setStatus("idle")
-      return
-    }
-
-    const controller = new AbortController()
-    abortController = controller
-    setStatus("loading")
-
-    void sessionListPageLoad(client, {
-      limit: sessionSearchLimit,
-      search: value,
-      signal: controller.signal,
-    }).then((result) => {
-      if (controller.signal.aborted || currentVersion !== requestVersion) return
-      if (!result.success) {
+      if (value === "") {
         setSessions([])
-        setStatus("error")
+        setStatus("idle")
         return
       }
-      setSessions(result.data.sessions)
-      setStatus("complete")
-    })
-  })
+
+      const controller = new AbortController()
+      abortController = controller
+      setStatus("loading")
+
+      void sessionListPageLoad(client, {
+        limit: sessionSearchLimit,
+        search: value,
+        signal: controller.signal,
+      }).then((result) => {
+        if (controller.signal.aborted || currentVersion !== requestVersion) return
+        if (!result.success) {
+          setSessions([])
+          setStatus("error")
+          return
+        }
+        setSessions(result.data.sessions)
+        setStatus("complete")
+      })
+    },
+  )
 
   getNavigation().addEventListener?.("popstate", handlePopstate)
   onCleanup(() => abortController?.abort())
   onCleanup(() => getNavigation().removeEventListener?.("popstate", handlePopstate))
 
   return {
-    query,
+    query: () => query(),
     sessions,
     isActive: () => query().length > 0,
     isLoading: () => status() === "loading",

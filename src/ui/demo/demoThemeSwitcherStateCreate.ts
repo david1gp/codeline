@@ -1,4 +1,4 @@
-import { createSignalObject } from "@adaptive-ds/solid-ui/utils/createSignalObject"
+import { createSignalObject } from "#ui/utils/createSignalObject.js"
 import { nextTheme3, type ThemeVariant, themeIcon, themeOptions, themeSet } from "../themeSwitcherStateCreate.js"
 
 const themeLabels: Record<ThemeVariant, string> = {

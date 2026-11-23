@@ -21,9 +21,11 @@ export function SessionCreationResourceSidebar(props: {
       <Show when={props.shell}>
         {(shell) => (
           <hr
-            class="application-shell-resize-handle session-context-resize-handle"
-            classList={{ "is-resizing": shell().isResizing("session-context") }}
-            tabIndex={0}
+            class={[
+              "application-shell-resize-handle session-context-resize-handle",
+              { "is-resizing": shell().isResizing("session-context") },
+            ]}
+            tabindex={0}
             aria-label="Resize session context"
             aria-orientation="vertical"
             aria-valuemin="240"

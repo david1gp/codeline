@@ -1,4 +1,4 @@
-import { createSignalObject } from "@adaptive-ds/solid-ui/utils/createSignalObject"
+import { createSignalObject } from "#ui/utils/createSignalObject.js"
 import { onSettled } from "solid-js"
 import { dragAndDrop, parents, tearDown } from "@formkit/drag-and-drop"
 import { onCleanup } from "solid-js"

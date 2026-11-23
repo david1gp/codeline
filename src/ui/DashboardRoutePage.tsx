@@ -1,4 +1,3 @@
-import { A } from "@solidjs/router"
 import { For } from "solid-js"
 import { Icon } from "#ui/static/icon/Icon.jsx"
 import { primaryNavigationStateCreate } from "./primaryNavigationStateCreate.js"
@@ -19,7 +18,7 @@ export function DashboardRoutePage() {
         <nav class="grid gap-4 sm:grid-cols-2" aria-label="Dashboard destinations">
           <For each={state.items}>
             {(item) => (
-              <A
+              <a
                 class="group grid min-h-40 content-between gap-6 rounded-lg border border-line bg-surface-raised p-5 no-underline transition-colors hover:border-accent-border hover:bg-surface-hover focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
                 href={item.href()}
               >
@@ -30,7 +29,7 @@ export function DashboardRoutePage() {
                   <span class="block font-medium text-foreground text-lg">{item.label}</span>
                   <span class="mt-1 block text-faint text-sm">{item.description}</span>
                 </span>
-              </A>
+              </a>
             )}
           </For>
         </nav>

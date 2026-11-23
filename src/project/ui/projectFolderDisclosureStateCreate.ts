@@ -1,4 +1,4 @@
-import { createSignalObject } from "@adaptive-ds/solid-ui/utils/createSignalObject"
+import { createSignalObject } from "#ui/utils/createSignalObject.js"
 import { type Accessor, createEffect } from "solid-js"
 import { projectFolderDisclosureRead } from "./projectFolderDisclosureRead.js"
 import { projectFolderDisclosureWrite } from "./projectFolderDisclosureWrite.js"
@@ -13,8 +13,7 @@ export function projectFolderDisclosureStateCreate(options: ProjectFolderDisclos
   const accountId = () => options.accountId?.() ?? null
   const preferences = createSignalObject<Record<string, boolean>>(projectFolderDisclosureRead(accountId(), storage))
 
-  createEffect(() => {
-    const id = accountId()
+  createEffect(accountId, (id) => {
     preferences.set(projectFolderDisclosureRead(id, storage))
   })
 

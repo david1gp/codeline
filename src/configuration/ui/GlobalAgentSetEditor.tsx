@@ -3,7 +3,7 @@ import { Checkbox } from "#ui/input/check/Checkbox.jsx"
 import { Input } from "#ui/input/input/Input.jsx"
 import { Button } from "#ui/interactive/button/Button.jsx"
 import { buttonSize, buttonVariant } from "#ui/interactive/button/buttonCva.js"
-import Dialog from "@corvu/dialog"
+import Dialog from "@corvu-next/dialog"
 import { classesDialogContentMerge, classesDialogOverlayMerge } from "#ui/interactive/dialog/classesDialogContent.js"
 import type { GlobalAgentPresetResourceCategory } from "../globalAgentPresetResourcesResolve.js"
 import { globalAgentPresetResourcesResolve } from "../globalAgentPresetResourcesResolve.js"
@@ -112,9 +112,11 @@ export function GlobalAgentSetEditor(props: { category: GlobalAgentPresetResourc
               {(set) => (
                 <button
                   type="button"
-                  class="rounded-md px-3 py-2 text-left hover:bg-surface-hover"
-                  aria-pressed={state.selectedId() === set.id}
-                  classList={{ "bg-accent-soft": state.selectedId() === set.id }}
+                  class={[
+                    "rounded-md px-3 py-2 text-left hover:bg-surface-hover",
+                    { "bg-accent-soft": state.selectedId() === set.id },
+                  ]}
+                  aria-pressed={state.selectedId() === set.id ? "true" : "false"}
                   onClick={() => state.select(set.id)}
                 >
                   {set.name} {state.document()?.categories[props.category].defaultSetId === set.id ? "(default)" : ""}

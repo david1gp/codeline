@@ -38,7 +38,7 @@ export function SessionCreationContextPopover(props: { idPrefix?: string; state:
           <Textarea
             id={`${prefix()}-agent-prompt`}
             class={editorClass}
-            readOnly={!state.isMutable()}
+            readonly={!state.isMutable()}
             value={state.agentPrompt()}
             onInput={(event) => state.agentPromptChange(event.currentTarget.value)}
           />

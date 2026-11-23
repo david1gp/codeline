@@ -28,8 +28,10 @@ export function DemoSurfacePanel(props: { fixture: DemoSurfaceFixture }) {
                   {(model) => (
                     <article class="grid grid-cols-[auto_1fr_auto] items-center gap-3 px-5 py-4">
                       <span
-                        class="size-2 rounded-full"
-                        classList={{ "bg-success-solid": model.enabled, "bg-disabled": !model.enabled }}
+                        class={[
+                          "size-2 rounded-full",
+                          { "bg-success-solid": model.enabled, "bg-disabled": !model.enabled },
+                        ]}
                       />
                       <div class="min-w-0">
                         <strong class="block truncate text-sm">{model.label}</strong>
@@ -57,11 +59,13 @@ export function DemoSurfacePanel(props: { fixture: DemoSurfaceFixture }) {
                       </div>
                       <p class="mb-3 text-xs leading-5 text-faint">{skill.description}</p>
                       <span
-                        class="font-mono text-[9px]"
-                        classList={{
-                          "text-success": skill.status === "available",
-                          "text-disabled": skill.status === "disabled",
-                        }}
+                        class={[
+                          "font-mono text-[9px]",
+                          {
+                            "text-success": skill.status === "available",
+                            "text-disabled": skill.status === "disabled",
+                          },
+                        ]}
                       >
                         {skill.status}
                       </span>
@@ -151,12 +155,14 @@ export function DemoSurfacePanel(props: { fixture: DemoSurfaceFixture }) {
                     {(status) => (
                       <div class="flex items-center gap-2 border-line-strong border-b px-3 py-2 font-mono text-[10px] last:border-b-0">
                         <span
-                          class="size-1.5 rounded-full"
-                          classList={{
-                            "bg-success-solid": status.state === "ready",
-                            "bg-warning": status.state === "warning",
-                            "bg-disabled": status.state === "idle",
-                          }}
+                          class={[
+                            "size-1.5 rounded-full",
+                            {
+                              "bg-success-solid": status.state === "ready",
+                              "bg-warning": status.state === "warning",
+                              "bg-disabled": status.state === "idle",
+                            },
+                          ]}
                         />
                         <span>{status.label}</span>
                         <span class="ml-auto text-faint">{status.value}</span>

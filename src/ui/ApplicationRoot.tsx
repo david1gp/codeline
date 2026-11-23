@@ -1,20 +1,20 @@
 import { Match, Switch } from "solid-js"
 import { LoginPage } from "../identity/ui/LoginPage.js"
 import { App } from "./App.js"
-import { apiFetchContext } from "./apiFetchContext.js"
-import { applicationAccountContext } from "./applicationAccountContext.js"
+import { apiFetchContext as ApiFetchContext } from "./apiFetchContext.js"
+import { applicationAccountContext as ApplicationAccountContext } from "./applicationAccountContext.js"
 import { applicationRootStateCreate } from "./applicationRootStateCreate.js"
-import { eventFeedCoordinatorContext } from "./eventFeedCoordinatorContext.js"
+import { eventFeedCoordinatorContext as EventFeedCoordinatorContext } from "./eventFeedCoordinatorContext.js"
 import { signedInApplicationStateCreate } from "./signedInApplicationStateCreate.js"
 import { signedOutApplicationStateCreate } from "./signedOutApplicationStateCreate.js"
-import { type JSX } from "@solidjs/web";
+import { type JSX } from "@solidjs/web"
 
 export function ApplicationRoot(props: { children?: JSX.Element }) {
   const fetcher = fetch
   const session = applicationRootStateCreate({ fetcher })
 
   return (
-    <apiFetchContext.Provider value={fetcher}>
+    <ApiFetchContext value={fetcher}>
       <Switch>
         <Match when={session.status() === "loading"}>
           <main class="grid min-h-screen place-items-center px-6 py-12" aria-busy="true">
@@ -75,7 +75,7 @@ export function ApplicationRoot(props: { children?: JSX.Element }) {
           )}
         </Match>
       </Switch>
-    </apiFetchContext.Provider>
+    </ApiFetchContext>
   )
 }
 
@@ -96,13 +96,13 @@ function ProtectedShell(props: {
   const account = { userId: () => props.userId }
 
   return (
-    <applicationAccountContext.Provider value={account}>
-      <eventFeedCoordinatorContext.Provider value={state.eventFeed}>
+    <ApplicationAccountContext value={account}>
+      <EventFeedCoordinatorContext value={state.eventFeed}>
         <App applicationShell={state.applicationShell} auth={state.auth} state={state.state}>
           {props.children}
         </App>
-      </eventFeedCoordinatorContext.Provider>
-    </applicationAccountContext.Provider>
+      </EventFeedCoordinatorContext>
+    </ApplicationAccountContext>
   )
 }
 
@@ -115,10 +115,10 @@ function SignedOutCachedShell(props: { children?: JSX.Element; offline: boolean 
   const state = signedOutApplicationStateCreate({ offline: props.offline })
 
   return (
-    <applicationAccountContext.Provider value={state.account}>
+    <ApplicationAccountContext value={state.account}>
       <App applicationShell={state.applicationShell} state={state.state}>
         {props.children}
       </App>
-    </applicationAccountContext.Provider>
+    </ApplicationAccountContext>
   )
 }

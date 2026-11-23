@@ -1,6 +1,7 @@
+import { flush } from "solid-js"
 import { expect, mock, test } from "bun:test"
-import * as solidRuntime from "solid-js/dist/solid.js"
-import { createRoot } from "solid-js/dist/solid.js"
+import * as solidRuntime from "solid-js"
+import { createRoot } from "solid-js"
 import type { ProjectRegistryState } from "../project/ui/projectRegistryState.js"
 import type { CommandIntent } from "./commandIntent.js"
 import type { CommandMenuItem } from "./commandMenuItem.js"
@@ -10,7 +11,6 @@ const navigated: string[] = []
 const dispatched: CommandIntent[] = []
 const projectSelections: string[] = []
 
-mock.module("solid-js", () => solidRuntime)
 mock.module("@solidjs/router", () => ({ useNavigate: () => (href: string) => navigated.push(href) }))
 mock.module("./commandMenuStateCreate.js", () => ({ commandMenuStateCreate: () => ({ querySet: () => {} }) }))
 
@@ -37,23 +37,30 @@ test("palette hands focus to selected dialogs but restores it on Escape and sess
   }
 
   state.openChange(true)
+  flush()
   expect(state.restoreFocus()).toBe(true)
   state.openChange(false)
+  flush()
   expect(state.restoreFocus()).toBe(true)
 
   state.openChange(true)
+  flush()
   state.itemSelect(newProject)
+  flush()
   expect(state.open()).toBe(false)
   expect(state.restoreFocus()).toBe(false)
   expect(dispatched).toEqual([{ kind: "new-project" }])
 
   state.openChange(true)
+  flush()
   expect(state.restoreFocus()).toBe(true)
   state.itemSelect({ ...newProject, id: "action:new-session", intent: { kind: "new-session" } })
+  flush()
   expect(state.restoreFocus()).toBe(false)
   expect(dispatched.at(-1)).toEqual({ kind: "new-session" })
 
   state.openChange(true)
+  flush()
   state.itemSelect({
     description: "Start a session",
     id: "project:project-1",
@@ -62,10 +69,12 @@ test("palette hands focus to selected dialogs but restores it on Escape and sess
     label: "Project",
     projectId: "project-1",
   })
+  flush()
   expect(state.restoreFocus()).toBe(false)
   expect(projectSelections).toEqual(["project-1"])
 
   state.openChange(true)
+  flush()
   state.itemSelect({
     description: "Open session",
     href: "/sessions/session-1",
@@ -74,6 +83,7 @@ test("palette hands focus to selected dialogs but restores it on Escape and sess
     keywords: [],
     label: "Session",
   })
+  flush()
   expect(state.restoreFocus()).toBe(true)
   expect(navigated).toEqual(["/sessions/session-1"])
   root.dispose()

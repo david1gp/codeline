@@ -1,5 +1,5 @@
 import type { Accessor } from "solid-js"
-import { createRoot, onCleanup } from "solid-js/dist/solid.js"
+import { createRoot, onCleanup } from "solid-js"
 import type { CodelineExecution } from "../../providers/schema/codelineExecutionSchema.js"
 import type { ChatCommandCatalogSource } from "./chatCommandView.js"
 import type { SessionChatState, sessionChatStateCreate } from "./sessionChatStateCreate.js"

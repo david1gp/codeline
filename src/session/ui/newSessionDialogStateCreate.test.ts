@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test"
-import { createRoot, createSignal } from "solid-js/dist/solid.js"
+import { createRoot, createSignal } from "solid-js"
 import { signalObjectCreate } from "../../ui/signalObjectCreate.js"
 import { newSessionDialogStateCreate } from "./newSessionDialogStateCreate.js"
 

@@ -1,4 +1,3 @@
-import { A } from "@solidjs/router"
 import { For, Show } from "solid-js"
 import { Badge } from "#ui/static/badge/Badge.jsx"
 import { ProjectAvatar } from "../../project/ui/ProjectAvatar.js"
@@ -19,9 +18,9 @@ export function NoteWorkspacePage(props: { state: NoteWorkspaceScreenView }) {
       >
         <div class="mb-4 flex items-center justify-between gap-3">
           <p class="m-0 font-mono text-[10px] font-bold tracking-[0.14em] text-accent uppercase">Notes</p>
-          <A class="text-sm text-accent no-underline hover:underline" href={urlNoteNew()}>
+          <a class="text-sm text-accent no-underline hover:underline" href={urlNoteNew()}>
             New
-          </A>
+          </a>
         </div>
 
         <Show when={noteDataStatusNoticeResolve(state.dataStatus())} keyed>
@@ -51,11 +50,13 @@ export function NoteWorkspacePage(props: { state: NoteWorkspaceScreenView }) {
             {(group) => (
               <li>
                 <span
-                  class="flex items-center gap-1 px-2 py-1.5 font-mono text-xs font-semibold tracking-[0.08em] uppercase"
-                  classList={{
-                    "text-accent": group.projectId === state.activeProjectId(),
-                    "text-faint": group.projectId !== state.activeProjectId(),
-                  }}
+                  class={[
+                    "flex items-center gap-1 px-2 py-1.5 font-mono text-xs font-semibold tracking-[0.08em] uppercase",
+                    {
+                      "text-accent": group.projectId === state.activeProjectId(),
+                      "text-faint": group.projectId !== state.activeProjectId(),
+                    },
+                  ]}
                   aria-current={group.projectId === state.activeProjectId() ? "true" : undefined}
                 >
                   <ProjectAvatar name={group.label} faviconUrl={group.faviconUrl} />
@@ -65,13 +66,15 @@ export function NoteWorkspacePage(props: { state: NoteWorkspaceScreenView }) {
                   <For each={group.notes}>
                     {(note) => (
                       <li class="flex items-center gap-1">
-                        <A
-                          class="min-w-0 flex-1 truncate rounded-md px-2 py-1.5 text-sm no-underline hover:bg-surface-hover aria-[current=page]:bg-line-subtle aria-[current=page]:text-accent"
-                          classList={{ "text-faint": note.id !== state.activeNoteId() }}
+                        <a
+                          class={[
+                            "min-w-0 flex-1 truncate rounded-md px-2 py-1.5 text-sm no-underline hover:bg-surface-hover aria-[current=page]:bg-line-subtle aria-[current=page]:text-accent",
+                            { "text-faint": note.id !== state.activeNoteId() },
+                          ]}
                           href={urlNoteView(note.id)}
                         >
                           {noteContentSummarize(note.content).heading}
-                        </A>
+                        </a>
                         <Show when={note.id === state.activeNoteId()}>
                           <span class="flex shrink-0 items-center gap-0.5">
                             <button

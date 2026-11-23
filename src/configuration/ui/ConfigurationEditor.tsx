@@ -31,11 +31,13 @@ export function ConfigurationEditor(props: { state: ReturnType<typeof configurat
                 <li>
                   <button
                     type="button"
-                    class="grid min-h-11 w-full gap-0.5 rounded-md border border-transparent px-2.5 py-2 text-left text-foreground transition-colors hover:border-line hover:bg-surface-hover focus-visible:border-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-border"
-                    classList={{
-                      "border-accent-border bg-accent-soft": props.state.selectedId() === entry.id,
-                    }}
-                    aria-pressed={props.state.selectedId() === entry.id}
+                    class={[
+                      "grid min-h-11 w-full gap-0.5 rounded-md border border-transparent px-2.5 py-2 text-left text-foreground transition-colors hover:border-line hover:bg-surface-hover focus-visible:border-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-border",
+                      {
+                        "border-accent-border bg-accent-soft": props.state.selectedId() === entry.id,
+                      },
+                    ]}
+                    aria-pressed={props.state.selectedId() === entry.id ? "true" : "false"}
                     onClick={() => props.state.entrySelect(entry.id)}
                   >
                     <span class="truncate font-medium text-sm">{entry.name}</span>

@@ -1,6 +1,6 @@
 import { Show } from "solid-js"
 import type { applicationShellStateCreate } from "./applicationShellStateCreate.js"
-import { type JSX } from "@solidjs/web";
+import { type JSX } from "@solidjs/web"
 
 type ApplicationShellProps = {
   children: JSX.Element
@@ -23,9 +23,11 @@ export function ApplicationShell(props: ApplicationShellProps) {
         {props.leftSidebar}
       </aside>
       <hr
-        class="application-shell-resize-handle application-shell-sidebar-resize-handle"
-        classList={{ "is-resizing": props.state.isResizing("sidebar") }}
-        tabIndex={0}
+        class={[
+          "application-shell-resize-handle application-shell-sidebar-resize-handle",
+          { "is-resizing": props.state.isResizing("sidebar") },
+        ]}
+        tabindex={0}
         aria-label="Resize workspace sidebar"
         aria-orientation="vertical"
         aria-valuemin={props.state.sidebarMinimumWidth()}
@@ -49,9 +51,11 @@ export function ApplicationShell(props: ApplicationShellProps) {
           onClick={props.state.rightPanelClose}
         />
         <hr
-          class="application-shell-resize-handle application-shell-right-resize-handle"
-          classList={{ "is-resizing": props.state.isResizing("right-panel") }}
-          tabIndex={0}
+          class={[
+            "application-shell-resize-handle application-shell-right-resize-handle",
+            { "is-resizing": props.state.isResizing("right-panel") },
+          ]}
+          tabindex={0}
           aria-label="Resize right panel"
           aria-orientation="vertical"
           aria-valuemin="300"

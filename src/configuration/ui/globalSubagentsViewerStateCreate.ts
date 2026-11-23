@@ -1,4 +1,4 @@
-import { createSignalObject } from "@adaptive-ds/solid-ui/utils/createSignalObject"
+import { createSignalObject } from "#ui/utils/createSignalObject.js"
 import { onSettled } from "solid-js"
 import type { ProviderApiAgentsResponse } from "../../providers/api/providerApiAgentsResponseSchema.js"
 import { providerAgentsClientCreate } from "../../providers/client/providerAgentsClientCreate.js"

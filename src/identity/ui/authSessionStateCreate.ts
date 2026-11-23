@@ -1,4 +1,4 @@
-import { createSignal, onCleanup } from "solid-js/dist/solid.js"
+import { createSignal, onCleanup } from "solid-js"
 import * as v from "valibot"
 import { authSessionResponseSchema } from "../api/authSessionResponseSchema.js"
 
@@ -26,17 +26,19 @@ export function authSessionStateCreate(options: AuthSessionStateOptions = {}) {
   let controller: AbortController | undefined
   let requestVersion = 0
 
-  const load = async () => {
+  const load = async (reset = true) => {
     const version = requestVersion + 1
     requestVersion = version
     controller?.abort()
     const requestController = new AbortController()
     controller = requestController
-    displayNameSet(undefined)
-    organizationIdSet(undefined)
-    tokenSet(undefined)
-    userIdSet(undefined)
-    statusSet("loading")
+    if (reset) {
+      displayNameSet(undefined)
+      organizationIdSet(undefined)
+      tokenSet(undefined)
+      userIdSet(undefined)
+      statusSet("loading")
+    }
 
     let response: Response
     try {
@@ -85,7 +87,8 @@ export function authSessionStateCreate(options: AuthSessionStateOptions = {}) {
     }
   }
 
-  void load()
+  // The initial values already represent loading; don't write during setup.
+  void load(false)
   const onlineHandle = () => {
     if (status() === "offline") void load()
   }

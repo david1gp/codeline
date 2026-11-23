@@ -1,4 +1,4 @@
-import { createSignalObject } from "@adaptive-ds/solid-ui/utils/createSignalObject"
+import { createSignalObject } from "#ui/utils/createSignalObject.js"
 import { onCleanup, onSettled } from "solid-js"
 import * as v from "valibot"
 import { healthResponseSchema } from "../api/health/healthResponseSchema.js"
@@ -28,7 +28,7 @@ export function appStateCreate() {
       }
     })()
 
-    onCleanup(() => controller.abort())
+    return () => controller.abort()
   })
 
   return {

@@ -11,20 +11,21 @@ type FinalizedMessageProps = {
 export function FinalizedMessage(props: FinalizedMessageProps) {
   return (
     <article
-      class="group flex min-w-0 flex-col"
-      classList={{ "items-end": props.role === "user" }}
+      class={["group flex min-w-0 flex-col", { "items-end": props.role === "user" }]}
       data-message-role={props.role}
     >
       <Show when={props.role === "assistant"}>
         <div class="mb-1 text-[11px] text-faint">Assistant</div>
       </Show>
       <div
-        class="min-w-0 break-words"
-        classList={{
-          "max-w-[85%] rounded-xl border border-accent-border bg-accent-soft px-3 py-2 text-sm leading-relaxed":
-            props.role === "user",
-          "w-full": props.role === "assistant",
-        }}
+        class={[
+          "min-w-0 break-words",
+          {
+            "max-w-[85%] rounded-xl border border-accent-border bg-accent-soft px-3 py-2 text-sm leading-relaxed":
+              props.role === "user",
+            "w-full": props.role === "assistant",
+          },
+        ]}
       >
         <MessageBody content={props.content} />
       </div>

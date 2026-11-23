@@ -59,7 +59,7 @@ export function SessionCapturedContextInspector(props: { idPrefix?: string; stat
               when={state.agentPrompt().length > 0}
               fallback={<p class={metaClass}>No system prompt was captured for this session.</p>}
             >
-              <Textarea id={`${prefix()}-agent-prompt`} class={promptClass} readOnly value={state.agentPrompt()} />
+              <Textarea id={`${prefix()}-agent-prompt`} class={promptClass} readonly value={state.agentPrompt()} />
             </Show>
           </label>
 
@@ -81,7 +81,7 @@ export function SessionCapturedContextInspector(props: { idPrefix?: string; stat
                         <Textarea
                           aria-label={`Captured instruction content for ${entry.path}`}
                           class={promptClass}
-                          readOnly
+                          readonly
                           value={entry.content}
                         />
                       </Show>

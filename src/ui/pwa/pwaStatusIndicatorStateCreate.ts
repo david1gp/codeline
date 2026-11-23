@@ -1,4 +1,4 @@
-import { createSignalObject } from "@adaptive-ds/solid-ui/utils/createSignalObject"
+import { createSignalObject } from "#ui/utils/createSignalObject.js"
 import { onCleanup, onSettled } from "solid-js"
 import { pwaBrowserStatusResolve } from "./pwaBrowserStatusResolve.js"
 import type { PwaInstallPromptEvent } from "./pwaInstallPromptEvent.js"
@@ -43,13 +43,13 @@ export function pwaStatusIndicatorStateCreate(options: { initialOnline?: boolean
       updateReady.set(true)
     })
 
-    onCleanup(() => {
+    return () => {
       window.removeEventListener("online", setOnline)
       window.removeEventListener("offline", setOffline)
       window.clearInterval(onlinePoll)
       window.removeEventListener("beforeinstallprompt", captureInstall)
       window.removeEventListener("appinstalled", clearInstall)
-    })
+    }
   })
 
   const status = () => pwaBrowserStatusResolve({ online: online.get(), updateReady: updateReady.get() })

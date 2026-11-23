@@ -1,5 +1,5 @@
 import type { Result } from "@adaptive-ds/result"
-import { createSignalObject } from "@adaptive-ds/solid-ui/utils/createSignalObject"
+import { createSignalObject } from "#ui/utils/createSignalObject.js"
 import { sessionEtagFetch } from "../ui/sessionEtagFetch.js"
 import { sessionPinRequest } from "../ui/sessionPinRequest.js"
 

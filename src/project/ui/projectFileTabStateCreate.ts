@@ -1,15 +1,10 @@
+import { signalObjectCreate } from "../../ui/signalObjectCreate.js"
 import { createResult, createResultError, type Result } from "@adaptive-ds/result"
-import { createSignal } from "solid-js/dist/solid.js"
 import { projectPathValidate } from "../actions/projectPathValidate.js"
 
 type ProjectFileTab = {
   displayMode: "preview" | "source"
   path: string
-}
-
-function projectFileTabSignalObjectCreate<T>(value: T) {
-  const [get, set] = createSignal(value)
-  return { get, set }
 }
 
 function projectFileTabPathResolve(relativePath: string, op: string): Result<string> {
@@ -20,8 +15,8 @@ function projectFileTabPathResolve(relativePath: string, op: string): Result<str
 }
 
 export function projectFileTabStateCreate() {
-  const tabs = projectFileTabSignalObjectCreate<readonly ProjectFileTab[]>([])
-  const activePath = projectFileTabSignalObjectCreate<string | null>(null)
+  const tabs = signalObjectCreate<readonly ProjectFileTab[]>([])
+  const activePath = signalObjectCreate<string | null>(null)
 
   const tabOpen = (relativePath: string): Result<ProjectFileTab> => {
     const op = "projectFileTabOpen"

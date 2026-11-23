@@ -21,7 +21,7 @@ export function NoteViewModeSwitcher(props: NoteViewModeSwitcherProps) {
           <button
             class="grid size-8 place-items-center rounded-md text-faint hover:text-strong aria-pressed:bg-line-subtle aria-pressed:text-accent"
             type="button"
-            aria-pressed={props.viewMode() === option.value}
+            aria-pressed={props.viewMode() === option.value ? "true" : "false"}
             aria-label={option.label}
             title={option.label}
             onClick={() => props.viewModeSelect(option.value)}

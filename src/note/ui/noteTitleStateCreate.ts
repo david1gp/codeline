@@ -1,4 +1,4 @@
-import { createEffect, createSignal, onCleanup } from "solid-js/dist/solid.js"
+import { createEffect, createSignal, onCleanup } from "solid-js"
 import { noteContentTitleDerive } from "./noteContentTitleDerive.js"
 
 const debounceDefaultMs = 200
@@ -12,11 +12,13 @@ export function noteTitleStateCreate(options: NoteTitleStateOptions) {
   const delay = options.debounceMs ?? debounceDefaultMs
   const [title, titleSet] = createSignal(noteContentTitleDerive(options.content()))
 
-  createEffect(() => {
-    const next = noteContentTitleDerive(options.content())
-    const timer = setTimeout(() => titleSet(next), delay)
-    onCleanup(() => clearTimeout(timer))
-  })
+  createEffect(
+    () => noteContentTitleDerive(options.content()),
+    (next) => {
+      const timer = setTimeout(() => titleSet(next), delay)
+      return () => clearTimeout(timer)
+    },
+  )
 
   return { title }
 }

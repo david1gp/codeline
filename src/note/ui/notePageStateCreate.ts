@@ -1,4 +1,4 @@
-import { createSignalObject } from "@adaptive-ds/solid-ui/utils/createSignalObject"
+import { createSignalObject } from "#ui/utils/createSignalObject.js"
 import { useNavigate } from "@solidjs/router"
 import { createEffect, onCleanup, useContext } from "solid-js"
 import type { ProjectRegistryState } from "../../project/ui/projectRegistryState.js"
@@ -32,9 +32,9 @@ type NotePageStateOptions = {
 }
 
 export function notePageStateCreate(options: NotePageStateOptions): NoteScreenView {
-  const eventFeed = useContext(eventFeedCoordinatorContext)
-  const account = useContext(applicationAccountContext)
-  const shell = useContext(appShellContext)
+  const eventFeed = useContext(eventFeedCoordinatorContext) ?? undefined
+  const account = useContext(applicationAccountContext) ?? undefined
+  const shell = useContext(appShellContext) ?? undefined
   const navigate = useNavigate()
   const apiBase = options.apiBase ?? "/api/project"
   const fetcher = options.fetcher ?? fetch
@@ -71,8 +71,7 @@ export function notePageStateCreate(options: NotePageStateOptions): NoteScreenVi
   const unregisterEventFeed = eventFeed?.registerNoteDetail({ noteId, refresh: revalidate })
   if (unregisterEventFeed !== undefined) onCleanup(unregisterEventFeed)
 
-  createEffect(() => {
-    const loaded = noteQuery.data()
+  createEffect(noteQuery.data, (loaded) => {
     if (loaded === undefined || content.get() !== null) return
     content.set(loaded.content)
     projectId.set(loaded.projectId)

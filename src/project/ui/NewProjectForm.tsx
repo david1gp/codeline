@@ -16,7 +16,7 @@ export function NewProjectForm(props: { state: NewProjectDialogState }) {
         value={state.path()}
         aria-controls={state.suggestionsId}
         aria-describedby={state.helpId}
-        aria-invalid={state.confirmStatus() === "error"}
+        aria-invalid={state.confirmStatus() === "error" ? "true" : "false"}
         autocomplete="off"
         placeholder="/home/user/projects/example"
         onInput={state.pathInput}

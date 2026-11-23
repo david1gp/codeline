@@ -1,4 +1,3 @@
-import { batch } from "solid-js"
 import type { SessionProjectTarget } from "../session/ui/sessionProjectTarget.js"
 
 type WorkspaceSessionNewOpenState = {
@@ -9,10 +8,8 @@ type WorkspaceSessionNewOpenState = {
 }
 
 export function workspaceSessionNewOpen(projectId: string | undefined, state: WorkspaceSessionNewOpenState): void {
-  batch(() => {
-    state.pendingProjectTarget.set(null)
-    state.projectIdOverride.set(projectId ?? null)
-    state.projectPathOverride.set(null)
-    state.newSessionDialogOpen.set(true)
-  })
+  state.pendingProjectTarget.set(null)
+  state.projectIdOverride.set(projectId ?? null)
+  state.projectPathOverride.set(null)
+  state.newSessionDialogOpen.set(true)
 }

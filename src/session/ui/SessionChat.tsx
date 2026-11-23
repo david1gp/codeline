@@ -7,7 +7,7 @@ import { SessionTargetSelector } from "./SessionTargetSelector.js"
 import { sessionChatPendingMessagesCreate } from "./sessionChatPendingMessagesCreate.js"
 import type { SessionChatState } from "./sessionChatStateCreate.js"
 import type { SessionTargetSelectorState } from "./sessionTargetSelectorStateCreate.js"
-import { type JSX } from "@solidjs/web";
+import { type JSX } from "@solidjs/web"
 
 export function SessionChat(props: {
   /** Full-height composer used by the creation surface, so the draft owns the pane. */
@@ -25,16 +25,20 @@ export function SessionChat(props: {
 
   return (
     <section
-      class="px-4 pb-2 max-[760px]:px-3"
-      classList={{ "flex min-h-0 flex-1 flex-col": props.isFilling === true, "shrink-0": props.isFilling !== true }}
+      class={[
+        "px-4 pb-2 max-[760px]:px-3",
+        { "flex min-h-0 flex-1 flex-col": props.isFilling === true, "shrink-0": props.isFilling !== true },
+      ]}
       aria-label="Chat input"
     >
       <div
-        class="mx-auto w-full max-w-[820px] gap-2"
-        classList={{
-          "flex min-h-0 flex-1 flex-col": props.isFilling === true,
-          grid: props.isFilling !== true,
-        }}
+        class={[
+          "mx-auto w-full max-w-[820px] gap-2",
+          {
+            "flex min-h-0 flex-1 flex-col": props.isFilling === true,
+            grid: props.isFilling !== true,
+          },
+        ]}
       >
         <Show when={(props.state.queuedMessages?.() ?? []).length > 0}>
           <ol class="grid max-h-[30vh] list-none gap-2 p-0" aria-label="Queued messages">
@@ -73,7 +77,7 @@ export function SessionChat(props: {
           <ol class="grid max-h-[30vh] list-none gap-3 overflow-y-auto p-0" aria-label="In-flight messages">
             <For each={pendingMessageState.pendingMessages()}>
               {(message) => (
-                <li class="flex min-w-0 flex-col" classList={{ "items-end": message.role === "user" }}>
+                <li class={["flex min-w-0 flex-col", { "items-end": message.role === "user" }]}>
                   <Show when={message.role !== "user"}>
                     <span class="mb-1 text-[11px] text-faint">Assistant</span>
                   </Show>
@@ -94,12 +98,14 @@ export function SessionChat(props: {
                     </ul>
                   </Show>
                   <div
-                    class="min-w-0 break-words"
-                    classList={{
-                      "max-w-[85%] rounded-xl border border-accent-border bg-accent-soft px-3 py-2 text-sm leading-relaxed":
-                        message.role === "user",
-                      "w-full": message.role !== "user",
-                    }}
+                    class={[
+                      "min-w-0 break-words",
+                      {
+                        "max-w-[85%] rounded-xl border border-accent-border bg-accent-soft px-3 py-2 text-sm leading-relaxed":
+                          message.role === "user",
+                        "w-full": message.role !== "user",
+                      },
+                    ]}
                   >
                     <MessageBody content={message.content} isStreaming={message.isStreaming} messageId={message.id} />
                   </div>
@@ -134,23 +140,29 @@ export function SessionChat(props: {
         </Show>
 
         <form
-          class="gap-2"
-          classList={{
-            "flex min-h-0 flex-1 flex-col": props.isFilling === true,
-            grid: props.isFilling !== true,
-          }}
+          class={[
+            "gap-2",
+            {
+              "flex min-h-0 flex-1 flex-col": props.isFilling === true,
+              grid: props.isFilling !== true,
+            },
+          ]}
           aria-label="Chat composer"
           onSubmit={props.state.submitHandle}
         >
           {props.projectSelector}
           <Show when={props.state.command}>{(command) => <ChatCommandSuggestions state={command()} />}</Show>
           <div
-            class="flex min-w-0 items-end gap-2 rounded-[14px] border border-line bg-surface px-3 py-2.5 shadow-[0_1px_2px_var(--shadow-color),0_8px_24px_-12px_var(--shadow-color-strong)] focus-within:border-accent-border"
-            classList={{ "min-h-0 flex-1": props.isFilling === true }}
+            class={[
+              "flex min-w-0 items-end gap-2 rounded-[14px] border border-line bg-surface px-3 py-2.5 shadow-[0_1px_2px_var(--shadow-color),0_8px_24px_-12px_var(--shadow-color-strong)] focus-within:border-accent-border",
+              { "min-h-0 flex-1": props.isFilling === true },
+            ]}
           >
             <textarea
-              class="min-h-6 w-full flex-1 resize-none border-none bg-transparent text-sm leading-relaxed text-foreground outline-none placeholder:text-placeholder disabled:text-disabled"
-              classList={{ "h-full": props.isFilling === true, "max-h-[200px]": props.isFilling !== true }}
+              class={[
+                "min-h-6 w-full flex-1 resize-none border-none bg-transparent text-sm leading-relaxed text-foreground outline-none placeholder:text-placeholder disabled:text-disabled",
+                { "h-full": props.isFilling === true, "max-h-[200px]": props.isFilling !== true },
+              ]}
               aria-label="Message"
               placeholder={
                 props.state.readOnlyNotice?.() === undefined

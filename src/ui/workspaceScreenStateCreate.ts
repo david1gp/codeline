@@ -1,4 +1,4 @@
-import { batch, onCleanup, useContext } from "solid-js"
+import { onCleanup, useContext } from "solid-js"
 import { activeProjectStateCreate } from "../project/ui/activeProjectStateCreate.js"
 import { filesScreenViewCreate } from "../project/ui/filesScreenViewCreate.js"
 import { projectRegistryStateCreate } from "../project/ui/projectRegistryStateCreate.js"
@@ -40,12 +40,12 @@ export function workspaceScreenStateCreate(
   options: WorkspaceScreenStateOptions = {},
 ): WorkspaceScreenView {
   const shell = useContext(applicationShellContext) ?? applicationShellStateCreate()
-  const appShell = useContext(appShellContext)
-  const applicationNavigation = useContext(applicationNavigationContext)
-  const eventFeed = useContext(eventFeedCoordinatorContext)
+  const appShell = useContext(appShellContext) ?? undefined
+  const applicationNavigation = useContext(applicationNavigationContext) ?? undefined
+  const eventFeed = useContext(eventFeedCoordinatorContext) ?? undefined
   const activeProject = appShell?.activeProject ?? activeProjectStateCreate()
   const drawer = useContext(sessionDrawerContext) ?? workspacePageStateCreate()
-  const account = useContext(applicationAccountContext)
+  const account = useContext(applicationAccountContext) ?? undefined
   const pwa = appShell?.pwa
   const projectRegistry =
     appShell?.projectRegistry ??
@@ -78,11 +78,9 @@ export function workspaceScreenStateCreate(
     },
   }
   const pendingProjectTargetSet = (target: SessionProjectTarget) => {
-    batch(() => {
-      pendingProjectTargetState.set(target)
-      projectIdOverrideState.set(target.kind === "registered" ? target.projectId : null)
-      projectPathOverrideState.set(target.kind === "path" ? target.projectPath : null)
-    })
+    pendingProjectTargetState.set(target)
+    projectIdOverrideState.set(target.kind === "registered" ? target.projectId : null)
+    projectPathOverrideState.set(target.kind === "path" ? target.projectPath : null)
   }
   // The dialog owns the pending project choice through this shared signal. Every
   // pre-session consumer must derive from it so inspection/context reads and the

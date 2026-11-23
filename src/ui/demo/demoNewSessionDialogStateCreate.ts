@@ -1,4 +1,4 @@
-import { createSignalObject } from "@adaptive-ds/solid-ui/utils/createSignalObject"
+import { createSignalObject } from "#ui/utils/createSignalObject.js"
 import { activeProjectStateCreate } from "../../project/ui/activeProjectStateCreate.js"
 import type { NewSessionProject } from "../../session/ui/newSessionDialogStateCreate.js"
 import { demoProjectRegistryStateCreate } from "./demoProjectRegistryStateCreate.js"

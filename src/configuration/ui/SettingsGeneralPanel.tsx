@@ -32,14 +32,16 @@ export function SettingsGeneralPanel(props: { state: ReturnType<typeof settingsR
               <For each={theme().themeOptions}>
                 {(option) => (
                   <button
-                    class="flex min-h-28 flex-col items-start gap-3 rounded-lg border p-4 text-left transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-                    classList={{
-                      "border-accent bg-accent-soft text-foreground": theme().currentTheme() === option.value,
-                      "border-line bg-surface hover:border-accent-border hover:bg-surface-hover":
-                        theme().currentTheme() !== option.value,
-                    }}
+                    class={[
+                      "flex min-h-28 flex-col items-start gap-3 rounded-lg border p-4 text-left transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+                      {
+                        "border-accent bg-accent-soft text-foreground": theme().currentTheme() === option.value,
+                        "border-line bg-surface hover:border-accent-border hover:bg-surface-hover":
+                          theme().currentTheme() !== option.value,
+                      },
+                    ]}
                     type="button"
-                    aria-pressed={theme().currentTheme() === option.value}
+                    aria-pressed={theme().currentTheme() === option.value ? "true" : "false"}
                     onClick={() => theme().themeSelect(option.value)}
                   >
                     <Icon path={option.icon} class="size-5 fill-current text-accent" />

@@ -74,7 +74,7 @@ export function SessionSemanticHistory(props: { state: SelectedSessionView }) {
                   <Button
                     class="!h-8 !px-3 !text-xs"
                     disabled={props.state.isOlderHistoryLoading()}
-                    aria-busy={props.state.isOlderHistoryLoading()}
+                    aria-busy={props.state.isOlderHistoryLoading() ? "true" : "false"}
                     variant="outline"
                     onClick={props.state.loadOlderHistory}
                   >

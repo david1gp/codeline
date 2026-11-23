@@ -28,8 +28,8 @@ export function childSessionConversationStateCreate(
   link: () => SessionChildConversationLink,
   options: ChildSessionConversationStateOptions = {},
 ) {
-  const account = useContext(applicationAccountContext)
-  const fetcher = useContext(apiFetchContext)
+  const account = useContext(applicationAccountContext) ?? undefined
+  const fetcher = useContext(apiFetchContext) ?? undefined
   const pwa = useContext(appShellContext)?.pwa
   const history = sessionBoundedHistoryStateCreate({
     ...(fetcher === undefined ? {} : { fetch: fetcher }),

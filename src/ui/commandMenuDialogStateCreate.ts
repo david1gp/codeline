@@ -47,7 +47,7 @@ export function commandMenuDialogStateCreate(
       if (!event.repeat) openChange(true)
     }
     window.addEventListener("keydown", keydown)
-    onCleanup(() => window.removeEventListener("keydown", keydown))
+    return () => window.removeEventListener("keydown", keydown)
   })
 
   return {

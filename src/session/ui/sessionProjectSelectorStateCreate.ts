@@ -16,7 +16,7 @@ type SessionProjectSelectorStateOptions = {
  * its confirmed project after the shared registry refresh makes it available.
  */
 export function sessionProjectSelectorStateCreate(options: SessionProjectSelectorStateOptions) {
-  const appShell = useContext(appShellContext)
+  const appShell = useContext(appShellContext) ?? undefined
   const fallbackActiveProject = activeProjectStateCreate()
   const newProjectOpen = signalObjectCreate(false)
   // A confirmed project only becomes selectable once the shared registry lists it.
@@ -24,18 +24,21 @@ export function sessionProjectSelectorStateCreate(options: SessionProjectSelecto
 
   const resources = () => options.resources()
 
-  createEffect(() => {
-    const projectId = pendingProjectId.get()
-    if (projectId === null) return
-    if (
-      !resources()
-        .projects()
-        .some((project) => project.id === projectId)
-    )
-      return
-    pendingProjectId.set(null)
-    resources().projectSelect(projectId)
-  })
+  createEffect(
+    () => resources().projects(),
+    () => {
+      const projectId = pendingProjectId.get()
+      if (
+        projectId === null ||
+        !resources()
+          .projects()
+          .some((project) => project.id === projectId)
+      )
+        return
+      pendingProjectId.set(null)
+      resources().projectSelect(projectId)
+    },
+  )
 
   return {
     activeProject: (): ActiveProjectState =>

@@ -12,7 +12,7 @@ type NoteContentFieldProps = {
 
 export function NoteContentField(props: NoteContentFieldProps) {
   return (
-    <div classList={{ "grid gap-4": true, "lg:grid-cols-2": props.state.isSplit() }}>
+    <div class={{ "grid gap-4": true, "lg:grid-cols-2": props.state.isSplit() }}>
       <div hidden={!props.state.isEditorVisible()}>
         <label class="sr-only" for="note-content">
           Note content

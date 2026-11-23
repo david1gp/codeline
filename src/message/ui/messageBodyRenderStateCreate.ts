@@ -1,4 +1,4 @@
-import { createSignalObject } from "@adaptive-ds/solid-ui/utils/createSignalObject"
+import { createSignalObject } from "#ui/utils/createSignalObject.js"
 import { createEffect, onCleanup } from "solid-js"
 import { markdownBlockCacheCreate } from "../../markdown/markdownBlockCacheCreate.js"
 import { markdownHtmlRenderAsync } from "../../markdown/markdownHtmlRenderAsync.js"
@@ -74,22 +74,24 @@ export function messageBodyRenderStateCreate(options: MessageBodyRenderStateCrea
     run: (request) => messageBodyRenderRequestRender(request, renderHtml, blockCache),
   })
 
-  createEffect(() => {
-    const content = options.content()
-    const snapshot = {
-      content,
+  createEffect(
+    () => ({
+      content: options.content(),
       isStreaming: options.isStreaming?.() ?? false,
       messageId: options.messageId?.(),
-    }
-    const previousContent = previous?.content
-    const isAppendOnly = messageBodyRenderAppendOnlyEligible(previous, snapshot)
-    appendOnly.set(isAppendOnly)
-    previous = snapshot
-    const version = ++contentVersion
-    renderedHtml.set(undefined)
-    if (typeof window === "undefined") return
-    scheduler.schedule({ ...snapshot, appendOnly: isAppendOnly, previousContent, version })
-  })
+    }),
+    (snapshot) => {
+      const { content } = snapshot
+      const previousContent = previous?.content
+      const isAppendOnly = messageBodyRenderAppendOnlyEligible(previous, snapshot)
+      appendOnly.set(isAppendOnly)
+      previous = snapshot
+      const version = ++contentVersion
+      renderedHtml.set(undefined)
+      if (typeof window === "undefined") return
+      scheduler.schedule({ ...snapshot, appendOnly: isAppendOnly, previousContent, version })
+    },
+  )
 
   onCleanup(() => {
     disposed = true

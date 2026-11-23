@@ -26,7 +26,7 @@ function projectApiErrorMessageResolve(body: unknown, fallback: string): string 
 }
 
 export function newProjectDialogStateCreate(options: NewProjectDialogStateOptions) {
-  const appShell = useContext(appShellContext)
+  const appShell = useContext(appShellContext) ?? undefined
   const projectRegistry = options.projectRegistry ?? appShell?.projectRegistry
   const fetchImplementation = options.fetch ?? globalThis.fetch
   const debounceMs = options.debounceMs ?? 200
@@ -107,12 +107,14 @@ export function newProjectDialogStateCreate(options: NewProjectDialogStateOption
   }
 
   let externalOpen: boolean | undefined
-  createEffect(() => {
-    const nextOpen = options.open?.()
-    if (nextOpen === undefined || nextOpen === externalOpen) return
-    externalOpen = nextOpen
-    openChange(nextOpen)
-  })
+  createEffect(
+    () => options.open?.(),
+    (nextOpen) => {
+      if (nextOpen === undefined || nextOpen === externalOpen) return
+      externalOpen = nextOpen
+      openChange(nextOpen)
+    },
+  )
 
   const projectConfirm = async () => {
     if (confirmStatus.get() === "confirming" || disposed) return false

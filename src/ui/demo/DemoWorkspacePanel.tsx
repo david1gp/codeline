@@ -29,8 +29,10 @@ export function DemoWorkspacePanel(props: {
               <Show when={props.state.treeItemVisible(item.parentId)}>
                 <button
                   type="button"
-                  class="flex h-7 w-full items-center gap-2 rounded border-0 bg-transparent pr-2 text-left text-xs hover:bg-surface-hover"
-                  classList={{ "bg-accent-soft": item.tabId === props.state.activeTabId() }}
+                  class={[
+                    "flex h-7 w-full items-center gap-2 rounded border-0 bg-transparent pr-2 text-left text-xs hover:bg-surface-hover",
+                    { "bg-accent-soft": item.tabId === props.state.activeTabId() },
+                  ]}
                   style={{ "padding-left": `${7 + item.depth * 14}px` }}
                   onClick={() =>
                     item.kind === "directory"
@@ -48,13 +50,15 @@ export function DemoWorkspacePanel(props: {
                   <span class="min-w-0 flex-1 truncate">{item.label}</span>
                   <Show when={item.status}>
                     <span
-                      class="rounded px-1 font-mono text-[9px] font-bold"
-                      classList={{
-                        "bg-danger-soft text-danger": item.status === "conflict",
-                        "bg-success-soft text-success": item.status === "added" || item.status === "uploaded",
-                        "bg-warning-soft text-warning": item.status === "modified",
-                        "bg-surface-hover text-faint": item.status === "untracked",
-                      }}
+                      class={[
+                        "rounded px-1 font-mono text-[9px] font-bold",
+                        {
+                          "bg-danger-soft text-danger": item.status === "conflict",
+                          "bg-success-soft text-success": item.status === "added" || item.status === "uploaded",
+                          "bg-warning-soft text-warning": item.status === "modified",
+                          "bg-surface-hover text-faint": item.status === "untracked",
+                        },
+                      ]}
                     >
                       {item.status === "added"
                         ? "A"
@@ -80,17 +84,21 @@ export function DemoWorkspacePanel(props: {
             <button
               type="button"
               onClick={() => props.state.tabSelect(tab.id)}
-              class="flex min-w-[112px] max-w-[170px] shrink-0 items-center gap-2 border-0 border-line border-r bg-transparent px-3 text-left text-[11px] text-faint"
-              classList={{ "bg-surface font-semibold text-strong": tab.id === props.state.activeTabId() }}
+              class={[
+                "flex min-w-[112px] max-w-[170px] shrink-0 items-center gap-2 border-0 border-line border-r bg-transparent px-3 text-left text-[11px] text-faint",
+                { "bg-surface font-semibold text-strong": tab.id === props.state.activeTabId() },
+              ]}
               aria-current={tab.id === props.state.activeTabId() ? "page" : undefined}
             >
               <span
-                class="size-1.5 shrink-0 rounded-full bg-placeholder"
-                classList={{
-                  "bg-danger": tab.status === "conflict",
-                  "bg-success-solid": tab.status === "added",
-                  "bg-warning": tab.status === "modified",
-                }}
+                class={[
+                  "size-1.5 shrink-0 rounded-full bg-placeholder",
+                  {
+                    "bg-danger": tab.status === "conflict",
+                    "bg-success-solid": tab.status === "added",
+                    "bg-warning": tab.status === "modified",
+                  },
+                ]}
               />
               <span class="min-w-0 flex-1 truncate">{tab.label}</span>
             </button>
@@ -110,30 +118,36 @@ export function DemoWorkspacePanel(props: {
           <Show when={state.tab()?.kind !== "source"}>
             <button
               type="button"
-              class="rounded border border-code-preview-line px-1.5 py-1"
-              classList={{ "bg-code-preview-selected text-code-preview-foreground": state.mode() === "preview" }}
+              class={[
+                "rounded border border-code-preview-line px-1.5 py-1",
+                { "bg-code-preview-selected text-code-preview-foreground": state.mode() === "preview" },
+              ]}
               onClick={() => state.modeSelect("preview")}
-              aria-pressed={state.mode() === "preview"}
+              aria-pressed={state.mode() === "preview" ? "true" : "false"}
             >
               Preview
             </button>
           </Show>
           <button
             type="button"
-            class="rounded border border-code-preview-line px-1.5 py-1"
-            classList={{ "bg-code-preview-selected text-code-preview-foreground": state.mode() === "source" }}
+            class={[
+              "rounded border border-code-preview-line px-1.5 py-1",
+              { "bg-code-preview-selected text-code-preview-foreground": state.mode() === "source" },
+            ]}
             onClick={() => state.modeSelect("source")}
-            aria-pressed={state.mode() === "source"}
+            aria-pressed={state.mode() === "source" ? "true" : "false"}
           >
             Source
           </button>
           <Show when={state.tab()?.diff}>
             <button
               type="button"
-              class="rounded border border-code-preview-line px-1.5 py-1"
-              classList={{ "bg-code-preview-selected text-code-preview-foreground": state.mode() === "diff" }}
+              class={[
+                "rounded border border-code-preview-line px-1.5 py-1",
+                { "bg-code-preview-selected text-code-preview-foreground": state.mode() === "diff" },
+              ]}
               onClick={() => state.modeSelect("diff")}
-              aria-pressed={state.mode() === "diff"}
+              aria-pressed={state.mode() === "diff" ? "true" : "false"}
             >
               Diff
             </button>
@@ -163,8 +177,10 @@ export function DemoWorkspacePanel(props: {
                   <For each={state.tab()?.diff?.left}>
                     {(line) => (
                       <div
-                        class="grid grid-cols-[32px_1fr]"
-                        classList={{ "bg-diff-removed-soft text-diff-removed": line.kind === "removed" }}
+                        class={[
+                          "grid grid-cols-[32px_1fr]",
+                          { "bg-diff-removed-soft text-diff-removed": line.kind === "removed" },
+                        ]}
                       >
                         <span class="border-code-preview-line border-r px-2 text-right text-code-preview-muted">
                           {line.number}
@@ -182,8 +198,10 @@ export function DemoWorkspacePanel(props: {
                   <For each={state.tab()?.diff?.right}>
                     {(line) => (
                       <div
-                        class="grid grid-cols-[32px_1fr]"
-                        classList={{ "bg-diff-added-soft text-diff-added": line.kind === "added" }}
+                        class={[
+                          "grid grid-cols-[32px_1fr]",
+                          { "bg-diff-added-soft text-diff-added": line.kind === "added" },
+                        ]}
                       >
                         <span class="border-code-preview-line border-r px-2 text-right text-code-preview-muted">
                           {line.number}
@@ -235,12 +253,14 @@ export function DemoWorkspacePanel(props: {
                     {(node, index) => (
                       <>
                         <div
-                          class="rounded-lg border px-3 py-3 text-center text-[10px] font-semibold shadow-sm"
-                          classList={{
-                            "border-accent-border bg-accent-soft": node.tone === "accent",
-                            "border-success-border bg-success-soft": node.tone === "success",
-                            "border-line-strong bg-surface": node.tone === "neutral",
-                          }}
+                          class={[
+                            "rounded-lg border px-3 py-3 text-center text-[10px] font-semibold shadow-sm",
+                            {
+                              "border-accent-border bg-accent-soft": node.tone === "accent",
+                              "border-success-border bg-success-soft": node.tone === "success",
+                              "border-line-strong bg-surface": node.tone === "neutral",
+                            },
+                          ]}
                         >
                           {node.label}
                         </div>
@@ -260,14 +280,16 @@ export function DemoWorkspacePanel(props: {
                     <button
                       type="button"
                       onClick={() => state.lineSelect(index() + 1)}
-                      class="grid w-full grid-cols-[42px_1fr] border-0 bg-transparent p-0 text-left text-code-preview-foreground hover:bg-code-preview-hover"
-                      classList={{
-                        "bg-code-preview-selected": Boolean(
-                          state.selectedLines() &&
-                            index() + 1 >= (state.selectedLines()?.[0] ?? 0) &&
-                            index() + 1 <= (state.selectedLines()?.[1] ?? 0),
-                        ),
-                      }}
+                      class={[
+                        "grid w-full grid-cols-[42px_1fr] border-0 bg-transparent p-0 text-left text-code-preview-foreground hover:bg-code-preview-hover",
+                        {
+                          "bg-code-preview-selected": Boolean(
+                            state.selectedLines() &&
+                              index() + 1 >= (state.selectedLines()?.[0] ?? 0) &&
+                              index() + 1 <= (state.selectedLines()?.[1] ?? 0),
+                          ),
+                        },
+                      ]}
                       aria-label={`Select line ${index() + 1}`}
                     >
                       <span class="border-code-preview-line border-r px-2 text-right text-code-preview-muted">

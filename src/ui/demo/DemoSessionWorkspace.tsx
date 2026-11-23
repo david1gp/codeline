@@ -9,11 +9,13 @@ import type { demoSessionWorkspaceStateCreate } from "./demoSessionWorkspaceStat
 export function DemoSessionWorkspace(props: { state: ReturnType<typeof demoSessionWorkspaceStateCreate> }) {
   return (
     <div
-      class="grid h-[calc(100dvh-48px)] min-h-[620px] overflow-hidden bg-surface max-[900px]:h-auto max-[900px]:min-h-0 max-[900px]:grid-cols-1"
-      classList={{
-        "grid-cols-1": !props.state.rightPanelOpen(),
-        "grid-cols-[minmax(0,1fr)_minmax(300px,360px)]": props.state.rightPanelOpen(),
-      }}
+      class={[
+        "grid h-[calc(100dvh-48px)] min-h-[620px] overflow-hidden bg-surface max-[900px]:h-auto max-[900px]:min-h-0 max-[900px]:grid-cols-1",
+        {
+          "grid-cols-1": !props.state.rightPanelOpen(),
+          "grid-cols-[minmax(0,1fr)_minmax(300px,360px)]": props.state.rightPanelOpen(),
+        },
+      ]}
     >
       <section
         class="flex min-h-0 min-w-0 flex-col overflow-hidden max-[900px]:h-[max(620px,70dvh)]"
@@ -28,7 +30,7 @@ export function DemoSessionWorkspace(props: { state: ReturnType<typeof demoSessi
               variant={buttonVariant.ghost}
               title="Open file panel"
               aria-label="Open file panel"
-              aria-expanded={props.state.rightPanelOpen()}
+              aria-expanded={props.state.rightPanelOpen() ? "true" : "false"}
               onClick={props.state.rightPanelShow}
             />
           </div>

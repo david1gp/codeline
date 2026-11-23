@@ -14,15 +14,17 @@ export function DemoShell(props: {
   return (
     <div class="min-h-0 overflow-x-hidden bg-muted text-strong">
       <div
-        class="grid h-[calc(100dvh-48px)] min-h-[620px] max-[760px]:h-full max-[760px]:min-h-0 max-[760px]:grid-cols-1 max-[760px]:grid-rows-[auto_minmax(0,1fr)_minmax(330px,1fr)]"
-        classList={{
-          "grid-cols-[250px_minmax(360px,1fr)_330px] max-[1000px]:grid-cols-[220px_minmax(360px,1fr)_280px]":
-            !props.fixture.workspace && !props.fixture.surface,
-          "grid-cols-[230px_minmax(340px,1fr)_minmax(480px,0.9fr)] max-[1000px]:grid-cols-[190px_minmax(330px,1fr)_minmax(400px,0.9fr)]":
-            Boolean(props.fixture.workspace),
-          "grid-cols-[230px_minmax(340px,0.8fr)_minmax(460px,1fr)] max-[1000px]:grid-cols-[190px_minmax(320px,0.7fr)_minmax(400px,1fr)]":
-            Boolean(props.fixture.surface),
-        }}
+        class={[
+          "grid h-[calc(100dvh-48px)] min-h-[620px] max-[760px]:h-full max-[760px]:min-h-0 max-[760px]:grid-cols-1 max-[760px]:grid-rows-[auto_minmax(0,1fr)_minmax(330px,1fr)]",
+          {
+            "grid-cols-[250px_minmax(360px,1fr)_330px] max-[1000px]:grid-cols-[220px_minmax(360px,1fr)_280px]":
+              !props.fixture.workspace && !props.fixture.surface,
+            "grid-cols-[230px_minmax(340px,1fr)_minmax(480px,0.9fr)] max-[1000px]:grid-cols-[190px_minmax(330px,1fr)_minmax(400px,0.9fr)]":
+              Boolean(props.fixture.workspace),
+            "grid-cols-[230px_minmax(340px,0.8fr)_minmax(460px,1fr)] max-[1000px]:grid-cols-[190px_minmax(320px,0.7fr)_minmax(400px,1fr)]":
+              Boolean(props.fixture.surface),
+          },
+        ]}
       >
         <aside
           class="flex min-h-0 flex-col border-line border-r bg-surface-sunken max-[720px]:border-r-0 max-[720px]:border-b"
@@ -45,12 +47,16 @@ export function DemoShell(props: {
             <For each={props.fixture.sessions}>
               {(session) => (
                 <div
-                  class="mb-1 flex min-w-0 items-center gap-2 rounded-md px-2.5 py-2 max-[720px]:mb-0 max-[720px]:min-w-[210px]"
-                  classList={{ "bg-accent-soft": session.active, "ml-3 border-line-strong border-l": session.branch }}
+                  class={[
+                    "mb-1 flex min-w-0 items-center gap-2 rounded-md px-2.5 py-2 max-[720px]:mb-0 max-[720px]:min-w-[210px]",
+                    { "bg-accent-soft": session.active, "ml-3 border-line-strong border-l": session.branch },
+                  ]}
                 >
                   <span
-                    class="size-1.5 shrink-0 rounded-full bg-placeholder"
-                    classList={{ "bg-accent": session.active, "bg-warning": session.running }}
+                    class={[
+                      "size-1.5 shrink-0 rounded-full bg-placeholder",
+                      { "bg-accent": session.active, "bg-warning": session.running },
+                    ]}
                   />
                   <span class="min-w-0 flex-1 truncate text-xs font-medium">{session.label}</span>
                   <span class="font-mono text-[9px] text-faint">{session.meta}</span>
@@ -78,7 +84,7 @@ export function DemoShell(props: {
             aria-label="Conversation messages"
             tabindex="0"
           >
-            <div class="mx-auto max-w-[760px]" classList={{ "pr-9 max-[720px]:pr-0": Boolean(props.fixture.minimap) }}>
+            <div class={["mx-auto max-w-[760px]", { "pr-9 max-[720px]:pr-0": Boolean(props.fixture.minimap) }]}>
               <Show
                 when={props.fixture.messages.length > 0}
                 fallback={
@@ -123,8 +129,10 @@ export function DemoShell(props: {
                   <For each={minimap()}>
                     {(item, index) => (
                       <span
-                        class="absolute left-1/2 size-2 -translate-x-1/2 rounded-sm border border-placeholder bg-surface"
-                        classList={{ "scale-125 border-accent bg-accent": item.active }}
+                        class={[
+                          "absolute left-1/2 size-2 -translate-x-1/2 rounded-sm border border-placeholder bg-surface",
+                          { "scale-125 border-accent bg-accent": item.active },
+                        ]}
                         style={{ top: `${7 + index() * 13}%` }}
                         title={item.label}
                       />
@@ -166,11 +174,13 @@ export function DemoShell(props: {
                 <span class="rounded-md bg-surface-hover px-2 py-1">deterministic</span>
                 <span class="min-w-0 truncate max-[720px]:hidden">{props.fixture.composer.status}</span>
                 <span
-                  class="ml-auto shrink-0 rounded-md px-2 py-1 text-surface"
-                  classList={{
-                    "bg-danger": props.fixture.composer.action === "Abort",
-                    "bg-strong": props.fixture.composer.action === "Send",
-                  }}
+                  class={[
+                    "ml-auto shrink-0 rounded-md px-2 py-1 text-surface",
+                    {
+                      "bg-danger": props.fixture.composer.action === "Abort",
+                      "bg-strong": props.fixture.composer.action === "Send",
+                    },
+                  ]}
                 >
                   {props.fixture.composer.action}
                 </span>
@@ -195,19 +205,23 @@ export function DemoShell(props: {
                   <For each={props.fixture.files}>
                     {(file) => (
                       <div
-                        class="flex h-7 items-center gap-2 rounded px-2 text-xs"
-                        classList={{ "bg-accent-soft": file.label === props.fixture.activeFile }}
+                        class={[
+                          "flex h-7 items-center gap-2 rounded px-2 text-xs",
+                          { "bg-accent-soft": file.label === props.fixture.activeFile },
+                        ]}
                         style={{ "padding-left": `${8 + file.depth * 14}px` }}
                       >
                         <span class="font-mono text-[10px] text-faint">{file.kind === "directory" ? "v" : "."}</span>
                         <span class="min-w-0 flex-1 truncate">{file.label}</span>
                         <Show when={file.status}>
                           <span
-                            class="font-mono text-[10px]"
-                            classList={{
-                              "text-success": file.status === "added",
-                              "text-warning": file.status === "modified",
-                            }}
+                            class={[
+                              "font-mono text-[10px]",
+                              {
+                                "text-success": file.status === "added",
+                                "text-warning": file.status === "modified",
+                              },
+                            ]}
                           >
                             {file.status === "added" ? "A" : "M"}
                           </span>

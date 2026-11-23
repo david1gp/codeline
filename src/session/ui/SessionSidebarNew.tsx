@@ -163,7 +163,7 @@ export function SessionSidebarNew(props: {
                             type="button"
                             title={group.projectPath || label()}
                             aria-label={`${label()} conversations`}
-                            aria-expanded={props.state.expanded(group.id)}
+                            aria-expanded={props.state.expanded(group.id) ? "true" : "false"}
                             onClick={() => props.state.groupToggle(group.id)}
                           >
                             <Icon path={applicationIcon.folder} class="size-4 shrink-0 fill-current" />

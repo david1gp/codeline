@@ -8,7 +8,7 @@ export function SimulateInspector(props: { state: SimulateInspectorState }) {
         class="cursor-pointer rounded-md border border-line-subtle bg-transparent px-2.5 py-1.5 font-mono text-[10px] tracking-[0.12em] text-faint uppercase"
         type="button"
         aria-controls="simulation-inspector-panel"
-        aria-expanded={props.state.isExpanded()}
+        aria-expanded={props.state.isExpanded() ? "true" : "false"}
         onClick={props.state.expandedToggle}
       >
         Inspector

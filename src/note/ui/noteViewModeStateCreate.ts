@@ -1,4 +1,4 @@
-import { createSignal } from "solid-js/dist/solid.js"
+import { createSignal } from "solid-js"
 import { noteViewModeRead } from "./noteViewModeRead.js"
 import type { NoteViewMode } from "./noteViewModeSchema.js"
 import { noteViewModeWrite } from "./noteViewModeWrite.js"

@@ -1,4 +1,4 @@
-import { createSignalObject } from "@adaptive-ds/solid-ui/utils/createSignalObject"
+import { createSignalObject } from "#ui/utils/createSignalObject.js"
 import { createEffect } from "solid-js"
 import type { SessionChatState } from "../../session/ui/sessionChatStateCreate.js"
 import type { TransientMessage } from "../../session/ui/transientMessagesResolve.js"
@@ -23,8 +23,7 @@ export function demoSessionChatStateCreate(variant: () => DemoSessionScreenVaria
   const sent = createSignalObject<readonly TransientMessage[]>([])
   const stopped = createSignalObject(false)
   let previousVariant = variant()
-  createEffect(() => {
-    const currentVariant = variant()
+  createEffect(variant, (currentVariant) => {
     if (currentVariant === previousVariant) return
     previousVariant = currentVariant
     stopped.set(false)

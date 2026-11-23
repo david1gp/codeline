@@ -32,8 +32,8 @@ type SessionSemanticStepRowStateOptions = {
 }
 
 export function sessionSemanticStepRowStateCreate(options: SessionSemanticStepRowStateOptions) {
-  const fetcher = useContext(apiFetchContext)
-  const account = useContext(applicationAccountContext)
+  const fetcher = useContext(apiFetchContext) ?? undefined
+  const account = useContext(applicationAccountContext) ?? undefined
   const pwa = useContext(appShellContext)?.pwa
   const expanded = signalObjectCreate(false)
   let databaseOpen: ReturnType<typeof sessionCacheDatabaseOpen> | undefined

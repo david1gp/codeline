@@ -189,8 +189,7 @@ export function sessionBoundedHistoryStateCreate(options: SessionBoundedHistoryS
     nextCursor.set(selectedSnapshot()?.olderCursor ?? null)
   }
 
-  createEffect(() => {
-    const snapshot = selectedSnapshot()
+  createEffect(selectedSnapshot, (snapshot) => {
     if (snapshot === installedSnapshot) return
     installedSnapshot = snapshot
     untrack(pagesReset)
@@ -200,61 +199,63 @@ export function sessionBoundedHistoryStateCreate(options: SessionBoundedHistoryS
     if (snapshot !== undefined) snapshotVersion.set(snapshotVersion.get() + 1)
   })
 
-  createEffect(() => {
-    const sessionId = options.sessionId()
-    const userId = options.userId?.() ?? null
-    const activeGeneration = ++cacheGeneration
-    cachedSnapshot.set(undefined)
-    cacheReadStatus.set("loading")
-    untrack(pagesReset)
-    if (sessionId === null || userId === null) {
-      cacheReadStatus.set("ready")
-      return
-    }
-
-    void (async () => {
-      const database = await databaseResolve()
-      if (activeGeneration !== cacheGeneration || database === undefined) {
-        if (activeGeneration === cacheGeneration) cacheReadStatus.set("error")
+  createEffect(
+    () => [options.sessionId(), options.userId?.() ?? null] as const,
+    ([sessionId, userId]) => {
+      const activeGeneration = ++cacheGeneration
+      cachedSnapshot.set(undefined)
+      cacheReadStatus.set("loading")
+      untrack(pagesReset)
+      if (sessionId === null || userId === null) {
+        cacheReadStatus.set("ready")
         return
       }
-      const read = await sessionCacheSnapshotRead(database, { sessionId, userId })
-      if (activeGeneration !== cacheGeneration) return
-      if (!read.success) {
-        cacheReadStatus.set("error")
-        return
-      }
-      cachedSnapshot.set(read.data)
-      cacheReadStatus.set("ready")
-    })()
-  })
 
-  createEffect(() => {
-    const snapshot = onlineSnapshot()
-    const userId = options.userId?.() ?? null
-    if (snapshot === undefined || userId === null) return
-    const activeGeneration = cacheGeneration
-    const sessionId = snapshot.session.id
-    const persistence = (async () => {
-      const database = await databaseResolve()
-      if (database === undefined) return
-      const replaced = await sessionCacheSnapshotReplace(database, {
-        snapshot,
-        storedAt: options.now?.() ?? Date.now(),
-        userId,
-      })
-      if (
-        !replaced.success ||
-        activeGeneration !== cacheGeneration ||
-        options.userId?.() !== userId ||
-        options.sessionId() !== sessionId
-      )
-        return
-      cachedSnapshot.set(snapshot)
-      cacheReadStatus.set("ready")
-    })()
-    snapshotPersistence = persistence
-  })
+      void (async () => {
+        const database = await databaseResolve()
+        if (activeGeneration !== cacheGeneration || database === undefined) {
+          if (activeGeneration === cacheGeneration) cacheReadStatus.set("error")
+          return
+        }
+        const read = await sessionCacheSnapshotRead(database, { sessionId, userId })
+        if (activeGeneration !== cacheGeneration) return
+        if (!read.success) {
+          cacheReadStatus.set("error")
+          return
+        }
+        cachedSnapshot.set(read.data)
+        cacheReadStatus.set("ready")
+      })()
+    },
+  )
+
+  createEffect(
+    () => [onlineSnapshot(), options.userId?.() ?? null] as const,
+    ([snapshot, userId]) => {
+      if (snapshot === undefined || userId === null) return
+      const activeGeneration = cacheGeneration
+      const sessionId = snapshot.session.id
+      const persistence = (async () => {
+        const database = await databaseResolve()
+        if (database === undefined) return
+        const replaced = await sessionCacheSnapshotReplace(database, {
+          snapshot,
+          storedAt: options.now?.() ?? Date.now(),
+          userId,
+        })
+        if (
+          !replaced.success ||
+          activeGeneration !== cacheGeneration ||
+          options.userId?.() !== userId ||
+          options.sessionId() !== sessionId
+        )
+          return
+        cachedSnapshot.set(snapshot)
+        cacheReadStatus.set("ready")
+      })()
+      snapshotPersistence = persistence
+    },
+  )
 
   onCleanup(() => {
     disposed = true

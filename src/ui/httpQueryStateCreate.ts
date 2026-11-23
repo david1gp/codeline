@@ -47,94 +47,94 @@ export function httpQueryStateCreate<T>(options: HttpQueryStateOptions<T>) {
   let activeLoad: Promise<void> | undefined
   let pendingRefresh: { promise: Promise<void>; resolve: () => void } | undefined
 
-  createEffect(() => {
-    version.get()
-    const key = options.key()
-    const enabled = (options.enabled?.() ?? true) && key !== undefined
-    controller?.abort()
-    controller = undefined
+  createEffect(
+    () => [options.key(), options.enabled?.() ?? true, version.get()] as const,
+    ([key, enabled]) => {
+      controller?.abort()
+      controller = undefined
 
-    if (key !== loadedKey) {
-      const cached = key === undefined ? undefined : options.cache?.get<T>(key)
-      data.set(() => cached?.data)
-      loadedKey = key
-    }
+      if (key !== loadedKey) {
+        const cached = key === undefined ? undefined : options.cache?.get<T>(key)
+        data.set(() => cached?.data)
+        loadedKey = key
+      }
 
-    const requestedRefresh = pendingRefresh
-    pendingRefresh = undefined
+      const requestedRefresh = pendingRefresh
+      pendingRefresh = undefined
 
-    if (!enabled) {
-      // A disabled or keyless query has no read in flight, so it reports idle
-      // instead of loading and callers never render an indefinite spinner.
-      status.set("idle")
+      if (!enabled || key === undefined) {
+        // A disabled or keyless query has no read in flight, so it reports idle
+        // instead of loading and callers never render an indefinite spinner.
+        status.set("idle")
+        errorMessage.set(undefined)
+        data.set(undefined)
+        requestedRefresh?.resolve()
+        return
+      }
+
+      const active = new AbortController()
+      controller = active
+      status.set("unknown")
       errorMessage.set(undefined)
-      data.set(undefined)
-      requestedRefresh?.resolve()
-      return
-    }
 
-    const active = new AbortController()
-    controller = active
-    status.set("unknown")
-    errorMessage.set(undefined)
-
-    const cached = options.cache?.get<T>(key)
-    if (cached !== undefined) data.set(() => cached.data)
-    let resolveCompletion!: () => void
-    const completion = requestedRefresh?.promise ?? new Promise<void>((resolve) => (resolveCompletion = resolve))
-    if (requestedRefresh !== undefined) resolveCompletion = requestedRefresh.resolve
-    activeLoad = completion
-    const finish = (): void => {
-      if (activeLoad === completion) activeLoad = undefined
-      resolveCompletion()
-    }
-    void options
-      .load(key, active.signal, cached)
-      .then((result) => {
-        if (active.signal.aborted) return
-        if (!result.success) {
-          status.set("error")
-          errorMessage.set(result.errorMessage)
-          return
-        }
-
-        const response = httpQueryLoadResponseResolve(result.data)
-        if (response?.status === 304) {
-          if (cached === undefined) {
+      const cached = options.cache?.get<T>(key)
+      if (cached !== undefined) data.set(() => cached.data)
+      let resolveCompletion!: () => void
+      const completion = requestedRefresh?.promise ?? new Promise<void>((resolve) => (resolveCompletion = resolve))
+      if (requestedRefresh !== undefined) resolveCompletion = requestedRefresh.resolve
+      activeLoad = completion
+      const finish = (): void => {
+        if (activeLoad === completion) activeLoad = undefined
+        resolveCompletion()
+      }
+      void options
+        .load(key, active.signal, cached)
+        .then((result) => {
+          if (active.signal.aborted) return
+          if (!result.success) {
             status.set("error")
-            errorMessage.set("The conditional response has no cached representation.")
+            errorMessage.set(result.errorMessage)
             return
           }
-          data.set(() => cached.data)
-          errorMessage.set(undefined)
-          status.set("complete")
-          return
-        }
 
-        if (response?.status === 200) {
-          const replaced = options.cache?.replace(key, response)
-          if (replaced === false) {
-            const current = options.cache?.get<T>(key)
-            if (current !== undefined) data.set(() => current.data)
+          const response = httpQueryLoadResponseResolve(result.data)
+          if (response?.status === 304) {
+            if (cached === undefined) {
+              status.set("error")
+              errorMessage.set("The conditional response has no cached representation.")
+              return
+            }
+            data.set(() => cached.data)
             errorMessage.set(undefined)
             status.set("complete")
             return
           }
-          data.set(() => response.data)
-        } else {
-          data.set(() => result.data as T)
-        }
-        errorMessage.set(undefined)
-        status.set("complete")
-      })
-      .catch(() => {
-        if (!active.signal.aborted) {
-          status.set("error")
-          errorMessage.set("The request failed.")
-        }
-      })
-      .finally(finish)
-  })
+
+          if (response?.status === 200) {
+            const replaced = options.cache?.replace(key, response)
+            if (replaced === false) {
+              const current = options.cache?.get<T>(key)
+              if (current !== undefined) data.set(() => current.data)
+              errorMessage.set(undefined)
+              status.set("complete")
+              return
+            }
+            data.set(() => response.data)
+          } else {
+            data.set(() => result.data as T)
+          }
+          errorMessage.set(undefined)
+          status.set("complete")
+        })
+        .catch(() => {
+          if (!active.signal.aborted) {
+            status.set("error")
+            errorMessage.set("The request failed.")
+          }
+        })
+        .finally(finish)
+    },
+  )
 
   onCleanup(() => controller?.abort())
 

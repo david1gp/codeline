@@ -1,4 +1,4 @@
-import * as solidRuntime from "solid-js/dist/solid.js"
+import * as solidRuntime from "solid-js"
 import { apiHttpClientCreate } from "../api/client/apiHttpClientCreate.js"
 import type { ProjectRegistryState } from "../project/ui/projectRegistryState.js"
 import type { SessionShell } from "../session/api/sessionShellSchema.js"
@@ -51,21 +51,23 @@ export function commandMenuStateCreate(options: {
     setSessionStatus("complete")
   }
 
-  createEffect(() => {
-    const search = query().trim()
-    requestVersion += 1
-    sessionController?.abort()
-    sessionController = undefined
-    setSessions([])
-    setNextCursor(null)
-    if (search === "") {
-      setSessionStatus("idle")
-      return
-    }
-    sessionController = new AbortController()
-    setSessionStatus("loading")
-    void pageLoad(search)
-  })
+  createEffect(
+    () => query().trim(),
+    (search) => {
+      requestVersion += 1
+      sessionController?.abort()
+      sessionController = undefined
+      setSessions([])
+      setNextCursor(null)
+      if (search === "") {
+        setSessionStatus("idle")
+        return
+      }
+      sessionController = new AbortController()
+      setSessionStatus("loading")
+      void pageLoad(search)
+    },
+  )
 
   onCleanup(() => {
     requestVersion += 1

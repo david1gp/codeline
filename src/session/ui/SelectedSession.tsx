@@ -121,7 +121,7 @@ export function SelectedSession(props: {
                               isLoading={pin().isSaving()}
                               title={pin().pinned() ? "Unpin session" : "Pin session"}
                               aria-label={pin().pinned() ? "Unpin session" : "Pin session"}
-                              aria-pressed={pin().pinned()}
+                              aria-pressed={pin().pinned() ? "true" : "false"}
                               onClick={pin().toggle}
                             />
                           )}

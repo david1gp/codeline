@@ -1,4 +1,5 @@
-import { createSignal, onCleanup } from "solid-js/dist/solid.js"
+import { signalObjectCreate } from "./signalObjectCreate.js"
+import { onCleanup } from "solid-js"
 import { workspacePageFocusTrapShouldHandle } from "./workspacePageFocusTrapShouldHandle.js"
 
 type WorkspacePageDocument = {
@@ -17,18 +18,13 @@ type WorkspacePageStateOptions = {
 const focusableSelector =
   'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), summary, [tabindex]:not([tabindex="-1"])'
 
-function workspacePageSignalObjectCreate<T>(value: T) {
-  const [get, set] = createSignal(value)
-  return { get, set }
-}
-
 export function workspacePageStateCreate(options: WorkspacePageStateOptions = {}) {
   const documentState = options.document ?? document
   const keyEventTarget = options.keyEventTarget ?? document
   const mediaQuery = options.mediaQuery ?? window.matchMedia("(min-width: 761px)")
   const schedule = options.schedule ?? queueMicrotask
   const viewportEventTarget = options.viewportEventTarget ?? window
-  const isSessionDrawerOpen = workspacePageSignalObjectCreate(false)
+  const isSessionDrawerOpen = signalObjectCreate(false)
   let drawer: HTMLElement | undefined
   let initialFocus: HTMLElement | undefined
   let trigger: HTMLElement | undefined

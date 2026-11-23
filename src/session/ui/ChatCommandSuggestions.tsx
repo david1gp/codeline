@@ -23,16 +23,18 @@ export function ChatCommandSuggestions(props: { state: ChatCommandComposerView }
             <For each={props.state.suggestions()}>
               {(suggestion) => (
                 <button
-                  class="grid w-full cursor-pointer gap-0.5 rounded-lg border-none bg-transparent px-2.5 py-1.5 text-left"
-                  classList={{
-                    "bg-accent-soft text-accent": props.state.isSuggestionHighlighted(suggestion.name),
-                    "text-foreground": !props.state.isSuggestionHighlighted(suggestion.name),
-                  }}
+                  class={[
+                    "grid w-full cursor-pointer gap-0.5 rounded-lg border-none bg-transparent px-2.5 py-1.5 text-left",
+                    {
+                      "bg-accent-soft text-accent": props.state.isSuggestionHighlighted(suggestion.name),
+                      "text-foreground": !props.state.isSuggestionHighlighted(suggestion.name),
+                    },
+                  ]}
                   id={props.state.optionId(suggestion.name)}
                   type="button"
                   role="option"
-                  aria-selected={props.state.isSuggestionHighlighted(suggestion.name)}
-                  tabIndex={-1}
+                  aria-selected={props.state.isSuggestionHighlighted(suggestion.name) ? "true" : "false"}
+                  tabindex={-1}
                   onMouseEnter={() => props.state.highlightSet(suggestion.name)}
                   // Pointer selection must not blur the textarea before the draft
                   // is rewritten, so the caret stays where the user was typing.

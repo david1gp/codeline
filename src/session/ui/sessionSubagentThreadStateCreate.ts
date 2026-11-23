@@ -12,8 +12,7 @@ export function sessionSubagentThreadStateCreate(options: SessionSubagentThreadS
   const selected = signalObjectCreate<SessionChildConversationLink | undefined>(undefined)
   let previousSessionId = options.sessionId()
 
-  createEffect(() => {
-    const currentSessionId = options.sessionId()
+  createEffect(options.sessionId, (currentSessionId) => {
     if (currentSessionId === previousSessionId) return
     previousSessionId = currentSessionId
     if (selected.get() === undefined) return

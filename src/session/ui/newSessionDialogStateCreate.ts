@@ -71,7 +71,7 @@ function projectItemNormalize(item: NewSessionProject): NewSessionProjectItem {
 }
 
 export function newSessionDialogStateCreate(options: NewSessionDialogStateOptions) {
-  const appShell = useContext(appShellContext)
+  const appShell = useContext(appShellContext) ?? undefined
   const projectRegistry = options.projectRegistry ?? appShell?.projectRegistry
   const open = signalObjectCreate(false)
   const newProjectOpen = signalObjectCreate(false)
@@ -186,13 +186,15 @@ export function newSessionDialogStateCreate(options: NewSessionDialogStateOption
     }
   }
 
-  createEffect(() => {
-    const nextOpen = options.open?.()
-    if (nextOpen === undefined || nextOpen === externalOpen) return
-    externalOpen = nextOpen
-    if (nextOpen) openChange(true, false)
-    else open.set(false)
-  })
+  createEffect(
+    () => options.open?.(),
+    (nextOpen) => {
+      if (nextOpen === undefined || nextOpen === externalOpen) return
+      externalOpen = nextOpen
+      if (nextOpen) openChange(true, false)
+      else open.set(false)
+    },
+  )
 
   // The project form is shown inside the same dialog, so only one modal is ever
   // open and the nested overlays cannot dismiss each other.

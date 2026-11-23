@@ -1,4 +1,4 @@
-import { createHotkeys } from "@tanstack/solid-hotkeys"
+import { getHotkeyManager } from "@tanstack/hotkeys"
 import { createEffect } from "solid-js"
 import type { SearchablePickerItem } from "./searchablePickerItem.js"
 import { signalObjectCreate } from "./signalObjectCreate.js"
@@ -102,33 +102,35 @@ export function searchablePickerStateCreate<T extends SearchablePickerItem>(opti
     options.onSelect(item)
   }
 
-  createEffect(() => {
-    const active = options.active()
-    const input = inputElement.get()
-    if (active && (!wasActive || input !== focusedInput)) {
-      query.set("")
-      highlightedIdOverride.set(null)
-      queueMicrotask(() => inputElement.get()?.focus())
-    }
-    wasActive = active
-    focusedInput = input
-  })
+  createEffect(
+    () => [options.active(), inputElement.get()] as const,
+    ([active, input]) => {
+      if (active && (!wasActive || input !== focusedInput)) {
+        query.set("")
+        highlightedIdOverride.set(null)
+        queueMicrotask(() => inputElement.get()?.focus())
+      }
+      wasActive = active
+      focusedInput = input
+    },
+  )
 
-  createHotkeys(
-    () => [
-      { hotkey: "ArrowDown" as const, callback: () => navigationMove("ArrowDown") },
-      { hotkey: "ArrowUp" as const, callback: () => navigationMove("ArrowUp") },
-      { hotkey: "Home" as const, callback: () => navigationMove("Home") },
-      { hotkey: "End" as const, callback: () => navigationMove("End") },
-      { hotkey: "Enter" as const, callback: highlightedEnter },
-    ],
-    () => ({
-      enabled: options.active(),
-      ignoreInputs: false,
-      preventDefault: true,
-      stopPropagation: true,
-      target: inputElement.get(),
-    }),
+  createEffect(
+    () => (options.active() ? inputElement.get() : null),
+    (target) => {
+      if (target === null) return
+      const manager = getHotkeyManager()
+      const hotkeyOptions = { ignoreInputs: false, preventDefault: true, stopPropagation: true, target }
+      const handles = [
+        ...(["ArrowDown", "ArrowUp", "Home", "End"] as const).map((key) =>
+          manager.register(key, () => navigationMove(key), hotkeyOptions),
+        ),
+        manager.register("Enter", highlightedEnter, hotkeyOptions),
+      ]
+      return () => {
+        for (const handle of handles) handle.unregister()
+      }
+    },
   )
 
   return {

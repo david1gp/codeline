@@ -1,5 +1,5 @@
 import type { Accessor } from "solid-js"
-import { createEffect, untrack } from "solid-js/dist/solid.js"
+import { createEffect, untrack } from "solid-js"
 import type { AgentToolDefaultsEntry } from "../../agents/client/agentToolDefaultsListFetch.js"
 import { agentToolDefaultsListFetch } from "../../agents/client/agentToolDefaultsListFetch.js"
 import type { AgentInstructionInspectionResponse } from "../../instructions/api/agentInstructionInspectionResponseSchema.js"
@@ -253,23 +253,27 @@ export function sessionResourceSelectorStateCreate(
   // A preset or project change invalidates per-skill overrides, because the names they
   // referenced may no longer be selectable under the newly resolved preset.
   let lastSelectionScope: string | null = null
-  createEffect(() => {
-    const scope = `${projectId() ?? ""}|${presetOverride.get() ?? ""}`
-    if (lastSelectionScope === scope) return
-    lastSelectionScope = scope
-    untrack(() => {
-      skillEnabledDelta.set([])
-      skillDisabledDelta.set([])
-    })
-  })
+  createEffect(
+    () => `${projectId() ?? ""}|${presetOverride.get() ?? ""}`,
+    (scope) => {
+      if (lastSelectionScope === scope) return
+      lastSelectionScope = scope
+      untrack(() => {
+        skillEnabledDelta.set([])
+        skillDisabledDelta.set([])
+      })
+    },
+  )
 
   let lastToolScope: string | null = null
-  createEffect(() => {
-    const scope = `${options.selectedServerId() ?? ""}|${options.selectedAgentId() ?? ""}`
-    if (lastToolScope === scope) return
-    lastToolScope = scope
-    untrack(() => toolOverrides.set({}))
-  })
+  createEffect(
+    () => `${options.selectedServerId() ?? ""}|${options.selectedAgentId() ?? ""}`,
+    (scope) => {
+      if (lastToolScope === scope) return
+      lastToolScope = scope
+      untrack(() => toolOverrides.set({}))
+    },
+  )
 
   const selectionResponse = () => selectionQuery.data()
   const presets = () => presetQuery.data()?.presets ?? [skillPresetAll]
@@ -408,42 +412,54 @@ export function sessionResourceSelectorStateCreate(
   }
 
   let lastAgentPromptScope: string | null = null
-  createEffect(() => {
-    const selectedAgentId = options.selectedAgentId()
-    const entries = agentToolsQuery.data()
-    const entry = (entries ?? []).find(({ agentId }) => agentId === selectedAgentId)
-    const scope = `${options.selectedServerId() ?? ""}|${selectedAgentId ?? ""}|${entries === undefined ? "loading" : (entry?.agentPrompt ?? "")}`
-    if (lastAgentPromptScope === scope) return
-    lastAgentPromptScope = scope
-    agentPromptValue.set(entries === undefined ? undefined : entry?.agentPrompt)
-  })
+  createEffect(
+    () => {
+      const selectedAgentId = options.selectedAgentId()
+      const entries = agentToolsQuery.data()
+      const entry = (entries ?? []).find(({ agentId }) => agentId === selectedAgentId)
+      return {
+        scope: `${options.selectedServerId() ?? ""}|${selectedAgentId ?? ""}|${entries === undefined ? "loading" : (entry?.agentPrompt ?? "")}`,
+        prompt: entries === undefined ? undefined : entry?.agentPrompt,
+      }
+    },
+    ({ scope, prompt }) => {
+      if (lastAgentPromptScope === scope) return
+      lastAgentPromptScope = scope
+      agentPromptValue.set(prompt)
+    },
+  )
 
   let lastInstructionScope: string | null = null
-  createEffect(() => {
-    if (isExistingSession()) return
-    const currentProjectId = projectId()
-    const snapshots = instructionQuery.data()?.snapshots
-    if (snapshots === undefined) {
-      if (lastInstructionScope !== currentProjectId) {
-        lastInstructionScope = currentProjectId
-        instructionBaseline.set({})
-        instructionContents.set({})
+  createEffect(
+    () =>
+      isExistingSession()
+        ? undefined
+        : { currentProjectId: projectId(), snapshots: instructionQuery.data()?.snapshots },
+    (input) => {
+      if (input === undefined) return
+      const { currentProjectId, snapshots } = input
+      if (snapshots === undefined) {
+        if (lastInstructionScope !== currentProjectId) {
+          lastInstructionScope = currentProjectId
+          instructionBaseline.set({})
+          instructionContents.set({})
+        }
+        return
       }
-      return
-    }
-    const baseline = Object.fromEntries(
-      snapshots.flatMap((snapshot) =>
-        snapshot.canonicalPath === undefined || snapshot.content === undefined
-          ? []
-          : [[snapshot.canonicalPath, snapshot.content] as const],
-      ),
-    )
-    const scope = `${currentProjectId ?? ""}|${JSON.stringify(baseline)}`
-    if (lastInstructionScope === scope) return
-    lastInstructionScope = scope
-    instructionBaseline.set(baseline)
-    instructionContents.set(baseline)
-  })
+      const baseline = Object.fromEntries(
+        snapshots.flatMap((snapshot) =>
+          snapshot.canonicalPath === undefined || snapshot.content === undefined
+            ? []
+            : [[snapshot.canonicalPath, snapshot.content] as const],
+        ),
+      )
+      const scope = `${currentProjectId ?? ""}|${JSON.stringify(baseline)}`
+      if (lastInstructionScope === scope) return
+      lastInstructionScope = scope
+      instructionBaseline.set(baseline)
+      instructionContents.set(baseline)
+    },
+  )
 
   const instructionContent = (canonicalPath: string) => instructionContents.get()[canonicalPath]
   const instructionContentChange = (canonicalPath: string, value: string) => {

@@ -1,4 +1,4 @@
-import { createSignal, onCleanup } from "solid-js/dist/solid.js"
+import { createSignal, onCleanup } from "solid-js"
 import * as v from "valibot"
 import { sessionRouteResolve } from "./sessionRouteResolve.js"
 import { sessionSidebarDestinationResolve } from "./sessionSidebarDestinationResolve.js"
@@ -75,8 +75,8 @@ export function sessionNavigationStateCreate(navigation: SessionNavigation = win
   onCleanup(() => navigation.removeEventListener("popstate", handlePopstate))
 
   return {
-    isNewSessionRoute,
-    selectedSessionId,
+    isNewSessionRoute: () => isNewSessionRoute(),
+    selectedSessionId: () => selectedSessionId(),
     selectSession: (sessionId: string) => {
       const result = v.safeParse(sessionIdSchema, sessionId)
       if (result.success) updateUrl(urlWorkspace.sessionDetail(result.output), result.output)

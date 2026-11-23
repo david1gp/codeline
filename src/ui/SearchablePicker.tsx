@@ -4,7 +4,7 @@ import { Icon } from "#ui/static/icon/Icon.jsx"
 import { applicationIcon } from "./applicationIcon.js"
 import type { SearchablePickerItem } from "./searchablePickerItem.js"
 import { searchablePickerStateCreate } from "./searchablePickerStateCreate.js"
-import { type JSX } from "@solidjs/web";
+import { type JSX } from "@solidjs/web"
 
 export function SearchablePicker<T extends SearchablePickerItem>(props: {
   active?: boolean
@@ -53,7 +53,7 @@ export function SearchablePicker<T extends SearchablePickerItem>(props: {
           role="combobox"
           aria-autocomplete="list"
           aria-controls={state.listboxId()}
-          aria-expanded={props.active !== false}
+          aria-expanded={props.active !== false ? "true" : "false"}
           aria-label={props.ariaLabel}
           aria-activedescendant={state.activeDescendant()}
           placeholder={props.placeholder}
@@ -83,16 +83,18 @@ export function SearchablePicker<T extends SearchablePickerItem>(props: {
           {(item) => (
             <button
               id={state.optionId(item.id)}
-              class="flex min-h-12 w-full min-w-0 items-center gap-2 rounded-md border border-transparent px-2 py-1.5 text-left text-sm text-foreground hover:bg-surface-raised disabled:cursor-not-allowed disabled:opacity-45"
-              classList={{
-                "border-accent-border bg-accent-soft text-accent": props.selectedId === item.id,
-                "ring-2 ring-accent-border": state.highlightedId() === item.id,
-              }}
+              class={[
+                "flex min-h-12 w-full min-w-0 items-center gap-2 rounded-md border border-transparent px-2 py-1.5 text-left text-sm text-foreground hover:bg-surface-raised disabled:cursor-not-allowed disabled:opacity-45",
+                {
+                  "border-accent-border bg-accent-soft text-accent": props.selectedId === item.id,
+                  "ring-2 ring-accent-border": state.highlightedId() === item.id,
+                },
+              ]}
               type="button"
               role="option"
               tabindex={-1}
-              aria-disabled={item.disabled === true}
-              aria-selected={props.selectedId === item.id}
+              aria-disabled={item.disabled === true ? "true" : "false"}
+              aria-selected={props.selectedId === item.id ? "true" : "false"}
               disabled={item.disabled === true}
               onClick={() => state.itemSelect(item)}
               onMouseMove={() => state.itemHighlight(item)}

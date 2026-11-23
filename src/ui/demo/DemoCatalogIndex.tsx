@@ -1,4 +1,3 @@
-import { A } from "@solidjs/router"
 import { For, Show } from "solid-js"
 import type { DemoCatalogSection } from "./demoCatalogSection.js"
 
@@ -37,7 +36,7 @@ export function DemoCatalogIndex(props: { sections: readonly DemoCatalogSection[
                 <div class="mt-5 grid gap-2">
                   <For each={section.items}>
                     {(item) => (
-                      <A
+                      <a
                         class="group rounded-lg border border-line-subtle px-3 py-3 no-underline transition-colors hover:border-accent-border hover:bg-surface-hover"
                         href={item.href}
                       >
@@ -46,7 +45,7 @@ export function DemoCatalogIndex(props: { sections: readonly DemoCatalogSection[
                           <span class="text-subtle group-hover:text-accent">→</span>
                         </span>
                         <span class="mt-1 block text-xs leading-5 text-faint">{item.description}</span>
-                      </A>
+                      </a>
                     )}
                   </For>
                 </div>

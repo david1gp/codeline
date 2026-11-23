@@ -19,9 +19,11 @@ export function SettingsRoutePage() {
     >
       <SettingsSidebar activeSection={state.activeSection()} />
       <hr
-        class="application-shell-resize-handle settings-sidebar-resize-handle"
-        classList={{ "is-resizing": state.sidebar.isResizing() }}
-        tabIndex={0}
+        class={[
+          "application-shell-resize-handle settings-sidebar-resize-handle",
+          { "is-resizing": state.sidebar.isResizing() },
+        ]}
+        tabindex={0}
         aria-label="Resize settings sidebar"
         aria-orientation="vertical"
         aria-valuemin={state.sidebar.minimumWidth()}

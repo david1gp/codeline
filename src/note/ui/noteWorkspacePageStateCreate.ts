@@ -21,7 +21,7 @@ type NoteWorkspacePageStateOptions = {
 }
 
 export function noteWorkspacePageStateCreate(options: NoteWorkspacePageStateOptions): NoteWorkspaceSidebarView {
-  const eventFeed = useContext(eventFeedCoordinatorContext)
+  const eventFeed = useContext(eventFeedCoordinatorContext) ?? undefined
   const fetcher = options.fetcher ?? fetch
   const noteList = noteListQueryStateCreate({
     fetcher,

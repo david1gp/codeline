@@ -1,4 +1,4 @@
-import { createSignalObject } from "@adaptive-ds/solid-ui/utils/createSignalObject"
+import { createSignalObject } from "#ui/utils/createSignalObject.js"
 import type { TransientActivity } from "./transientMessageActivitiesResolve.js"
 import type { TransientMessage } from "./transientMessagesResolve.js"
 

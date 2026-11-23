@@ -26,14 +26,14 @@ export function ChatAreaDemo(props: { state: ReturnType<typeof demoChatAreaState
         ref={props.state.conversationElementSet}
         class="min-h-0 flex-1 overflow-y-auto overscroll-contain scroll-smooth"
         role="region"
-        tabIndex={0}
+        tabindex={0}
         aria-label="Sample conversation"
         onScroll={(event) => props.state.conversationScroll(event.currentTarget.scrollTop)}
       >
         <ol class="mx-auto grid w-full max-w-[780px] list-none gap-7 px-5 pt-9 pb-12 max-[640px]:gap-6 max-[640px]:px-4">
           <For each={props.state.messages}>
             {(message) => (
-              <li class="grid gap-1.5" classList={{ "justify-items-end": message.role === "user" }}>
+              <li class={["grid gap-1.5", { "justify-items-end": message.role === "user" }]}>
                 <span class="px-1 font-mono text-[9px] tracking-[0.06em] text-faint uppercase">
                   {message.role === "user" ? "You" : message.role === "assistant" ? "Codeline" : message.detail}
                 </span>
@@ -41,12 +41,14 @@ export function ChatAreaDemo(props: { state: ReturnType<typeof demoChatAreaState
                   when={message.role === "activity"}
                   fallback={
                     <div
-                      class="text-[13px] leading-6 text-foreground"
-                      classList={{
-                        "max-w-[82%] rounded-2xl rounded-br-md border border-accent-border bg-accent-soft px-4 py-2.5 shadow-[0_8px_22px_var(--shadow-color)]":
-                          message.role === "user",
-                        "w-full": message.role === "assistant",
-                      }}
+                      class={[
+                        "text-[13px] leading-6 text-foreground",
+                        {
+                          "max-w-[82%] rounded-2xl rounded-br-md border border-accent-border bg-accent-soft px-4 py-2.5 shadow-[0_8px_22px_var(--shadow-color)]":
+                            message.role === "user",
+                          "w-full": message.role === "assistant",
+                        },
+                      ]}
                     >
                       {message.text}
                     </div>
@@ -71,20 +73,24 @@ export function ChatAreaDemo(props: { state: ReturnType<typeof demoChatAreaState
       <div class="pointer-events-none relative z-10 shrink-0 px-4 pb-5 max-[640px]:px-3 max-[640px]:pb-3">
         <div class="pointer-events-auto mx-auto w-full max-w-[780px]">
           <form
-            class="overflow-hidden rounded-[20px] border border-line bg-surface-raised shadow-[0_2px_4px_var(--shadow-color),0_20px_55px_-22px_var(--shadow-color-strong)] transition-[border-color,box-shadow] duration-300 ease-out focus-within:border-accent-border focus-within:shadow-[0_2px_4px_var(--shadow-color),0_22px_60px_-20px_var(--shadow-color-strong)] motion-reduce:transition-none"
-            classList={{ "border-line-subtle": props.state.collapsed() }}
+            class={[
+              "overflow-hidden rounded-[20px] border border-line bg-surface-raised shadow-[0_2px_4px_var(--shadow-color),0_20px_55px_-22px_var(--shadow-color-strong)] transition-[border-color,box-shadow] duration-300 ease-out focus-within:border-accent-border focus-within:shadow-[0_2px_4px_var(--shadow-color),0_22px_60px_-20px_var(--shadow-color-strong)] motion-reduce:transition-none",
+              { "border-line-subtle": props.state.collapsed() },
+            ]}
             aria-label="Demo chat composer"
-            aria-expanded={!props.state.collapsed()}
+            aria-expanded={!props.state.collapsed() ? "true" : "false"}
             onClick={props.state.composerExpand}
             onFocusIn={props.state.composerExpand}
             onSubmit={props.state.submitHandle}
           >
             <div
-              class="grid transition-[grid-template-rows,padding] duration-300 ease-out motion-reduce:transition-none"
-              classList={{
-                "grid-rows-[minmax(52px,1fr)] px-3 py-1": props.state.collapsed(),
-                "grid-rows-[minmax(96px,1fr)] px-4 pt-3": !props.state.collapsed(),
-              }}
+              class={[
+                "grid transition-[grid-template-rows,padding] duration-300 ease-out motion-reduce:transition-none",
+                {
+                  "grid-rows-[minmax(52px,1fr)] px-3 py-1": props.state.collapsed(),
+                  "grid-rows-[minmax(96px,1fr)] px-4 pt-3": !props.state.collapsed(),
+                },
+              ]}
             >
               <Textarea
                 class="!min-h-0 !resize-none !rounded-none !border-0 !bg-transparent !p-0 text-sm leading-6 text-foreground shadow-none outline-none placeholder:text-placeholder focus-visible:ring-0 focus-visible:ring-offset-0"
@@ -101,18 +107,20 @@ export function ChatAreaDemo(props: { state: ReturnType<typeof demoChatAreaState
             </div>
 
             <div
-              class="flex items-center gap-2 px-3 transition-[height,opacity,padding] duration-300 ease-out motion-reduce:transition-none"
-              classList={{
-                "h-0 overflow-hidden pb-0 opacity-0": props.state.collapsed(),
-                "h-12 pb-2 opacity-100": !props.state.collapsed(),
-              }}
-              aria-hidden={props.state.collapsed()}
+              class={[
+                "flex items-center gap-2 px-3 transition-[height,opacity,padding] duration-300 ease-out motion-reduce:transition-none",
+                {
+                  "h-0 overflow-hidden pb-0 opacity-0": props.state.collapsed(),
+                  "h-12 pb-2 opacity-100": !props.state.collapsed(),
+                },
+              ]}
+              aria-hidden={props.state.collapsed() ? "true" : "false"}
             >
               <Button
                 variant="ghost"
                 size="none"
                 class="h-8 rounded-lg px-2.5 text-[11px] text-faint"
-                tabIndex={props.state.collapsed() ? -1 : 0}
+                tabindex={props.state.collapsed() ? -1 : 0}
               >
                 ＋ Context
               </Button>
@@ -120,7 +128,7 @@ export function ChatAreaDemo(props: { state: ReturnType<typeof demoChatAreaState
                 variant="ghost"
                 size="none"
                 class="h-8 rounded-lg px-2.5 text-[11px] text-faint"
-                tabIndex={props.state.collapsed() ? -1 : 0}
+                tabindex={props.state.collapsed() ? -1 : 0}
               >
                 Auto
               </Button>
@@ -134,7 +142,7 @@ export function ChatAreaDemo(props: { state: ReturnType<typeof demoChatAreaState
                 class="grid size-8 place-items-center rounded-full bg-accent p-0 text-accent-contrast hover:brightness-110 disabled:opacity-40"
                 aria-label="Send message"
                 disabled={props.state.draft().trim() === ""}
-                tabIndex={props.state.collapsed() ? -1 : 0}
+                tabindex={props.state.collapsed() ? -1 : 0}
               >
                 <span aria-hidden="true" class="text-base leading-none">
                   ↑

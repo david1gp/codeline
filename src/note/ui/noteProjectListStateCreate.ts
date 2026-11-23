@@ -13,8 +13,8 @@ type NoteProjectListStateOptions = {
 }
 
 export function noteProjectListStateCreate(options: NoteProjectListStateOptions = {}) {
-  const appShell = useContext(appShellContext)
-  const account = useContext(applicationAccountContext)
+  const appShell = useContext(appShellContext) ?? undefined
+  const account = useContext(applicationAccountContext) ?? undefined
   const registry =
     options.projectRegistry ??
     appShell?.projectRegistry ??

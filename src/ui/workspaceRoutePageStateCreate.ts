@@ -7,7 +7,7 @@ import { workspaceScreenStateCreate } from "./workspaceScreenStateCreate.js"
 import { workspaceRouteFamilyResolve } from "./workspaceRouteFamilyResolve.js"
 
 export function workspaceRoutePageStateCreate() {
-  const fetcher = useContext(apiFetchContext)
+  const fetcher = useContext(apiFetchContext) ?? undefined
   const location = useLocation()
   const navigate = useNavigate()
   const navigation = sessionNavigationStateCreate({

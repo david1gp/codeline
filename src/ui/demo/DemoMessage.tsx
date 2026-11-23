@@ -4,13 +4,14 @@ import type { DemoScenarioFixture } from "./demoScenarioFixture.js"
 export function DemoMessage(props: { message: DemoScenarioFixture["messages"][number] }) {
   return (
     <article
-      class="group mb-7"
-      classList={{ "ml-auto max-w-[88%]": props.message.author === "user" }}
+      class={["group mb-7", { "ml-auto max-w-[88%]": props.message.author === "user" }]}
       data-message-kind={props.message.kind ?? "markdown"}
     >
       <div
-        class="mb-2 flex items-center gap-2 font-mono text-[10px] font-semibold tracking-[0.08em] text-faint uppercase"
-        classList={{ "justify-end": props.message.author === "user" }}
+        class={[
+          "mb-2 flex items-center gap-2 font-mono text-[10px] font-semibold tracking-[0.08em] text-faint uppercase",
+          { "justify-end": props.message.author === "user" },
+        ]}
       >
         <span class="size-1.5 rounded-full bg-accent" />
         {props.message.label ?? props.message.author}
@@ -27,11 +28,13 @@ export function DemoMessage(props: { message: DemoScenarioFixture["messages"][nu
         </Match>
         <Match when={props.message.kind === "tool"}>
           <div
-            class="overflow-hidden rounded-lg border bg-surface"
-            classList={{
-              "border-danger-border": props.message.resultTone === "error",
-              "border-success-border": props.message.resultTone !== "error",
-            }}
+            class={[
+              "overflow-hidden rounded-lg border bg-surface",
+              {
+                "border-danger-border": props.message.resultTone === "error",
+                "border-success-border": props.message.resultTone !== "error",
+              },
+            ]}
           >
             <pre
               tabindex="0"
@@ -41,11 +44,13 @@ export function DemoMessage(props: { message: DemoScenarioFixture["messages"][nu
             </pre>
             <pre
               tabindex="0"
-              class="m-0 overflow-x-auto px-3 py-2 font-mono text-[11px] leading-5"
-              classList={{
-                "bg-danger-soft text-danger": props.message.resultTone === "error",
-                "bg-success-soft text-success": props.message.resultTone !== "error",
-              }}
+              class={[
+                "m-0 overflow-x-auto px-3 py-2 font-mono text-[11px] leading-5",
+                {
+                  "bg-danger-soft text-danger": props.message.resultTone === "error",
+                  "bg-success-soft text-success": props.message.resultTone !== "error",
+                },
+              ]}
             >
               <code>{props.message.result}</code>
             </pre>
@@ -81,8 +86,10 @@ export function DemoMessage(props: { message: DemoScenarioFixture["messages"][nu
         </Match>
         <Match when={true}>
           <div
-            class="whitespace-pre-wrap text-sm leading-6"
-            classList={{ "rounded-xl bg-accent-soft px-4 py-3": props.message.author === "user" }}
+            class={[
+              "whitespace-pre-wrap text-sm leading-6",
+              { "rounded-xl bg-accent-soft px-4 py-3": props.message.author === "user" },
+            ]}
           >
             {props.message.body}
             <Show when={props.message.streaming}>
@@ -93,8 +100,10 @@ export function DemoMessage(props: { message: DemoScenarioFixture["messages"][nu
       </Switch>
 
       <div
-        class="mt-2 flex flex-wrap items-center gap-1.5 font-mono text-[10px] text-faint"
-        classList={{ "justify-end": props.message.author === "user" }}
+        class={[
+          "mt-2 flex flex-wrap items-center gap-1.5 font-mono text-[10px] text-faint",
+          { "justify-end": props.message.author === "user" },
+        ]}
       >
         <Show when={props.message.detail}>
           <span>{props.message.detail}</span>

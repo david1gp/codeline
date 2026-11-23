@@ -1,6 +1,6 @@
 import type { Accessor } from "solid-js"
 import { useContext } from "solid-js"
-import { createMemo, untrack } from "solid-js/dist/solid.js"
+import { createMemo, untrack } from "solid-js"
 import type { AgentDetailResponse } from "../../agents/api/agentDetailResponseSchema.js"
 import { agentDetailFetch } from "../../agents/client/agentDetailFetch.js"
 import type { AgentConfiguration } from "../../agents/schema/agentConfigurationSchema.js"
@@ -96,8 +96,8 @@ function providerModelSelectorGroupsCreate(catalog: ProviderApiCatalogResponse):
 export function providerModelSelectorStateCreate(options: ProviderModelSelectorStateOptions) {
   const fetchImplementation = options.fetch ?? globalThis.fetch
   const storage = options.storage ?? globalThis.localStorage
-  const account = useContext(applicationAccountContext)
-  const shell = useContext(appShellContext)
+  const account = useContext(applicationAccountContext) ?? undefined
+  const shell = useContext(appShellContext) ?? undefined
   const isOnline = options.isOnline ?? (() => shell === undefined || shell.pwa.status() !== "offline")
   const accountCache = httpQueryAccountCacheCreate(() => options.accountId?.() ?? account?.userId() ?? null)
 

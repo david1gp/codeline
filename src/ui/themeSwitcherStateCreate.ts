@@ -1,4 +1,4 @@
-import { createSignalObject } from "@adaptive-ds/solid-ui/utils/createSignalObject"
+import { createSignalObject } from "#ui/utils/createSignalObject.js"
 import { onCleanup, onSettled } from "solid-js"
 import * as v from "valibot"
 import { applicationIcon } from "./applicationIcon.js"
@@ -105,10 +105,10 @@ export function themeSwitcherStateCreate() {
 
     window.addEventListener("storage", onStorage)
     media.addEventListener("change", onMediaChange)
-    onCleanup(() => {
+    return () => {
       window.removeEventListener("storage", onStorage)
       media.removeEventListener("change", onMediaChange)
-    })
+    }
   })
 
   const currentTheme = () => themeSignal.get()

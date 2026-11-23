@@ -1,4 +1,5 @@
-import { createSignal, onCleanup } from "solid-js/dist/solid.js"
+import { signalObjectCreate } from "../../ui/signalObjectCreate.js"
+import { onCleanup } from "solid-js"
 import * as v from "valibot"
 import type { ProjectGitBranchList } from "../schema/projectGitBranchListSchema.js"
 import { projectGitBranchListSchema } from "../schema/projectGitBranchListSchema.js"
@@ -14,22 +15,17 @@ type ProjectGitPanelStateOptions = {
   projectId?: string
 }
 
-function createSignalObject<T>(value: T) {
-  const [get, set] = createSignal(value)
-  return { get, set }
-}
-
 export function projectGitPanelStateCreate(options: ProjectGitPanelStateOptions) {
   const apiBase = options.apiBase ?? "/api/project"
   const fetcher = options.fetcher ?? fetch
   const confirmDelete = options.confirmDelete ?? ((branch: string) => window.confirm(`Delete local branch ${branch}?`))
-  const status = createSignalObject<ProjectGitStatus | null>(null)
-  const summary = createSignalObject<ProjectGitDiffSummary | null>(null)
-  const branches = createSignalObject<ProjectGitBranchList | null>(null)
-  const loadStatus = createSignalObject<"error" | "loading" | "ready">("loading")
-  const actionStatus = createSignalObject<"error" | "idle" | "loading" | "success">("idle")
-  const message = createSignalObject("")
-  const renamingBranch = createSignalObject<string | null>(null)
+  const status = signalObjectCreate<ProjectGitStatus | null>(null)
+  const summary = signalObjectCreate<ProjectGitDiffSummary | null>(null)
+  const branches = signalObjectCreate<ProjectGitBranchList | null>(null)
+  const loadStatus = signalObjectCreate<"error" | "loading" | "ready">("loading")
+  const actionStatus = signalObjectCreate<"error" | "idle" | "loading" | "success">("idle")
+  const message = signalObjectCreate("")
+  const renamingBranch = signalObjectCreate<string | null>(null)
   let controller: AbortController | undefined
   const requestUrl = (route: string) =>
     options.projectId === undefined

@@ -1,4 +1,4 @@
-import * as solidRuntime from "solid-js/dist/solid.js"
+import * as solidRuntime from "solid-js"
 import { sessionBranchTreeBuild } from "./sessionBranchTreeBuild.js"
 import { sessionBranchTreeLeafIdsResolve } from "./sessionBranchTreeLeafIdsResolve.js"
 import { sessionBranchTreeLeafSelectionResolve } from "./sessionBranchTreeLeafSelectionResolve.js"

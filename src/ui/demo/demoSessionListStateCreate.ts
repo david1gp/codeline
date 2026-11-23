@@ -1,4 +1,4 @@
-import { createSignalObject } from "@adaptive-ds/solid-ui/utils/createSignalObject"
+import { createSignalObject } from "#ui/utils/createSignalObject.js"
 import { projectFolderDisclosureStateCreate } from "../../project/ui/projectFolderDisclosureStateCreate.js"
 import { sessionBranchTreeStateCreate } from "../../session/ui/sessionBranchTreeStateCreate.js"
 import type { SessionListState } from "../../session/ui/sessionListStateCreate.js"

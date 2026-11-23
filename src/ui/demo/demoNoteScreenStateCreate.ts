@@ -1,4 +1,4 @@
-import { createSignalObject } from "@adaptive-ds/solid-ui/utils/createSignalObject"
+import { createSignalObject } from "#ui/utils/createSignalObject.js"
 import { noteContentFieldStateCreate } from "../../note/ui/noteContentFieldStateCreate.js"
 import { noteLineCount } from "../../note/ui/noteLineCount.js"
 import { noteProjectChoicesResolve } from "../../note/ui/noteProjectChoicesResolve.js"

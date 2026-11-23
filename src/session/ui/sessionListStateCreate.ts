@@ -1,5 +1,5 @@
 import { createResult, createResultError, type Result } from "@adaptive-ds/result"
-import { createSignalObject } from "@adaptive-ds/solid-ui/utils/createSignalObject"
+import { createSignalObject } from "#ui/utils/createSignalObject.js"
 import { type Accessor, createEffect, onCleanup, useContext } from "solid-js"
 import * as v from "valibot"
 import { apiHttpClientCreate } from "../../api/client/apiHttpClientCreate.js"
@@ -42,10 +42,10 @@ export function sessionListStateCreate(
   options: SessionListStateOptions = {},
 ) {
   const pageSize = sessionsSidebarPageSizeResolve()
-  const appShell = useContext(appShellContext)
+  const appShell = useContext(appShellContext) ?? undefined
   const projectRegistry = options.projectRegistry ?? appShell?.projectRegistry
-  const eventFeed = useContext(eventFeedCoordinatorContext)
-  const account = useContext(applicationAccountContext)
+  const eventFeed = useContext(eventFeedCoordinatorContext) ?? undefined
+  const account = useContext(applicationAccountContext) ?? undefined
   // A signed-out reader may only browse cached settled sessions; the
   // authenticated list endpoint is never called on their behalf. Without an
   // account provider the list is unscoped and stays enabled.
@@ -76,35 +76,36 @@ export function sessionListStateCreate(
   // The typed HTTP session list carries no run activity; working indicators arrive through the event feed.
   const sessionsWithWorking = () => sessions().map((session) => ({ ...session, working: false }))
 
-  createEffect(() => {
-    const requested = requestedPage.get()
-    refreshVersion.get()
-    if (!isSignedIn()) {
-      pageResults.set([])
-      nextCursor.set(null)
-      status.set("complete")
-      return
-    }
-    const { cursor, index: pageIndex } = requested
-    if (pageIndex === 0) status.set("loading")
-
-    void sessionListPageLoad(client, {
-      limit: pageSize,
-      ...(cursor === undefined ? {} : { cursor }),
-    }).then((result) => {
-      if (requestedPage.get() !== requested) return
-      isLoadingMore.set(false)
-      if (!result.success) {
-        if (pageIndex === 0) status.set("error")
+  createEffect(
+    () => [requestedPage.get(), refreshVersion.get(), isSignedIn()] as const,
+    ([requested, , signedIn]) => {
+      if (!signedIn) {
+        pageResults.set([])
+        nextCursor.set(null)
+        status.set("complete")
         return
       }
-      const pages = pageResults.get().slice(0, pageIndex + 1)
-      pages[pageIndex] = result.data.sessions
-      pageResults.set(pages)
-      nextCursor.set(result.data.nextCursor)
-      status.set("complete")
-    })
-  })
+      const { cursor, index: pageIndex } = requested
+      if (pageIndex === 0) status.set("loading")
+
+      void sessionListPageLoad(client, {
+        limit: pageSize,
+        ...(cursor === undefined ? {} : { cursor }),
+      }).then((result) => {
+        if (requestedPage.get() !== requested) return
+        isLoadingMore.set(false)
+        if (!result.success) {
+          if (pageIndex === 0) status.set("error")
+          return
+        }
+        const pages = pageResults.get().slice(0, pageIndex + 1)
+        pages[pageIndex] = result.data.sessions
+        pageResults.set(pages)
+        nextCursor.set(result.data.nextCursor)
+        status.set("complete")
+      })
+    },
+  )
 
   const sessionRename = async (sessionId: string, title: string): Promise<Result<string>> => {
     const op = "sessionListSessionRename"

@@ -1,3 +1,4 @@
+import { flush, runWithOwner } from "solid-js"
 import { expect, test } from "bun:test"
 import { createComponent, createRoot } from "solid-js"
 import { applicationAccountContext } from "../../ui/applicationAccountContext.js"
@@ -9,7 +10,7 @@ import { sessionSidebarNewOrderRead } from "./sessionSidebarNewOrderRead.js"
 import { sessionSidebarNewOrderStorageKey } from "./sessionSidebarNewOrderStorageKey.js"
 import { sessionSidebarNewOrderWrite } from "./sessionSidebarNewOrderWrite.js"
 import { sessionSidebarNewStateCreate } from "./sessionSidebarNewStateCreate.js"
-import { type JSX } from "@solidjs/web";
+import { type JSX } from "@solidjs/web"
 
 function memoryStorage() {
   const values = new Map<string, string>()
@@ -22,8 +23,10 @@ function memoryStorage() {
 test("new sidebar preference defaults to flat and persists selected mode", () => {
   const storage = memoryStorage()
 
+  flush()
   expect(sessionSidebarNewModeRead(storage)).toBe("flat")
   sessionSidebarNewModeWrite("projects", storage)
+  flush()
   expect(sessionSidebarNewModeRead(storage)).toBe("projects")
 })
 
@@ -36,11 +39,13 @@ test("a mode toggle survives remounting the sidebar state immediately", () => {
   try {
     createRoot((dispose) => {
       const state = sessionSidebarNewStateCreate(list)
-      state.modeChange("projects")
+      runWithOwner(null, () => state.modeChange("projects"))
+      runWithOwner(null, flush)
       dispose()
     })
 
     createRoot((dispose) => {
+      runWithOwner(null, flush)
       expect(sessionSidebarNewStateCreate(list).mode()).toBe("projects")
       dispose()
     })
@@ -54,10 +59,12 @@ test("sidebar order is validated and isolated by account", () => {
   const storage = memoryStorage()
 
   sessionSidebarNewOrderWrite("account:a", ["session-1", "session-2", "session-1"], storage)
+  flush()
   expect(sessionSidebarNewOrderRead("account:a", storage)).toEqual(["session-1", "session-2"])
   expect(sessionSidebarNewOrderRead("account:b", storage)).toEqual([])
 
   storage.setItem(sessionSidebarNewOrderStorageKey("account:a"), "{invalid json")
+  flush()
   expect(sessionSidebarNewOrderRead("account:a", storage)).toEqual([])
 })
 
@@ -71,7 +78,7 @@ test("manual ordering survives sidebar remounts for the same account", () => {
     isSelected: () => false,
   })) as unknown as () => SessionListState
   const provideAccount = (children: () => void) =>
-    createComponent(applicationAccountContext.Provider, {
+    createComponent(applicationAccountContext, {
       value: account,
       get children() {
         return children() as unknown as JSX.Element
@@ -83,16 +90,19 @@ test("manual ordering survives sidebar remounts for the same account", () => {
       provideAccount(() => {
         const state = sessionSidebarNewStateCreate(list)
         state.moveBy("session-c", -2)
+        runWithOwner(null, flush)
         expect(state.sessions().map(({ id }) => id)).toEqual(["session-c", "session-a", "session-b"])
       })
       dispose()
     })
+    flush()
     expect(sessionSidebarNewOrderRead("account:ordered", storage)).toEqual(["session-c", "session-a", "session-b"])
 
     const remountedSessions = sessionSidebarNewOrderApply(
       list().sessions(),
       sessionSidebarNewOrderRead("account:ordered"),
     )
+    flush()
     expect(remountedSessions.map(({ id }) => id)).toEqual(["session-c", "session-a", "session-b"])
   } finally {
     if (previousStorage === undefined) delete (globalThis as { localStorage?: Storage }).localStorage
@@ -111,7 +121,7 @@ test("FormKit proposed order updates visible sessions without losing paginated s
     isSelected: () => false,
   })) as unknown as () => SessionListState
   const provideAccount = (children: () => void) =>
-    createComponent(applicationAccountContext.Provider, {
+    createComponent(applicationAccountContext, {
       value: account,
       get children() {
         return children() as unknown as JSX.Element
@@ -127,6 +137,7 @@ test("FormKit proposed order updates visible sessions without losing paginated s
         const state = sessionSidebarNewStateCreate(list)
         reorder = () => {
           state.moveToOrder(["session-b", "session-c", "session-a"])
+          runWithOwner(null, flush)
           expect(state.sessions().map(({ id }) => id)).toEqual(["session-b", "session-c", "session-a"])
         }
       })
@@ -134,6 +145,7 @@ test("FormKit proposed order updates visible sessions without losing paginated s
     await Promise.resolve()
     reorder?.()
     disposeRoot?.()
+    flush()
     expect(sessionSidebarNewOrderRead("account:paginated", storage)).toEqual([
       "session-b",
       "session-c",

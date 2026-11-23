@@ -41,7 +41,7 @@ export function SessionsWorkspacePage(props: { state: WorkspaceScreenView }) {
             role="dialog"
             aria-modal="true"
             aria-labelledby="mobile-session-drawer-heading"
-            tabIndex={-1}
+            tabindex={-1}
             ref={props.state.drawer.sessionDrawerElement}
           >
             <SessionSidebarNew
@@ -64,7 +64,7 @@ export function SessionsWorkspacePage(props: { state: WorkspaceScreenView }) {
               class="sessions-workspace-mobile-trigger"
               type="button"
               aria-controls="mobile-session-drawer"
-              aria-expanded={props.state.drawer.isSessionDrawerOpen()}
+              aria-expanded={props.state.drawer.isSessionDrawerOpen() ? "true" : "false"}
               onClick={(event) => props.state.drawer.sessionDrawerOpen(event.currentTarget)}
             >
               Sessions

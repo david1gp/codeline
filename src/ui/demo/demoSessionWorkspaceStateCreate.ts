@@ -1,4 +1,4 @@
-import { createSignalObject } from "@adaptive-ds/solid-ui/utils/createSignalObject"
+import { createSignalObject } from "#ui/utils/createSignalObject.js"
 import { createEffect } from "solid-js"
 import { demoFilesScreenStateCreate } from "./demoFilesScreenStateCreate.js"
 import { demoSelectedSessionStateCreate } from "./demoSelectedSessionStateCreate.js"
@@ -7,8 +7,7 @@ import type { DemoSessionWorkspaceFixture } from "./demoSessionWorkspaceFixture.
 export function demoSessionWorkspaceStateCreate(fixture: () => DemoSessionWorkspaceFixture | undefined) {
   const rightPanelOpen = createSignalObject(true)
   let previousFixture = fixture()
-  createEffect(() => {
-    const currentFixture = fixture()
+  createEffect(fixture, (currentFixture) => {
     if (currentFixture === previousFixture) return
     previousFixture = currentFixture
     rightPanelOpen.set(true)

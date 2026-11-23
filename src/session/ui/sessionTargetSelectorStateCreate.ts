@@ -1,6 +1,6 @@
 import { createResultError, type Result } from "@adaptive-ds/result"
 import type { Accessor } from "solid-js"
-import { batch, createEffect, onCleanup, untrack } from "solid-js/dist/solid.js"
+import { createEffect, onCleanup, untrack } from "solid-js"
 import * as v from "valibot"
 import { type AgentDetailResponse, agentDetailResponseSchema } from "../../agents/api/agentDetailResponseSchema.js"
 import type { AgentListResponse } from "../../agents/api/agentListResponseSchema.js"
@@ -286,35 +286,27 @@ export function sessionTargetSelectorStateCreate(options: SessionTargetSelectorS
   }
   const selectedServerIdSet = (serverId: string | null) => {
     const changed = selectedServerId.get() !== serverId
-    batch(() => {
-      selectedServerId.set(serverId)
-      if (changed) sessionCreateTargetInvalidate()
-    })
+    selectedServerId.set(serverId)
+    if (changed) sessionCreateTargetInvalidate()
   }
   const selectedAgentIdSet = (agentId: string | null) => {
     const changed = selectedAgentId.get() !== agentId
-    batch(() => {
-      selectedAgentId.set(agentId)
-      if (changed) sessionCreateTargetInvalidate()
-    })
+    selectedAgentId.set(agentId)
+    if (changed) sessionCreateTargetInvalidate()
   }
   const alternativeAgentSelect = (agentId: string) => {
     if (!selectableAgents().some((agent) => agent.id === agentId)) return
-    batch(() => {
-      selectedPresetId.set(null)
-      modelOverride.set(null)
-      selectedAgentIdSet(agentId)
-    })
+    selectedPresetId.set(null)
+    modelOverride.set(null)
+    selectedAgentIdSet(agentId)
     agentSelectionPersist(agentId)
     sessionCreateErrorClear()
   }
   const alternativeServerSelect = (serverId: string) => {
     if (!servers.get().some((server) => server.id === serverId)) return
-    batch(() => {
-      selectedPresetId.set(null)
-      modelOverride.set(null)
-      selectedServerIdSet(serverId)
-    })
+    selectedPresetId.set(null)
+    modelOverride.set(null)
+    selectedServerIdSet(serverId)
     sessionCreateErrorClear()
   }
   onCleanup(() => {
@@ -373,150 +365,179 @@ export function sessionTargetSelectorStateCreate(options: SessionTargetSelectorS
     },
   })
 
-  createEffect(() => {
-    const list = serverQuery.data()?.servers
-    const isError = serverQuery.isError()
-    if (list === undefined) {
-      servers.set([])
-      if (!isError) {
-        serverStatus.set("loading")
+  createEffect(
+    () => [serverQuery.data()?.servers, serverQuery.isError(), serverQuery.errorMessage()] as const,
+    ([list, isError, error]) => {
+      if (list === undefined) {
+        servers.set([])
+        if (!isError) {
+          serverStatus.set("loading")
+          return
+        }
+        configurationErrorMessage.set(error ?? "Servers could not be loaded.")
+        serverStatus.set("error")
         return
       }
-      configurationErrorMessage.set(serverQuery.errorMessage() ?? "Servers could not be loaded.")
-      serverStatus.set("error")
-      return
-    }
 
-    // A retained list stays selectable while its revalidation fails; the stale data status reports it.
-    configurationErrorMessage.set(isError ? (serverQuery.errorMessage() ?? "Servers could not be loaded.") : null)
-    servers.set([...list])
-    if (list.length === 0) {
-      untrack(() => selectedServerIdSet(null))
-      serverStatus.set("empty")
-      return
-    }
-    untrack(() => {
-      const current = selectedServerId.get()
-      if (current === null || !list.some((server) => server.id === current)) {
-        selectedServerIdSet(list[0]?.id ?? null)
-      }
-    })
-    serverStatus.set("ready")
-  })
-
-  createEffect(() => {
-    const serverId = selectedServerId.get()
-    if (serverId === null) {
-      agents.set([])
-      untrack(() => selectedAgentIdSet(null))
-      // Without a usable server the agent list mirrors the server outcome instead of
-      // claiming an independent empty state while the servers are loading or failing.
-      const serverOutcome = serverStatus.get()
-      agentStatus.set(serverOutcome === "loading" || serverOutcome === "error" ? serverOutcome : "empty")
-      return
-    }
-
-    const list = agentListQuery.data()?.agents
-    const isError = agentListQuery.isError()
-    if (list === undefined) {
-      agents.set([])
-      if (!isError) {
-        agentStatus.set("loading")
+      // A retained list stays selectable while its revalidation fails; the stale data status reports it.
+      configurationErrorMessage.set(isError ? (error ?? "Servers could not be loaded.") : null)
+      servers.set([...list])
+      if (list.length === 0) {
+        untrack(() => selectedServerIdSet(null))
+        serverStatus.set("empty")
         return
       }
-      configurationErrorMessage.set(agentListQuery.errorMessage() ?? "Execution agents could not be loaded.")
-      agentStatus.set("error")
-      return
-    }
+      untrack(() => {
+        const current = selectedServerId.get()
+        if (current === null || !list.some((server) => server.id === current)) {
+          selectedServerIdSet(list[0]?.id ?? null)
+        }
+      })
+      serverStatus.set("ready")
+    },
+  )
 
-    configurationErrorMessage.set(
-      isError ? (agentListQuery.errorMessage() ?? "Execution agents could not be loaded.") : null,
-    )
-    const primaryAgents = list.filter((agent) => agent.parentAgentId === null && agent.role === "primary")
-    agents.set(primaryAgents)
-    if (primaryAgents.length === 0) {
-      const localPrimaries = selectableAgents()
-      if (localPrimaries.length > 0) {
-        untrack(() => selectedAgentIdSet(localPrimaries[0]?.id ?? null))
+  createEffect(
+    () => {
+      const serverId = selectedServerId.get()
+      return serverId === null
+        ? ({ serverId, serverOutcome: serverStatus.get() } as const)
+        : ({
+            serverId,
+            list: agentListQuery.data()?.agents,
+            isError: agentListQuery.isError(),
+            error: agentListQuery.errorMessage(),
+          } as const)
+    },
+    (input) => {
+      const { serverId } = input
+      if (serverId === null) {
+        agents.set([])
+        untrack(() => selectedAgentIdSet(null))
+        // Without a usable server the agent list mirrors the server outcome instead of
+        // claiming an independent empty state while the servers are loading or failing.
+        const { serverOutcome } = input
+        agentStatus.set(serverOutcome === "loading" || serverOutcome === "error" ? serverOutcome : "empty")
+        return
+      }
+
+      const { list, isError, error } = input
+      if (list === undefined) {
+        agents.set([])
+        if (!isError) {
+          agentStatus.set("loading")
+          return
+        }
+        configurationErrorMessage.set(error ?? "Execution agents could not be loaded.")
+        agentStatus.set("error")
+        return
+      }
+
+      configurationErrorMessage.set(isError ? (error ?? "Execution agents could not be loaded.") : null)
+      const primaryAgents = list.filter((agent) => agent.parentAgentId === null && agent.role === "primary")
+      agents.set(primaryAgents)
+      if (primaryAgents.length === 0) {
+        const localPrimaries = selectableAgents()
+        if (localPrimaries.length > 0) {
+          untrack(() => selectedAgentIdSet(localPrimaries[0]?.id ?? null))
+          agentCreateMode.set(false)
+          agentStatus.set("ready")
+          return
+        }
+        untrack(() => selectedAgentIdSet(null))
+        agentCreateMode.set(true)
+        agentDraft.set(agentDraftEmpty())
+        agentStatus.set("empty")
+        return
+      }
+      untrack(() => {
+        const current = selectedAgentId.get()
+        const saved = savedSelections[serverId]
+        if (
+          current === null ||
+          ![...primaryAgents, ...(projectAgents()?.agents ?? [])].some((agent) => agent.id === current)
+        ) {
+          selectedAgentIdSet(
+            (saved !== undefined && primaryAgents.some((agent) => agent.id === saved) ? saved : primaryAgents[0]?.id) ??
+              null,
+          )
+        }
+        agentCreateMode.set(false)
+      })
+      agentStatus.set("ready")
+    },
+  )
+
+  createEffect(
+    () => [selectedPreset(), selectableAgents()] as const,
+    ([preset, available]) => {
+      if (preset === null || available.length === 0 || selectedAgentId.get() === preset.executionAgentId) return
+      if (available.some((agent) => agent.id === preset.executionAgentId)) {
+        untrack(() => selectedAgentIdSet(preset.executionAgentId))
+      }
+    },
+  )
+
+  createEffect(
+    () => {
+      if (options.selectedSessionId() !== null || activeProjectId() === null || projectAgents() === undefined) return
+      return selectableAgents()
+    },
+    (available) => {
+      if (available === undefined || available.length === 0) return
+      if (agentCreateMode.get()) {
         agentCreateMode.set(false)
         agentStatus.set("ready")
+      }
+      if (!available.some(({ id }) => id === selectedAgentId.get())) {
+        untrack(() => selectedAgentIdSet(available[0]?.id ?? null))
+      }
+    },
+  )
+
+  createEffect(
+    () => {
+      if (
+        selectedServerId.get() === null ||
+        selectedAgentId.get() === null ||
+        agentCreateMode.get() ||
+        (options.selectedSessionId() === null && projectAgents()?.projectAgentIds.includes(selectedAgentId.get() ?? ""))
+      )
+        return undefined
+      return {
+        detail: agentDetailQuery.data()?.agent,
+        isError: agentDetailQuery.isError(),
+        error: agentDetailQuery.errorMessage(),
+      }
+    },
+    (state) => {
+      if (state === undefined) {
+        agentDetail.set(null)
+        agentDetailStatus.set("idle")
         return
       }
-      untrack(() => selectedAgentIdSet(null))
-      agentCreateMode.set(true)
-      agentDraft.set(agentDraftEmpty())
-      agentStatus.set("empty")
-      return
-    }
-    untrack(() => {
-      const current = selectedAgentId.get()
-      const saved = savedSelections[serverId]
-      if (current === null || !selectableAgents().some((agent) => agent.id === current)) {
-        selectedAgentIdSet(
-          (saved !== undefined && primaryAgents.some((agent) => agent.id === saved) ? saved : primaryAgents[0]?.id) ??
-            null,
-        )
-      }
-      agentCreateMode.set(false)
-    })
-    agentStatus.set("ready")
-  })
-
-  createEffect(() => {
-    const preset = selectedPreset()
-    const available = selectableAgents()
-    if (preset === null || available.length === 0 || selectedAgentId.get() === preset.executionAgentId) return
-    if (available.some((agent) => agent.id === preset.executionAgentId)) {
-      untrack(() => selectedAgentIdSet(preset.executionAgentId))
-    }
-  })
-
-  createEffect(() => {
-    if (options.selectedSessionId() !== null || activeProjectId() === null) return
-    const available = selectableAgents()
-    if (projectAgents() === undefined || available.length === 0) return
-    if (agentCreateMode.get()) {
-      agentCreateMode.set(false)
-      agentStatus.set("ready")
-    }
-    if (!available.some(({ id }) => id === selectedAgentId.get())) {
-      untrack(() => selectedAgentIdSet(available[0]?.id ?? null))
-    }
-  })
-
-  createEffect(() => {
-    if (
-      selectedServerId.get() === null ||
-      selectedAgentId.get() === null ||
-      agentCreateMode.get() ||
-      (options.selectedSessionId() === null && projectAgents()?.projectAgentIds.includes(selectedAgentId.get() ?? ""))
-    ) {
-      agentDetail.set(null)
-      agentDetailStatus.set("idle")
-      return
-    }
-
-    const detail = agentDetailQuery.data()?.agent
-    if (detail === undefined) {
-      if (!agentDetailQuery.isError()) {
-        agentDetailStatus.set("loading")
+      const { detail, isError, error } = state
+      if (detail === undefined) {
+        if (!isError) {
+          agentDetailStatus.set("loading")
+          return
+        }
+        configurationErrorMessage.set(error ?? "The selected agent could not be loaded.")
+        agentDetailStatus.set("error")
         return
       }
-      configurationErrorMessage.set(agentDetailQuery.errorMessage() ?? "The selected agent could not be loaded.")
-      agentDetailStatus.set("error")
-      return
-    }
 
-    agentDetail.set(detail)
-    const draft = agentDraftFromDetail(detail)
-    if (draft !== null) agentDraft.set(draft)
-    configurationErrorMessage.set(
-      draft === null
-        ? "Deterministic agents can be selected, but only Multisub and CLIProxyAPI agents can be edited here."
-        : null,
-    )
-    agentDetailStatus.set("ready")
-  })
+      agentDetail.set(detail)
+      const draft = agentDraftFromDetail(detail)
+      if (draft !== null) agentDraft.set(draft)
+      configurationErrorMessage.set(
+        draft === null
+          ? "Deterministic agents can be selected, but only Multisub and CLIProxyAPI agents can be edited here."
+          : null,
+      )
+      agentDetailStatus.set("ready")
+    },
+  )
 
   // The persisted target of an opened session is read through the typed session client and the
   // shared account-scoped revision/ETag cache, so a retained shell restores the selection at once.
@@ -535,9 +556,8 @@ export function sessionTargetSelectorStateCreate(options: SessionTargetSelectorS
       ),
   })
 
-  createEffect(() => {
+  createEffect(sessionDetailQuery.data, (detail) => {
     // A failed or pending read leaves the pending selection usable instead of clearing it.
-    const detail = sessionDetailQuery.data()
     if (detail === undefined || isDisposed) return
     untrack(() => {
       selectedServerIdSet(detail.session.serverId)

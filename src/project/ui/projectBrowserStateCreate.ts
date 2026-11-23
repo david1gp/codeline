@@ -1,4 +1,4 @@
-import * as solidRuntime from "solid-js/dist/solid.js"
+import * as solidRuntime from "solid-js"
 import * as v from "valibot"
 import { markdownHtmlRender } from "../../markdown/markdownHtmlRender.js"
 import type { ProjectApiDirectoryResponse } from "../api/projectApiDirectoryResponseSchema.js"

@@ -1,4 +1,4 @@
-import { createSignalObject } from "@adaptive-ds/solid-ui/utils/createSignalObject"
+import { createSignalObject } from "#ui/utils/createSignalObject.js"
 import { createEffect, onCleanup } from "solid-js"
 import * as v from "valibot"
 import { configurationEntriesSchema } from "./configurationEntriesSchema.js"
@@ -58,8 +58,7 @@ export function configurationEditorStateCreate(section: ConfigurationSection, st
   }
   const page = typeof window === "undefined" ? undefined : window
   page?.addEventListener("pagehide", flush)
-  createEffect(() => {
-    const value = entries.get()
+  createEffect(entries.get, (value) => {
     if (typeof localStorage === "undefined") return
     clearTimeout(saveTimer)
     saveTimer = undefined

@@ -1,5 +1,5 @@
 import type { Accessor } from "solid-js"
-import { untrack } from "solid-js/dist/solid.js"
+import { untrack } from "solid-js"
 import type { CommandCatalogInspectionResponse } from "../../commands/api/commandCatalogInspectionResponseSchema.js"
 import { commandCatalogInspectionFetch } from "../../commands/client/commandCatalogInspectionFetch.js"
 import type { ProjectApiIdentityResponse } from "../../project/api/projectApiIdentityResponseSchema.js"

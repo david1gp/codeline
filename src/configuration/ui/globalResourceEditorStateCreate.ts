@@ -1,4 +1,4 @@
-import { createSignalObject } from "@adaptive-ds/solid-ui/utils/createSignalObject"
+import { createSignalObject } from "#ui/utils/createSignalObject.js"
 import { onCleanup, onSettled } from "solid-js"
 import { globalResourceClientCreate, type GlobalResourceKind } from "../client/globalResourceClientCreate.js"
 

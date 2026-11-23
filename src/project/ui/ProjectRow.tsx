@@ -26,10 +26,12 @@ function SessionRows(props: {
         {(row) => (
           <li>
             <div
-              class="flex min-h-[54px] w-full min-w-0 items-stretch overflow-hidden border-0 border-transparent border-l-2 bg-transparent transition-colors duration-100 hover:bg-surface-hover"
-              classList={{
-                "border-l-accent bg-[var(--bg-selected)]": props.isSelected(row.session.id),
-              }}
+              class={[
+                "flex min-h-[54px] w-full min-w-0 items-stretch overflow-hidden border-0 border-transparent border-l-2 bg-transparent transition-colors duration-100 hover:bg-surface-hover",
+                {
+                  "border-l-accent bg-[var(--bg-selected)]": props.isSelected(row.session.id),
+                },
+              ]}
             >
               <button
                 type="button"
@@ -116,7 +118,7 @@ export function ProjectRow(props: {
         <button
           class="flex min-w-0 flex-1 items-center gap-2 border-0 bg-transparent p-0 text-left text-xs font-semibold"
           type="button"
-          aria-disabled={props.project.available === false}
+          aria-disabled={props.project.available === false ? "true" : "false"}
           title={props.project.projectPath || props.project.projectLabel}
           onClick={(event) => {
             if (props.sessionNewInProject === undefined || props.project.available === false) return
@@ -131,8 +133,10 @@ export function ProjectRow(props: {
         >
           <ProjectAvatar name={props.project.projectLabel} faviconUrl={props.project.faviconUrl} />
           <span
-            class="min-w-0 flex-1 overflow-hidden text-ellipsis whitespace-nowrap"
-            classList={{ "text-faint": props.project.available === false }}
+            class={[
+              "min-w-0 flex-1 overflow-hidden text-ellipsis whitespace-nowrap",
+              { "text-faint": props.project.available === false },
+            ]}
           >
             {props.project.projectLabel}
             {props.project.available === false ? " (unavailable)" : ""}

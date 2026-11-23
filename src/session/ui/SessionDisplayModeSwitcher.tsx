@@ -12,7 +12,7 @@ export function SessionDisplayModeSwitcher(props: { state: ReturnType<typeof ses
         iconClass="size-4"
         title="Conversation view"
         aria-label="Conversation view"
-        aria-pressed={props.state.mode() === "conversation"}
+        aria-pressed={props.state.mode() === "conversation" ? "true" : "false"}
         onClick={() => props.state.modeSelect("conversation")}
       />
       <ButtonIconOnly
@@ -21,7 +21,7 @@ export function SessionDisplayModeSwitcher(props: { state: ReturnType<typeof ses
         iconClass="size-4"
         title="Stream view"
         aria-label="Stream view"
-        aria-pressed={props.state.mode() === "stream"}
+        aria-pressed={props.state.mode() === "stream" ? "true" : "false"}
         onClick={() => props.state.modeSelect("stream")}
       />
     </fieldset>

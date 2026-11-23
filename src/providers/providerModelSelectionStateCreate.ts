@@ -1,4 +1,4 @@
-import { createSignal } from "solid-js/dist/solid.js"
+import { signalObjectCreate } from "../ui/signalObjectCreate.js"
 import * as v from "valibot"
 import type { AgentConfiguration } from "../agents/schema/agentConfigurationSchema.js"
 import { providerModelSelectionResolve } from "./providerModelSelectionResolve.js"
@@ -7,11 +7,6 @@ import { providerModelSelectionPersistenceSchema } from "./schema/providerModelS
 import type { ProviderModelSelection } from "./schema/providerModelSelectionSchema.js"
 
 const emptyPersistence: ProviderModelSelectionPersistence = { selections: [] }
-
-function createSignalObject<T>(value: T) {
-  const [get, set] = createSignal(value)
-  return { get, set }
-}
 
 type ProviderModelSelectionCandidate = {
   efforts?: readonly NonNullable<ProviderModelSelection["reasoningEffort"]>[]
@@ -29,7 +24,7 @@ export function providerModelSelectionStateCreate(
   models: () => readonly ProviderModelSelectionCandidate[],
   initialPersistence: unknown = emptyPersistence,
 ) {
-  const persistence = createSignalObject(providerModelSelectionPersistenceParse(initialPersistence))
+  const persistence = signalObjectCreate(providerModelSelectionPersistenceParse(initialPersistence))
 
   const selection = () => providerModelSelectionResolve(configuration(), models(), persistence.get())
   const modelFind = (provider: ProviderModelSelection["provider"], model: string) =>

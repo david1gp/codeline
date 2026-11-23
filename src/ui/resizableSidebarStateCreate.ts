@@ -1,4 +1,4 @@
-import { onCleanup } from "solid-js/dist/solid.js"
+import { onCleanup } from "solid-js"
 import { signalObjectCreate } from "./signalObjectCreate.js"
 
 type ResizableSidebarStateOptions = {

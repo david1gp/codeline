@@ -57,7 +57,7 @@ export function SessionList(props: {
               title={tab.label}
               aria-controls={`${prefix()}-${tab.value}-panel`}
               aria-label={tab.label}
-              aria-selected={props.state.sidebar.activeTab() === tab.value}
+              aria-selected={props.state.sidebar.activeTab() === tab.value ? "true" : "false"}
               data-state={props.state.sidebar.activeTab() === tab.value ? "active" : "inactive"}
               onClick={() => props.state.sidebar.selectTab(tab.value)}
             />
@@ -148,11 +148,13 @@ export function SessionList(props: {
                       </span>
                       <Show when={folder.active || folder.unseenEnded}>
                         <span
-                          class="size-2 shrink-0 rounded-full"
-                          classList={{
-                            "bg-emerald-500": folder.active,
-                            "bg-blue-500": !folder.active && folder.unseenEnded,
-                          }}
+                          class={[
+                            "size-2 shrink-0 rounded-full",
+                            {
+                              "bg-emerald-500": folder.active,
+                              "bg-blue-500": !folder.active && folder.unseenEnded,
+                            },
+                          ]}
                           title={folder.active ? "Active session in folder" : "Unseen ended session in folder"}
                           role="status"
                           aria-label={folder.active ? "Active session in folder" : "Unseen ended session in folder"}

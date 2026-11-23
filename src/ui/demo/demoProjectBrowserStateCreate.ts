@@ -1,4 +1,4 @@
-import { createSignalObject } from "@adaptive-ds/solid-ui/utils/createSignalObject"
+import { createSignalObject } from "#ui/utils/createSignalObject.js"
 import { markdownHtmlRender } from "../../markdown/markdownHtmlRender.js"
 import type { ProjectApiPreviewResponse } from "../../project/api/projectApiPreviewResponseSchema.js"
 import type { ProjectBrowserEntry, ProjectBrowserTab, ProjectBrowserView } from "../../project/ui/projectBrowserView.js"

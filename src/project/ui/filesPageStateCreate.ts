@@ -1,4 +1,5 @@
-import { createSignal, useContext } from "solid-js"
+import { signalObjectCreate } from "../../ui/signalObjectCreate.js"
+import { useContext } from "solid-js"
 import * as v from "valibot"
 import { projectApiProjectQuerySchema } from "../api/projectApiProjectQuerySchema.js"
 import { projectRegistryStateCreate } from "./projectRegistryStateCreate.js"
@@ -16,11 +17,6 @@ type FilesPageStateOptions = {
   fetcher?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>
   projectRegistry?: ProjectRegistryState
   storage?: Pick<Storage, "getItem" | "setItem">
-}
-
-function createSignalObject<T>(value: T) {
-  const [get, set] = createSignal(value)
-  return { get, set }
 }
 
 function filesSelectedProjectStorageResolve(
@@ -54,8 +50,8 @@ function filesSelectedProjectIdWrite(storage: FilesPageStateOptions["storage"], 
 }
 
 export function filesPageStateCreate(options: FilesPageStateOptions = {}) {
-  const appShell = useContext(appShellContext)
-  const account = useContext(applicationAccountContext)
+  const appShell = useContext(appShellContext) ?? undefined
+  const account = useContext(applicationAccountContext) ?? undefined
   const registry =
     options.projectRegistry ??
     appShell?.projectRegistry ??
@@ -66,7 +62,7 @@ export function filesPageStateCreate(options: FilesPageStateOptions = {}) {
 
   const storage = filesSelectedProjectStorageResolve(options.storage)
   const persistedProjectId = filesSelectedProjectIdRead(storage)
-  const selectedProjectId = createSignalObject<string | null>(persistedProjectId)
+  const selectedProjectId = signalObjectCreate<string | null>(persistedProjectId)
 
   const registryProjects = (): readonly FilesScreenProject[] =>
     registry.availableProjects().map(({ id, label, parentFolder }) => ({

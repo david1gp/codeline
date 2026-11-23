@@ -1,4 +1,4 @@
-import { createSignalObject } from "@adaptive-ds/solid-ui/utils/createSignalObject"
+import { createSignalObject } from "#ui/utils/createSignalObject.js"
 import { dragAndDrop, tearDown } from "@formkit/drag-and-drop"
 import { createEffect, onCleanup, useContext } from "solid-js"
 import { applicationAccountContext } from "../../ui/applicationAccountContext.js"
@@ -15,16 +15,15 @@ import { sessionSidebarNewOrderWrite } from "./sessionSidebarNewOrderWrite.js"
 import { sessionSidebarNewPersistScheduleCreate } from "./sessionSidebarNewPersistScheduleCreate.js"
 
 export function sessionSidebarNewStateCreate(list: () => SessionListState) {
-  const account = useContext(applicationAccountContext)
+  const account = useContext(applicationAccountContext) ?? undefined
   const accountId = () => account?.userId() ?? null
   const mode = createSignalObject<SessionSidebarNewMode>(sessionSidebarNewModeRead())
   const order = createSignalObject<string[]>([])
   const expanded = createSignalObject<string[]>([])
   const orderPersistence = sessionSidebarNewPersistScheduleCreate()
 
-  createEffect(() => {
-    accountId()
-    order.set(sessionSidebarNewOrderRead(accountId()))
+  createEffect(accountId, (id) => {
+    order.set(sessionSidebarNewOrderRead(id))
   })
 
   onCleanup(() => {
@@ -34,16 +33,21 @@ export function sessionSidebarNewStateCreate(list: () => SessionListState) {
   const sessions = () => sessionSidebarNewOrderApply(list().sessions(), order.get())
   const groups = () => sessionSidebarNewGroupsDerive(sessions())
   let lastActiveSessionId: string | null = null
-  createEffect(() => {
-    const currentSessions = sessions()
-    const selected = currentSessions.find((session) => list().isSelected(session.id))
-    const selectedId = selected?.id ?? null
-    if (selectedId === lastActiveSessionId) return
-    lastActiveSessionId = selectedId
-    if (selectedId === null) return
-    const activeGroup = sessionSidebarNewActiveGroupResolve(groups(), selectedId)
-    if (activeGroup !== null && !expanded.get().includes(activeGroup)) expanded.set([...expanded.get(), activeGroup])
-  })
+  createEffect(
+    () => {
+      const selectedId = sessions().find((session) => list().isSelected(session.id))?.id ?? null
+      return {
+        selectedId,
+        activeGroup: selectedId === null ? null : sessionSidebarNewActiveGroupResolve(groups(), selectedId),
+      }
+    },
+    ({ selectedId, activeGroup }) => {
+      if (selectedId === lastActiveSessionId) return
+      lastActiveSessionId = selectedId
+      if (selectedId === null) return
+      if (activeGroup !== null && !expanded.get().includes(activeGroup)) expanded.set([...expanded.get(), activeGroup])
+    },
+  )
   const modeChange = (next: SessionSidebarNewMode) => {
     mode.set(next)
     // A mode preference is tiny and a reload can happen before deferred work runs.

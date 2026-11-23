@@ -4,7 +4,7 @@ import { FilesPage } from "./FilesPage.js"
 import { filesScreenViewCreate } from "./filesScreenViewCreate.js"
 
 export function FilesRoutePage() {
-  const fetcher = useContext(apiFetchContext)
+  const fetcher = useContext(apiFetchContext) ?? undefined
   const state = filesScreenViewCreate({ fetcher })
   return <FilesPage state={state} />
 }
