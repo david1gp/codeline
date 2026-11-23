@@ -1,5 +1,5 @@
 import { expect, mock, test } from "bun:test"
-import * as solidRuntime from "solid-js/dist/solid.js"
+import * as solidRuntime from "solid-js"
 import { pageNameAuth } from "../../src/identity/auth_url/pageNameAuth.js"
 import { pageRouteAuth } from "../../src/identity/auth_url/pageRouteAuth.js"
 import { urlAuthLogin } from "../../src/identity/auth_url/urlAuth.js"
@@ -26,7 +26,6 @@ import { pageRouteWorkspace } from "../../src/ui/workspace_url/pageRouteWorkspac
 import { urlWorkspace } from "../../src/ui/workspace_url/urlWorkspace.js"
 import type { RouteComponent, RouteConfig } from "../../src/ui/routeConfig.js"
 
-mock.module("solid-js", () => solidRuntime)
 // Route pages import browser-only router/UI packages. Keep their boundaries mocked so these
 // checks exercise each lazy import callback without evaluating server-only APIs in Bun.
 mock.module("@solidjs/router", () => ({
@@ -37,7 +36,7 @@ mock.module("@solidjs/router", () => ({
   useSearchParams: () => [{}, () => undefined],
 }))
 mock.module("@tanstack/solid-router", () => ({ createLink: (component: unknown) => component }))
-mock.module("@corvu/popover", () => ({ default: () => null }))
+mock.module("@corvu-next/popover", () => ({ default: () => null }))
 const { getRoutesAuth } = await import("../../src/identity/auth_url/getRoutesAuth.js")
 const { getRoutesDashboard } = await import("../../src/ui/dashboard_url/getRoutesDashboard.js")
 const { getRoutesDemo } = await import("../../src/ui/demo_url/getRoutesDemo.js")
@@ -175,7 +174,7 @@ test("route builders preserve URLs and encode dynamic parameters", () => {
 
 test("UiRouter composes application and top-level route groups in their intended nesting", async () => {
   const source = await Bun.file(new URL("../../src/ui/UiRouter.tsx", import.meta.url)).text()
-  const applicationRouteEnd = source.indexOf("</Route>")
+  const applicationRouteEnd = source.indexOf("...getRoutesAuth()")
 
   expect(applicationRouteEnd).toBeGreaterThan(-1)
   for (const routeGroup of [
@@ -189,7 +188,7 @@ test("UiRouter composes application and top-level route groups in their intended
     expect(source.indexOf(routeGroup)).toBeLessThan(applicationRouteEnd)
   }
   for (const routeGroup of ["getRoutesAuth", "getRoutesDemo"]) {
-    expect(source.indexOf(routeGroup, applicationRouteEnd)).toBeGreaterThan(applicationRouteEnd)
+    expect(source.indexOf(`...${routeGroup}()`, applicationRouteEnd - 3)).toBeGreaterThanOrEqual(applicationRouteEnd)
   }
-  expect(source).toContain('<Route path="/" component={ApplicationRoot}>')
+  expect(source).toMatch(/path: "\/",\s*component: ApplicationRoot,\s*children:/u)
 })

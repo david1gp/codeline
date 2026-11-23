@@ -1,5 +1,6 @@
+import { flush } from "solid-js"
 import { expect, test } from "bun:test"
-import { createRoot } from "solid-js/dist/solid.js"
+import { createRoot } from "solid-js"
 import { markdownHtmlRender } from "../../../src/markdown/markdownHtmlRender.js"
 import { noteContentFieldStateCreate } from "../../../src/note/ui/noteContentFieldStateCreate.js"
 import { noteContentTitleDerive } from "../../../src/note/ui/noteContentTitleDerive.js"
@@ -89,6 +90,7 @@ test("the view mode is shared through one defensive global storage key", () => {
   const root = createRoot((dispose) => ({ dispose, state: noteViewModeStateCreate() }))
   expect(root.state.viewMode()).toBe("edit")
   root.state.viewModeSelect("split")
+  flush()
   expect(root.state.viewMode()).toBe("split")
   expect(localStorage.getItem(noteViewModeStorageKey)).toBe("split")
   expect(noteViewModeRead()).toBe("split")

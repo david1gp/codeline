@@ -1,10 +1,9 @@
 import { expect, mock, test } from "bun:test"
-import * as solidRuntime from "solid-js/dist/solid.js"
+import * as solidRuntime from "solid-js"
 
-mock.module("solid-js", () => solidRuntime)
-mock.module("@adaptive-ds/solid-ui/utils/createSignalObject", () => ({
+mock.module("#ui/utils/createSignalObject.js", () => ({
   createSignalObject: <T>(value: T) => {
-    const [get, set] = solidRuntime.createSignal(value)
+    const [get, set] = solidRuntime.createSignal<T>(() => value)
     return { get, set }
   },
 }))

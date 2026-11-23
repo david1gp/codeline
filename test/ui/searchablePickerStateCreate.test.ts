@@ -1,8 +1,7 @@
+import { flush } from "solid-js"
 import { expect, mock, test } from "bun:test"
-import * as solidRuntime from "solid-js/dist/solid.js"
-import { createRoot } from "solid-js/dist/solid.js"
-
-mock.module("solid-js", () => solidRuntime)
+import * as solidRuntime from "solid-js"
+import { createRoot } from "solid-js"
 
 const { searchablePickerStateCreate } = await import("../../src/ui/searchablePickerStateCreate.js")
 const pickerSource = await Bun.file(new URL("../../src/ui/SearchablePicker.tsx", import.meta.url)).text()
@@ -36,16 +35,19 @@ test("search matches labels, descriptions, and keywords and reports empty result
   picker.state.queryInput({ currentTarget: { value: "workspace/alpha" } } as InputEvent & {
     currentTarget: HTMLInputElement
   })
+  flush()
   expect(picker.state.filteredItems().map((item) => item.id)).toEqual(["alpha"])
 
   picker.state.queryInput({ currentTarget: { value: "tools" } } as InputEvent & {
     currentTarget: HTMLInputElement
   })
+  flush()
   expect(picker.state.filteredItems().map((item) => item.id)).toEqual(["gamma"])
 
   picker.state.queryInput({ currentTarget: { value: "missing" } } as InputEvent & {
     currentTarget: HTMLInputElement
   })
+  flush()
   expect(picker.state.filteredItems()).toEqual([])
   expect(picker.state.highlightedId()).toBeNull()
   picker.dispose()
@@ -54,16 +56,22 @@ test("search matches labels, descriptions, and keywords and reports empty result
 test("arrow and boundary navigation wraps while skipping disabled entries", () => {
   const picker = pickerCreate("alpha")
 
+  flush()
   expect(picker.state.highlightedId()).toBe("alpha")
   picker.state.navigationMove("ArrowDown")
+  flush()
   expect(picker.state.highlightedId()).toBe("gamma")
   picker.state.navigationMove("ArrowDown")
+  flush()
   expect(picker.state.highlightedId()).toBe("alpha")
   picker.state.navigationMove("ArrowUp")
+  flush()
   expect(picker.state.highlightedId()).toBe("gamma")
   picker.state.navigationMove("Home")
+  flush()
   expect(picker.state.highlightedId()).toBe("alpha")
   picker.state.navigationMove("End")
+  flush()
   expect(picker.state.highlightedId()).toBe("gamma")
   picker.dispose()
 })
@@ -72,9 +80,12 @@ test("selection ignores disabled entries and selects enabled entries", () => {
   const picker = pickerCreate()
 
   picker.state.itemSelect(items[1]!)
+  flush()
   expect(picker.selections).toEqual([])
   picker.state.navigationMove("End")
+  flush()
   picker.state.highlightedSelect()
+  flush()
   expect(picker.selections).toEqual(["gamma"])
   picker.dispose()
 })
@@ -95,6 +106,7 @@ test("Enter uses the optional action while generic selection remains the default
   }))
 
   root.state.highlightedEnter()
+  flush()
   expect(selections).toEqual([])
   expect(enterSelections).toEqual(["alpha"])
 
@@ -113,6 +125,7 @@ test("Enter uses the optional action while generic selection remains the default
   }))
 
   genericRoot.state.highlightedEnter()
+  flush()
   expect(genericSelections).toEqual(["alpha"])
   genericRoot.dispose()
 })
@@ -132,6 +145,7 @@ test("Enter does not invoke a custom action when every result is disabled", () =
   }))
 
   root.state.highlightedEnter()
+  flush()
   expect(entered).toEqual([])
 
   root.dispose()
@@ -143,18 +157,22 @@ test("a disabled-only search result cannot be highlighted or selected", () => {
   picker.state.queryInput({ currentTarget: { value: "beta" } } as InputEvent & {
     currentTarget: HTMLInputElement
   })
+  flush()
   expect(picker.state.filteredItems().map((item) => item.id)).toEqual(["beta"])
   expect(picker.state.highlightedId()).toBeNull()
   picker.state.navigationMove("ArrowDown")
+  flush()
   picker.state.highlightedSelect()
+  flush()
   expect(picker.selections).toEqual([])
   picker.dispose()
 })
 
 test("the picker exposes its actual active state through aria-expanded", () => {
-  expect(pickerSource).toContain("aria-expanded={props.active !== false}")
+  flush()
+  expect(pickerSource).toContain('aria-expanded={props.active !== false ? "true" : "false"}')
   expect(pickerSource).not.toContain('aria-expanded="true"')
   expect(pickerSource).toContain("autofocus={props.autofocus}")
-  expect(pickerStateSource).toContain("target: inputElement.get()")
+  expect(pickerStateSource).toContain("options.active() ? inputElement.get() : null")
   expect(pickerSource).not.toContain("Navigate")
 })

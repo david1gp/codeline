@@ -1,5 +1,6 @@
+import { flush } from "solid-js"
 import { expect, test } from "bun:test"
-import { createRoot } from "solid-js/dist/solid.js"
+import { createRoot } from "solid-js"
 import { sessionSidebarRouteStateCreate } from "../../../src/session/ui/sessionSidebarRouteStateCreate.js"
 import { signalObjectCreate } from "../../../src/ui/signalObjectCreate.js"
 
@@ -43,6 +44,7 @@ test("session sidebar routes normalize base and invalid paths with validated sto
   }))
 
   await tick()
+  flush()
   expect(restoredRoot.state.activeTab()).toBe("pinned")
   expect(restoredRoute.navigations).toEqual([
     { href: "https://codeline.test/sessions/selected?tab=pinned#chat", replace: true },
@@ -57,6 +59,7 @@ test("session sidebar routes normalize base and invalid paths with validated sto
   }))
 
   await tick()
+  flush()
   expect(invalidRoot.state.activeTab()).toBe("recent")
   expect(invalidRoute.navigations).toEqual([{ href: "https://codeline.test/sessions?tab=recent", replace: true }])
   expect(invalidRoute.storage.value()).toBe("recent")
@@ -69,6 +72,7 @@ test("session sidebar tab selection changes paths and preserves query and hash s
 
   await tick()
   root.state.selectTab("projects")
+  flush()
   expect(root.state.activeTab()).toBe("projects")
   expect(route.navigations.at(-1)).toEqual({
     href: "https://codeline.test/sessions/selected?tab=projects#chat",
@@ -78,6 +82,7 @@ test("session sidebar tab selection changes paths and preserves query and hash s
 
   route.visit("/sessions/selected/?tab=search&search=next")
   await tick()
+  flush()
   expect(root.state.activeTab()).toBe("search")
   expect(route.navigations.at(-1)).toEqual({
     href: "https://codeline.test/sessions/selected?tab=search&search=next",
@@ -92,6 +97,7 @@ test("session sidebar removes search state from non-search routes during normali
   const root = createRoot((dispose) => ({ dispose, state: sessionSidebarRouteStateCreate(route) }))
 
   await tick()
+  flush()
   expect(route.navigations).toEqual([
     { href: "https://codeline.test/sessions/selected?tab=recent#chat", replace: true },
   ])
@@ -103,6 +109,7 @@ test("session sidebar keeps unknown canonical session IDs and reserves new-sessi
   const unknownRoot = createRoot((dispose) => ({ dispose, state: sessionSidebarRouteStateCreate(unknownRoute) }))
 
   await tick()
+  flush()
   expect(unknownRoute.navigations).toEqual([])
   unknownRoot.dispose()
 
@@ -111,6 +118,7 @@ test("session sidebar keeps unknown canonical session IDs and reserves new-sessi
 
   await tick()
   newRoot.state.selectTab("projects")
+  flush()
   expect(newRoute.navigations.at(-1)).toEqual({
     href: "https://codeline.test/sessions/new?tab=projects",
     replace: false,
@@ -122,6 +130,7 @@ test("session sidebar restores the last valid route choice across reloads", asyn
   const firstRoute = routeCreate("https://codeline.test/sessions?tab=projects")
   const firstRoot = createRoot((dispose) => ({ dispose, state: sessionSidebarRouteStateCreate(firstRoute) }))
   await tick()
+  flush()
   expect(firstRoute.storage.value()).toBe("projects")
   firstRoot.dispose()
 
@@ -131,6 +140,7 @@ test("session sidebar restores the last valid route choice across reloads", asyn
     state: sessionSidebarRouteStateCreate(reloadedRoute),
   }))
   await tick()
+  flush()
   expect(reloadedRoot.state.activeTab()).toBe("projects")
   expect(reloadedRoute.navigations.at(-1)?.href).toBe("https://codeline.test/sessions?tab=projects")
   reloadedRoot.dispose()

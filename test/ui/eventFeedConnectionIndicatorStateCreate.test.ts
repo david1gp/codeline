@@ -1,5 +1,6 @@
+import { flush, runWithOwner } from "solid-js"
 import { expect, test } from "bun:test"
-import { createRoot } from "solid-js/dist/solid.js"
+import { createRoot } from "solid-js"
 import { connectionStatusKind } from "../../src/ui/connectionStatusKind.js"
 import { connectionStatusSource } from "../../src/ui/connectionStatusSource.js"
 import { connectionStatusSummaryResolve } from "../../src/ui/connectionStatusSummaryResolve.js"
@@ -22,6 +23,7 @@ test("the event feed indicator starts offline and labels every feed status", () 
   const root = createRoot((dispose) => {
     const events = eventFeedConnectionIndicatorStateCreate()
 
+    runWithOwner(null, flush)
     expect(events.status()).toBe("offline")
     expect(events.label()).toBe("Events offline")
     expect(events.disconnectedSince()).toBeNumber()
@@ -39,7 +41,9 @@ test("the event feed indicator starts offline and labels every feed status", () 
       [{ accountId: null, status: "offline" }, "offline", "Events offline"],
     ]
     for (const [status, expectedStatus, expectedLabel] of labels) {
-      events.statusSet(status)
+      runWithOwner(null, () => events.statusSet(status))
+      runWithOwner(null, flush)
+      runWithOwner(null, flush)
       expect(events.status()).toBe(expectedStatus)
       expect(events.label()).toBe(expectedLabel)
     }
@@ -47,6 +51,7 @@ test("the event feed indicator starts offline and labels every feed status", () 
     return { dispose, events }
   })
 
+  flush()
   expect(root.events).toBeDefined()
   root.dispose()
 })
@@ -59,13 +64,16 @@ test("leaving offline clears the disconnected timestamp and re-entering it stamp
 
   const { events } = root
   events?.statusSet({ asOfCursor: null, lastEventId: null, status: "connected" })
+  flush()
   expect(events?.disconnectedSince()).toBeUndefined()
 
   const beforeOffline = Date.now() - 1
   events?.statusSet({ accountId: null, status: "offline" })
+  flush()
   expect(events?.disconnectedSince()).toBeGreaterThanOrEqual(beforeOffline)
 
   events?.statusSet({ attempt: 1, lastEventId: null, status: "reconnecting" })
+  flush()
   expect(events?.disconnectedSince()).toBeUndefined()
   root.dispose()
 })
@@ -73,6 +81,7 @@ test("leaving offline clears the disconnected timestamp and re-entering it stamp
 test("the signed-in shell header renders the shared connection indicator", async () => {
   const appSource = await Bun.file(new URL("../../src/ui/App.tsx", import.meta.url)).text()
 
+  flush()
   expect(appSource).toContain('import { ConnectionStatusIndicator } from "./ConnectionStatusIndicator.js"')
   expect(appSource).toContain("<ConnectionStatusIndicator state={props.state.connection} />")
 })
@@ -93,6 +102,7 @@ test("a reconnecting feed is the summarised header indicator state", () => {
 
   const summary = connectionStatusSummaryResolve(lines)
 
+  flush()
   expect(summary.source).toBe(connectionStatusSource.events)
   expect(summary.kind).toBe(connectionStatusKind.connecting)
   expect(lines.find((line) => line.source === summary.source)?.label).toBe("Events reconnecting")
@@ -128,6 +138,7 @@ test("app connection details map feed statuses to indicator kinds in shell order
       pwa: pwaHealthy,
     })
 
+    flush()
     expect(lines.map((line) => line.source)).toEqual([
       connectionStatusSource.app,
       connectionStatusSource.events,

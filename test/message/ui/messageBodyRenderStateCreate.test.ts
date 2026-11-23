@@ -1,9 +1,8 @@
 import { afterEach, beforeEach, expect, mock, test } from "bun:test"
-import { createRoot, createSignal } from "solid-js/dist/solid.js"
+import { createRoot, createSignal } from "solid-js"
 import { markdownHtmlRender } from "../../../src/markdown/markdownHtmlRender.js"
 
-mock.module("solid-js", () => import("solid-js/dist/solid.js"))
-mock.module("@adaptive-ds/solid-ui/utils/createSignalObject", () => ({
+mock.module("#ui/utils/createSignalObject.js", () => ({
   createSignalObject: <T>(value: T) => {
     let current = value
     return { get: () => current, set: (next: T) => (current = next) }

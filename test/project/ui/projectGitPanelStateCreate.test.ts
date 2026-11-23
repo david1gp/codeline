@@ -1,5 +1,6 @@
+import { flush } from "solid-js"
 import { expect, test } from "bun:test"
-import { createRoot } from "solid-js/dist/solid.js"
+import { createRoot } from "solid-js"
 import { projectGitPanelStateCreate } from "../../../src/project/ui/projectGitPanelStateCreate.js"
 
 const tick = () => new Promise((resolve) => setTimeout(resolve, 0))
@@ -34,9 +35,11 @@ test("project Git panel exposes status and blocks dirty branch switching", async
       },
     }),
   }))
+  flush()
 
   await tick()
   await tick()
+  flush()
   expect(root.state.status()?.files).toEqual([{ path: "src/index.ts", status: "modified" }])
   expect(root.state.diffSummary()?.additions).toBe(3)
   expect(root.state.localBranches()).toEqual([
@@ -50,11 +53,15 @@ test("project Git panel exposes status and blocks dirty branch switching", async
   ).toBe(true)
 
   root.state.branchSwitch("feature/one")
+  flush()
   expect(calls.some((call) => new URL(call.url, "https://codeline.test").pathname.endsWith("/switch"))).toBe(false)
   root.state.branchDelete("feature/one")
+  flush()
   await tick()
   const deleteCall = calls.find((call) => new URL(call.url, "https://codeline.test").pathname.endsWith("/delete"))
+  flush()
   expect(deleteCall?.body).toBe('{"branch":"feature/one"}')
   expect(new URL(deleteCall!.url, "https://codeline.test").searchParams.get("project")).toBe(projectId)
   root.dispose()
+  flush()
 })

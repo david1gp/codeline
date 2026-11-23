@@ -1,8 +1,7 @@
+import { flush, runWithOwner } from "solid-js"
 import { expect, mock, test } from "bun:test"
-import * as solidRuntime from "solid-js/dist/solid.js"
-import { createRoot } from "solid-js/dist/solid.js"
-
-mock.module("solid-js", () => solidRuntime)
+import * as solidRuntime from "solid-js"
+import { createRoot } from "solid-js"
 
 const { providerModelSelectorStateCreate } = await import(
   "../../../src/providers/ui/providerModelSelectorStateCreate.js"
@@ -131,6 +130,7 @@ test("catalog selection groups and sorts providers and models while excluding un
       sessionId: () => "session/one",
     })
     void effectsSettle().then(() => {
+      runWithOwner(null, flush)
       expect(state.status()).toBe("ready")
       expect(state.dataStatus()).toBe("ready")
       expect(state.groups().map((group) => group.id)).toEqual(["cliproxyapi", "multisub"])
@@ -140,13 +140,17 @@ test("catalog selection groups and sorts providers and models while excluding un
       expect(state.selectedModel()).toBe("shared")
       expect(state.effortOptions()).toEqual(["high", "medium"])
       expect(state.codelineExecution()).toBeNull()
-      state.modelSelect("cliproxyapi", "shared")
+      runWithOwner(null, () => state.modelSelect("cliproxyapi", "shared"))
+      runWithOwner(null, flush)
+      runWithOwner(null, flush)
       expect(state.selectedProvider()).toBe("cliproxyapi")
       expect(state.codelineExecution()).toBeNull()
     })
     return rootDispose
   })
+  flush()
   await effectsSettle()
+  flush()
   expect(requests.some((url) => url.includes("/api/providers/catalog"))).toBe(true)
   expect(requests.some((url) => url.includes("/api/sessions/session%2Fone"))).toBe(true)
   expect(requests.some((url) => url.includes("/api/servers/server-1/agents/agent-1"))).toBe(true)
@@ -184,9 +188,12 @@ test("a conditional catalog revalidation retains the cached representation on 30
       sessionId: () => "session-1",
     })
     void effectsSettle().then(async () => {
+      runWithOwner(null, flush)
       expect(state.status()).toBe("ready")
-      state.refresh()
+      runWithOwner(null, () => state.refresh())
+      runWithOwner(null, flush)
       await effectsSettle()
+      runWithOwner(null, flush)
       expect(conditionalHeader).toBe(etag("catalog-1"))
       expect(state.status()).toBe("ready")
       expect(state.models().map((model) => model.id)).toEqual(["shared"])
@@ -194,6 +201,7 @@ test("a conditional catalog revalidation retains the cached representation on 30
     })
     return rootDispose
   })
+  flush()
   await effectsSettle()
   await effectsSettle()
   dispose()
@@ -226,14 +234,18 @@ test("a failed revalidation keeps retained models and reports the stale data sta
       sessionId: () => "session-1",
     })
     void effectsSettle().then(async () => {
+      runWithOwner(null, flush)
       expect(state.status()).toBe("ready")
-      state.refresh()
+      runWithOwner(null, () => state.refresh())
+      runWithOwner(null, flush)
       await effectsSettle()
+      runWithOwner(null, flush)
       expect(state.models().map((model) => model.id)).toEqual(["shared"])
       expect(state.dataStatus()).toBe("stale")
     })
     return rootDispose
   })
+  flush()
   await effectsSettle()
   await effectsSettle()
   dispose()
@@ -257,6 +269,7 @@ test("offline reporting wins over an in-flight revalidation", async () => {
     void effectsSettle().then(() => expect(state.dataStatus()).toBe("offline"))
     return rootDispose
   })
+  flush()
   await effectsSettle()
   dispose()
 })
@@ -289,12 +302,19 @@ test("model changes preserve valid effort and choose a deterministic declared fa
       storage,
     })
     void effectsSettle().then(() => {
-      state.reasoningEffortSelect("high")
-      state.modelSelect("multisub", "beta")
+      runWithOwner(null, () => state.reasoningEffortSelect("high"))
+      runWithOwner(null, flush)
+      runWithOwner(null, () => state.modelSelect("multisub", "beta"))
+      runWithOwner(null, flush)
+      runWithOwner(null, flush)
       expect(state.selectedReasoningEffort()).toBe("high")
-      state.modelSelect("multisub", "gamma")
+      runWithOwner(null, () => state.modelSelect("multisub", "gamma"))
+      runWithOwner(null, flush)
+      runWithOwner(null, flush)
       expect(state.selectedReasoningEffort()).toBe("low")
-      state.reasoningEffortSelect("xhigh")
+      runWithOwner(null, () => state.reasoningEffortSelect("xhigh"))
+      runWithOwner(null, flush)
+      runWithOwner(null, flush)
       expect(state.selectedReasoningEffort()).toBe("low")
       expect(JSON.parse(values.get("codeline.provider-model-selection") ?? "null")).toEqual({
         selectedProvider: "multisub",
@@ -303,6 +323,7 @@ test("model changes preserve valid effort and choose a deterministic declared fa
     })
     return rootDispose
   })
+  flush()
   await effectsSettle()
   dispose()
 })
@@ -337,6 +358,7 @@ test("legacy provider persistence migrates without losing exact provider and mod
       storage,
     })
     void effectsSettle().then(() => {
+      runWithOwner(null, flush)
       expect(state.selectedProvider()).toBe("multisub")
       expect(state.selectedModel()).toBe("shared")
       expect(state.codelineExecution()).toEqual({
@@ -348,6 +370,7 @@ test("legacy provider persistence migrates without losing exact provider and mod
     })
     return rootDispose
   })
+  flush()
   await effectsSettle()
   dispose()
 })
@@ -371,12 +394,14 @@ test("catalog fallback chooses the first sorted selectable model when configurat
       sessionId: () => "session-1",
     })
     void effectsSettle().then(() => {
+      runWithOwner(null, flush)
       expect(state.selectedProvider()).toBe("cliproxyapi")
       expect(state.selectedModel()).toBe("alpha")
       expect(state.codelineExecution()).toBeNull()
     })
     return rootDispose
   })
+  flush()
   await effectsSettle()
   dispose()
 })
@@ -395,6 +420,7 @@ test("selector reports an error when the catalog is unavailable", async () => {
     void effectsSettle().then(() => expect(state.status()).toBe("error"))
     return rootDispose
   })
+  flush()
   await effectsSettle()
   dispose()
 })
@@ -439,21 +465,26 @@ test("a cloned deterministic session never receives a persisted multisub overrid
       },
     }),
   }))
+  flush()
   await effectsSettle()
+  flush()
   expect(state.status()).toBe("ready")
   expect(state.selectedProvider()).toBe("multisub")
   expect(state.codelineExecution()).toBeNull()
 
   resolveSession(response(sessionDetail("cloned-session")))
   await effectsSettle()
+  flush()
   expect(state.codelineExecution()).toBeNull()
 
   resolveAgent(response(agentDetail("deterministic", "fixture")))
   await effectsSettle()
+  flush()
   expect(state.provider()).toBe("deterministic")
   expect(state.selectedProvider()).toBe("multisub")
   expect(state.codelineExecution()).toBeNull()
   state.modelSelect("deterministic", "fixture")
+  flush()
   expect(state.codelineExecution()).toEqual({
     agentId: "agent-1",
     model: "fixture",

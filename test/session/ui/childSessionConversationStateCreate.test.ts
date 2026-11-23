@@ -1,15 +1,15 @@
+import { testContextMount } from "../../testContextMount.js"
+import { flush } from "solid-js"
 import "fake-indexeddb/auto"
 import { afterEach, expect, mock, test } from "bun:test"
 import { deleteDB, type IDBPDatabase } from "idb"
-import * as solidRuntime from "solid-js/dist/solid.js"
-import { createRoot, createSignal } from "solid-js/dist/solid.js"
+import * as solidRuntime from "solid-js"
+import { createRoot, createSignal } from "solid-js"
 import type { RunDetailResponse } from "../../../src/run/api/runDetailResponseSchema.js"
 import { sessionCacheDatabaseOpen } from "../../../src/session/storage/sessionCacheDatabaseOpen.js"
 import type { SessionCacheDatabaseSchema } from "../../../src/session/storage/sessionCacheDatabaseSchema.js"
 import { sessionCacheRunDetailRead } from "../../../src/session/storage/sessionCacheRunDetailRead.js"
 import { sessionCacheRunDetailWrite } from "../../../src/session/storage/sessionCacheRunDetailWrite.js"
-
-mock.module("solid-js", () => solidRuntime)
 
 let historyOptions: { userId?: () => string | null } | undefined
 mock.module("../../../src/session/client/sessionBoundedHistoryStateCreate.js", () => ({
@@ -23,11 +23,6 @@ const { applicationAccountContext } = await import("../../../src/ui/applicationA
 const { childSessionConversationStateCreate } = await import(
   "../../../src/session/ui/childSessionConversationStateCreate.js"
 )
-const createComponent = (
-  solidRuntime as unknown as {
-    createComponent: (component: unknown, props: Record<string, unknown>) => unknown
-  }
-).createComponent
 
 const databaseNames: string[] = []
 const settle = () => new Promise((resolve) => setTimeout(resolve, 20))
@@ -69,25 +64,25 @@ test("child history cache namespace follows the current account and clears on si
 
   createRoot((rootDispose) => {
     dispose = rootDispose
-    createComponent(applicationAccountContext.Provider, {
-      value: { userId },
-      get children() {
-        childSessionConversationStateCreate(() => ({
-          childRunId: "child-run-1",
-          childSessionId: "child-session-1",
-          delegationId: "delegation-1",
-          parentSessionId: "parent-session-1",
-          task: "Inspect the delegated session.",
-        }))
-        return null
-      },
+    testContextMount(applicationAccountContext, { userId }, () => {
+      childSessionConversationStateCreate(() => ({
+        childRunId: "child-run-1",
+        childSessionId: "child-session-1",
+        delegationId: "delegation-1",
+        parentSessionId: "parent-session-1",
+        task: "Inspect the delegated session.",
+      }))
+      return null
     })
   })
 
+  flush()
   expect(historyOptions?.userId?.()).toBe("user-a")
   userIdSet("user-b")
+  flush()
   expect(historyOptions?.userId?.()).toBe("user-b")
   userIdSet(null)
+  flush()
   expect(historyOptions?.userId?.()).toBeNull()
   dispose?.()
 })
@@ -113,33 +108,32 @@ test("child detail renders its account-scoped cache while revalidating and persi
   let dispose: (() => void) | undefined
   createRoot((rootDispose) => {
     dispose = rootDispose
-    createComponent(applicationAccountContext.Provider, {
-      value: { userId },
-      get children() {
-        state = childSessionConversationStateCreate(
-          () => ({
-            childRunId: "child-run",
-            delegationId: "delegation-1",
-            parentSessionId: "parent-session",
-            task: "Inspect the delegated session.",
-          }),
-          {
-            database,
-            fetch: async () => remote,
-            isOnline: () => true,
-            now: () => 2,
-          },
-        )
-        return null
-      },
+    testContextMount(applicationAccountContext, { userId }, () => {
+      state = childSessionConversationStateCreate(
+        () => ({
+          childRunId: "child-run",
+          delegationId: "delegation-1",
+          parentSessionId: "parent-session",
+          task: "Inspect the delegated session.",
+        }),
+        {
+          database,
+          fetch: async () => remote,
+          isOnline: () => true,
+          now: () => 2,
+        },
+      )
+      return null
     })
   })
 
   await settle()
+  flush()
   expect(state?.childDetail.data()).toEqual(cached)
   resolveRemote(Response.json(refreshed))
   await settle()
   await settle()
+  flush()
   expect(state?.childDetail.data()).toEqual(refreshed)
   expect(
     await sessionCacheRunDetailRead(database, {
@@ -152,6 +146,7 @@ test("child detail renders its account-scoped cache while revalidating and persi
   expect(await database.count("sessionSnapshots")).toBe(0)
   dispose?.()
   database.close()
+  flush()
 })
 
 test("child detail falls back offline without crossing account namespaces", async () => {
@@ -180,38 +175,39 @@ test("child detail falls back offline without crossing account namespaces", asyn
   let requests = 0
   createRoot((rootDispose) => {
     dispose = rootDispose
-    createComponent(applicationAccountContext.Provider, {
-      value: { userId },
-      get children() {
-        state = childSessionConversationStateCreate(
-          () => ({
-            childRunId: "child-run",
-            delegationId: "delegation-1",
-            parentSessionId: "parent-session",
-            task: "Inspect the delegated session.",
-          }),
-          {
-            database,
-            fetch: async () => {
-              requests += 1
-              return Response.json(accountB)
-            },
-            isOnline: () => false,
+    testContextMount(applicationAccountContext, { userId }, () => {
+      state = childSessionConversationStateCreate(
+        () => ({
+          childRunId: "child-run",
+          delegationId: "delegation-1",
+          parentSessionId: "parent-session",
+          task: "Inspect the delegated session.",
+        }),
+        {
+          database,
+          fetch: async () => {
+            requests += 1
+            return Response.json(accountB)
           },
-        )
-        return null
-      },
+          isOnline: () => false,
+        },
+      )
+      return null
     })
   })
 
   await settle()
+  flush()
   expect(state?.childDetail.data()).toEqual(accountA)
   userIdSet("user-b")
+  flush()
   await settle()
+  flush()
   expect(state?.childDetail.data()).toEqual(accountB)
   expect(requests).toBe(0)
   dispose?.()
   database.close()
+  flush()
 })
 
 test("child detail remains available after sign-out through the last active account namespace", async () => {
@@ -236,28 +232,27 @@ test("child detail remains available after sign-out through the last active acco
     let dispose: (() => void) | undefined
     createRoot((rootDispose) => {
       dispose = rootDispose
-      createComponent(applicationAccountContext.Provider, {
-        value: { userId },
-        get children() {
-          state = childSessionConversationStateCreate(
-            () => ({
-              childRunId: "child-run",
-              delegationId: "delegation-1",
-              parentSessionId: "parent-session",
-              task: "Inspect the delegated session.",
-            }),
-            { database, isOnline: () => false },
-          )
-          return null
-        },
+      testContextMount(applicationAccountContext, { userId }, () => {
+        state = childSessionConversationStateCreate(
+          () => ({
+            childRunId: "child-run",
+            delegationId: "delegation-1",
+            parentSessionId: "parent-session",
+            task: "Inspect the delegated session.",
+          }),
+          { database, isOnline: () => false },
+        )
+        return null
       })
     })
     await settle()
+    flush()
     expect(state?.childDetail.data()).toEqual(detail)
     dispose?.()
   } finally {
     if (previousStorage === undefined) delete (globalThis as { localStorage?: Storage }).localStorage
     else Object.defineProperty(globalThis, "localStorage", previousStorage)
     database.close()
+    flush()
   }
 })

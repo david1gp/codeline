@@ -1,9 +1,8 @@
+import { flush, runWithOwner } from "solid-js"
 import { expect, mock, test } from "bun:test"
-import * as solidRuntime from "solid-js/dist/solid.js"
-import { createRoot, createSignal } from "solid-js/dist/solid.js"
+import * as solidRuntime from "solid-js"
+import { createRoot, createSignal } from "solid-js"
 import type { SessionProjectTarget } from "../../../src/session/ui/sessionProjectTarget.js"
-
-mock.module("solid-js", () => solidRuntime)
 
 const { sessionTargetSelectorStateCreate } = await import("../../../src/session/ui/sessionTargetSelectorStateCreate.js")
 
@@ -188,13 +187,18 @@ test("global preset prefills the execution agent and model, and a model override
     })
     return rootDispose
   })
+  flush()
   await effectsSettle()
+  flush()
   expect(state?.presets().map(({ id }) => id)).toEqual(["review"])
   state?.presetSelect("review")
+  flush()
   expect(state?.selectedAgentId()).toBe("example-agent-local-review")
   expect(state?.selectedModelId()).toBe("review-default")
   state?.modelChange("review-custom")
+  flush()
   await state?.sessionCreateStart()
+  flush()
   expect(requests[0]).toMatchObject({
     globalAgentPresetId: "review",
     modelId: "review-custom",
@@ -203,7 +207,9 @@ test("global preset prefills the execution agent and model, and a model override
   expect(requests[0]).not.toHaveProperty("skillSelection")
   expect(requests[0]).not.toHaveProperty("executionSelection")
   state?.presetSelect("")
+  flush()
   await effectsSettle()
+  flush()
   expect(state?.selectedModelId()).toBe("review-model")
   dispose()
 })
@@ -234,9 +240,12 @@ test("selecting a preset on another server switches to its execution agent", asy
     })
     return rootDispose
   })
+  flush()
   await effectsSettle()
   state?.presetSelect("remote")
+  flush()
   await effectsSettle()
+  flush()
   expect(state?.pendingTarget()).toEqual({ agentId: "example-agent-remote", serverId: "example-server-remote" })
   expect(state?.selectedModelId()).toBe("remote-preset")
   dispose()
@@ -262,18 +271,24 @@ test("an unavailable preset agent blocks creation until an explicit alternative 
     })
     return rootDispose
   })
+  flush()
   await effectsSettle()
   state?.presetSelect("review")
+  flush()
   await effectsSettle()
+  flush()
   expect(state?.presetAgentUnavailable()).toBe(true)
   expect(state?.canCreateSession()).toBe(false)
   expect(await state?.sessionCreateStart()).toBeNull()
   expect(bodies).toEqual([])
   state?.alternativeAgentSelect("example-agent-local")
+  flush()
   await effectsSettle()
+  flush()
   expect(state?.selectedPresetId()).toBeNull()
   expect(state?.selectedModelId()).toBe("codex-model")
   await state?.sessionCreateStart()
+  flush()
   expect(bodies).toEqual([expect.objectContaining({ primaryAgentId: "example-agent-local" })])
   expect(bodies[0]).not.toHaveProperty("globalAgentPresetId")
   dispose()
@@ -315,15 +330,21 @@ test("a preset model can be replaced explicitly without changing the preset agen
     })
     return rootDispose
   })
+  flush()
   await effectsSettle()
   state?.presetSelect("review")
+  flush()
   expect(state?.allowedGlobalCommandNames(["allowed", "excluded"])).toEqual(["allowed"])
   state?.modelChange("")
+  flush()
   expect(state?.canCreateSession()).toBe(false)
   await state?.sessionCreateStart()
+  flush()
   expect(bodies).toEqual([])
   state?.modelChange("review-alternative")
+  flush()
   await state?.sessionCreateStart()
+  flush()
   expect(bodies).toEqual([
     expect.objectContaining({
       globalAgentPresetId: "review",
@@ -371,7 +392,9 @@ test("project agent picker includes local primaries, replaces same-name globals,
     })
     return rootDispose
   })
+  flush()
   await effectsSettle()
+  flush()
   expect(state?.agents().map(({ id }) => id)).toEqual([
     "example-agent-local-review",
     "example-agent-local",
@@ -379,17 +402,24 @@ test("project agent picker includes local primaries, replaces same-name globals,
   ])
   expect(state?.agents().find(({ id }) => id === "example-agent-local")?.name).toBe("Project override")
   state?.alternativeAgentSelect("only-here")
+  flush()
   expect(state?.selectedAgentId()).toBe("only-here")
   await state?.sessionCreateStart()
+  flush()
   expect(requests[0]).toMatchObject({ primaryAgentId: "only-here", projectId: "project-one" })
   projectSelect("project-two")
+  flush()
   await effectsSettle()
+  flush()
   expect(state?.agents().map(({ id }) => id)).not.toContain("only-here")
   expect(state?.selectedAgentId()).not.toBe("only-here")
   expect(state?.agents().find(({ id }) => id === "example-agent-local")?.name).toBe("Example Coding Agent")
   state?.presetSelect("review")
+  flush()
   state?.modelChange("custom-review")
+  flush()
   await state?.sessionCreateStart()
+  flush()
   expect(requests[1]).toMatchObject({
     globalAgentPresetId: "review",
     modelId: "custom-review",
@@ -422,7 +452,9 @@ test("project-only primary remains selectable when the server has no registered 
     })
     return rootDispose
   })
+  flush()
   await effectsSettle()
+  flush()
   expect(state?.agentStatus()).toBe("ready")
   expect(state?.agents().map(({ id }) => id)).toEqual(["project-primary"])
   expect(state?.pendingTarget()).toEqual({ agentId: "project-primary", serverId: "example-server-local" })
@@ -473,8 +505,10 @@ test("state loads agents from the deterministic default server", async () => {
     })
     return rootDispose
   })
+  flush()
   await effectsSettle()
 
+  flush()
   expect(state?.serverStatus()).toBe("ready")
   expect(state?.agentStatus()).toBe("ready")
   expect(state?.servers()).toHaveLength(2)
@@ -515,10 +549,13 @@ test("state restores and persists the last used agent", async () => {
     })
     return rootDispose
   })
+  flush()
   await effectsSettle()
 
+  flush()
   expect(state?.selectedAgentId()).toBe("example-agent-local-review")
   state?.agentSelect("example-agent-local")
+  flush()
   expect(JSON.parse(values.get("codeline.session-target-selection") ?? "null")).toEqual({
     "example-server-local": "example-agent-local",
   })
@@ -537,12 +574,15 @@ test("hidden server selection remains available for session creation", async () 
     })
     return rootDispose
   })
+  flush()
   await effectsSettle()
 
   state?.serverSelect("example-server-remote")
+  flush()
   await effectsSettle()
   await state?.sessionCreateStart()
 
+  flush()
   expect(state?.pendingTarget()).toEqual({ agentId: "example-agent-remote", serverId: "example-server-remote" })
   expect(requests).toContain("POST /api/sessions")
   dispose()
@@ -551,6 +591,7 @@ test("hidden server selection remains available for session creation", async () 
 test("workspace target controls hide server selection while retaining agent selection", async () => {
   const source = await Bun.file(new URL("../../../src/session/ui/SessionTargetSelector.tsx", import.meta.url)).text()
 
+  flush()
   expect(source).toContain('aria-label="Agent for a new session"')
   expect(source).not.toContain("serverSelect")
   expect(source).not.toContain("selectedServerId")
@@ -568,11 +609,14 @@ test("selecting another server reloads its agents without creating a session", a
     })
     return rootDispose
   })
+  flush()
   await effectsSettle()
 
   state?.serverSelect("example-server-remote")
+  flush()
   await effectsSettle()
 
+  flush()
   expect(state?.selectedServerId()).toBe("example-server-remote")
   expect(state?.selectedAgentId()).toBe("example-agent-remote")
   expect(requests.filter((request) => request.startsWith("POST"))).toEqual([])
@@ -590,10 +634,13 @@ test("an unknown server or agent selection is rejected", async () => {
     })
     return rootDispose
   })
+  flush()
   await effectsSettle()
 
   state?.serverSelect("unknown-server")
+  flush()
   state?.agentSelect("unknown-agent")
+  flush()
   expect(state?.selectedServerId()).toBe("example-server-local")
   expect(state?.selectedAgentId()).toBe("example-agent-local")
   dispose()
@@ -622,14 +669,17 @@ test("creating a session posts the selected target once and navigates", async ()
     })
     return rootDispose
   })
+  flush()
   await effectsSettle()
 
   state?.agentSelect("example-agent-local-review")
+  flush()
   const first = state?.sessionCreateStart()
   const duplicate = state?.sessionCreateStart()
   await Promise.all([first, duplicate])
   await effectsSettle()
 
+  flush()
   expect(requests.filter((request) => request === "POST /api/sessions")).toHaveLength(1)
   expect(JSON.parse(bodies[0] ?? "{}")).toEqual({
     clientRequestId: "deterministic-request",
@@ -658,10 +708,12 @@ test("the new-session route leaves the pre-session selection mutable instead of 
     })
     return rootDispose
   })
+  flush()
   await effectsSettle()
 
   // The session must not exist until the resource selection has been resolved, because
   // creation captures that selection into an immutable snapshot.
+  flush()
   expect(requests.filter((request) => request === "POST /api/sessions")).toHaveLength(0)
   expect(selectedSessionId()).toBeNull()
   expect(state?.sessionCreateStatus()).toBe("idle")
@@ -669,6 +721,7 @@ test("the new-session route leaves the pre-session selection mutable instead of 
 
   await state?.sessionCreateStart()
 
+  flush()
   expect(requests.filter((request) => request === "POST /api/sessions")).toHaveLength(1)
   expect(selectedSessionId()).toBe("created-session")
   dispose()
@@ -696,17 +749,21 @@ test("concurrent first-message creations share one in-flight request", async () 
     })
     return rootDispose
   })
+  flush()
   await effectsSettle()
 
   const fallback = state?.sessionCreateStart()
   const duplicate = state?.sessionCreateStart()
+  flush()
   expect(fallback).toBe(duplicate as Promise<string | null>)
   await new Promise((resolve) => setTimeout(resolve, 0))
+  flush()
   expect(requests.filter((request) => request === "POST /api/sessions")).toHaveLength(1)
   gate.resolve()
   await Promise.all([fallback, duplicate])
   await effectsSettle()
 
+  flush()
   expect(selectedSessionId()).toBe("created-session")
   expect(requests.filter((request) => request === "POST /api/sessions")).toHaveLength(1)
   dispose()
@@ -726,21 +783,27 @@ test("creation does not re-trigger after the route leaves the new-session view",
       selectedSessionId,
       sessionSelect: (sessionId) => {
         selectionStatuses.push(state?.sessionCreateStatus() ?? "missing")
-        setSelectedSessionId(sessionId)
-        setIsNewSessionRoute(false)
+        runWithOwner(null, () => setSelectedSessionId(sessionId))
+        runWithOwner(null, flush)
+        runWithOwner(null, () => setIsNewSessionRoute(false))
+        runWithOwner(null, flush)
       },
     })
     return rootDispose
   })
+  flush()
   await effectsSettle()
+  flush()
   expect(requests.filter((request) => request === "POST /api/sessions")).toHaveLength(0)
 
   await state?.sessionCreateStart()
 
+  flush()
   expect(requests.filter((request) => request === "POST /api/sessions")).toHaveLength(1)
   expect(selectionStatuses).toEqual(["creating"])
   expect(selectedSessionId()).toBe("created-session")
   await effectsSettle()
+  flush()
   expect(requests.filter((request) => request === "POST /api/sessions")).toHaveLength(1)
   dispose()
 })
@@ -761,23 +824,27 @@ test("a send-triggered new-session route does not create a second session", asyn
       selectedSessionId,
       sessionNew: () => {
         navigation.push("new")
-        setIsNewSessionRoute(true)
+        runWithOwner(null, () => setIsNewSessionRoute(true))
+        runWithOwner(null, flush)
         routeCreation = state?.sessionCreateStart()
       },
       sessionSelect: (sessionId) => {
         navigation.push("select")
         selected.push(sessionId)
-        setSelectedSessionId(sessionId)
+        runWithOwner(null, () => setSelectedSessionId(sessionId))
+        runWithOwner(null, flush)
       },
     })
     return rootDispose
   })
+  flush()
   await effectsSettle()
 
   const sendCreation = state?.sessionCreateStart()
   await sendCreation
   await effectsSettle()
 
+  flush()
   expect(routeCreation).toBeDefined()
   expect(routeCreation).toBe(sendCreation)
   expect(requests.filter((request) => request === "POST /api/sessions")).toHaveLength(1)
@@ -802,11 +869,14 @@ test("a failed new-session navigation cancels deferred creation", async () => {
     })
     return rootDispose
   })
+  flush()
   await effectsSettle()
 
+  flush()
   expect(() => state?.sessionCreateStart()).toThrow("navigation failed")
   await effectsSettle()
 
+  flush()
   expect(requests.filter((request) => request === "POST /api/sessions")).toHaveLength(0)
   expect(state?.sessionCreateStatus()).toBe("idle")
   dispose()
@@ -834,29 +904,36 @@ test("a stale create result cannot select a session after the target changes", a
       selectedSessionId,
       sessionSelect: (sessionId) => {
         selected.push(sessionId)
-        setSelectedSessionId(sessionId)
+        runWithOwner(null, () => setSelectedSessionId(sessionId))
+        runWithOwner(null, flush)
       },
     })
     return rootDispose
   })
+  flush()
   await effectsSettle()
   void state?.sessionCreateStart()
   await effectsSettle()
+  flush()
   expect(gates).toHaveLength(1)
 
   state?.agentSelect("example-agent-local-review")
+  flush()
   await effectsSettle()
   void state?.sessionCreateStart()
   await effectsSettle()
+  flush()
   expect(gates).toHaveLength(2)
 
   gates[0]?.resolve()
   await effectsSettle()
+  flush()
   expect(selected).toEqual([])
   expect(selectedSessionId()).toBeNull()
 
   gates[1]?.resolve()
   await effectsSettle()
+  flush()
   expect(selected).toEqual(["created-example-agent-local-review"])
   expect(selectedSessionId()).toBe("created-example-agent-local-review")
   dispose()
@@ -883,23 +960,28 @@ test("an overlapping create with a different project only selects the newest ses
       selectedSessionId,
       sessionSelect: (sessionId) => {
         selected.push(sessionId)
-        setSelectedSessionId(sessionId)
+        runWithOwner(null, () => setSelectedSessionId(sessionId))
+        runWithOwner(null, flush)
       },
     })
     return rootDispose
   })
+  flush()
   await effectsSettle()
 
   const first = state?.sessionCreateStart({ kind: "path", projectPath: "/workspace/first" })
   const second = state?.sessionCreateStart({ kind: "path", projectPath: "/workspace/second" })
   await effectsSettle()
+  flush()
   expect(gates).toHaveLength(2)
 
   gates[1]?.resolve()
+  flush()
   expect(await second).toBe("created-/workspace/second")
   expect(selected).toEqual(["created-/workspace/second"])
 
   gates[0]?.resolve()
+  flush()
   expect(await first).toBeNull()
   expect(selected).toEqual(["created-/workspace/second"])
   dispose()
@@ -922,16 +1004,21 @@ test("session creation requires and sends the active project", async () => {
     })
     return rootDispose
   })
+  flush()
   await effectsSettle()
 
+  flush()
   expect(state?.canCreateSession()).toBe(false)
   await state?.sessionCreateStart()
+  flush()
   expect(state?.sessionCreateErrorMessage()).toBe("Select a project before creating a conversation.")
   expect(bodies).toEqual([])
 
   projectPath = "/workspace/codeline"
+  flush()
   expect(state?.canCreateSession()).toBe(true)
   await state?.sessionCreateStart()
+  flush()
   expect(bodies).toEqual([expect.objectContaining({ projectPath: "/workspace/codeline" })])
   dispose()
 })
@@ -950,9 +1037,11 @@ test("a failed create reports an error without navigating", async () => {
     })
     return rootDispose
   })
+  flush()
   await effectsSettle()
 
   await state?.sessionCreateStart()
+  flush()
   expect(state?.sessionCreateStatus()).toBe("error")
   expect(selected).toEqual([])
   dispose()
@@ -978,15 +1067,19 @@ test("server errors surface a retry that reloads the list", async () => {
     })
     return rootDispose
   })
+  flush()
   await effectsSettle()
+  flush()
   expect(state?.serverStatus()).toBe("error")
   expect(state?.canCreateSession()).toBe(false)
   expect(state?.configurationReadiness().status).toBe("server-error")
 
   failing = false
   state?.configurationReadiness().retry()
+  flush()
   await effectsSettle()
 
+  flush()
   expect(state?.serverStatus()).toBe("ready")
   expect(state?.selectedServerId()).toBe("example-server-local")
   expect(state?.configurationReadiness().status).toBe("ready")
@@ -1015,16 +1108,20 @@ test("agent errors surface a readiness retry that restores the executable target
     })
     return rootDispose
   })
+  flush()
   await effectsSettle()
 
+  flush()
   expect(state?.agentStatus()).toBe("error")
   expect(state?.canCreateSession()).toBe(false)
   expect(state?.configurationReadiness().status).toBe("agent-error")
 
   failing = false
   state?.configurationReadiness().retry()
+  flush()
   await effectsSettle()
 
+  flush()
   expect(state?.agentStatus()).toBe("ready")
   expect(state?.configurationReadiness().status).toBe("ready")
   expect(state?.canCreateSession()).toBe(true)
@@ -1043,12 +1140,15 @@ test("the readiness contract owns agent choice and rejects unknown agents", asyn
     })
     return rootDispose
   })
+  flush()
   await effectsSettle()
 
   const configuration = state?.configurationReadiness()
   configuration?.agentSelect("example-agent-local-review")
+  flush()
   await effectsSettle()
 
+  flush()
   expect(state?.configurationReadiness()).toMatchObject({
     selectedAgentId: "example-agent-local-review",
     status: "ready",
@@ -1056,6 +1156,7 @@ test("the readiness contract owns agent choice and rejects unknown agents", asyn
   expect(state?.pendingTarget()).toEqual({ agentId: "example-agent-local-review", serverId: "example-server-local" })
 
   configuration?.agentSelect("unknown-agent")
+  flush()
   expect(state?.configurationReadiness().selectedAgentId).toBe("example-agent-local-review")
   dispose()
 })
@@ -1071,8 +1172,10 @@ test("an empty server list keeps the selector empty and blocks creation", async 
     })
     return rootDispose
   })
+  flush()
   await effectsSettle()
 
+  flush()
   expect(state?.serverStatus()).toBe("empty")
   expect(state?.agentStatus()).toBe("empty")
   expect(state?.pendingTarget()).toBeNull()
@@ -1092,8 +1195,10 @@ test("an invalid response body is rejected as an error", async () => {
     })
     return rootDispose
   })
+  flush()
   await effectsSettle()
 
+  flush()
   expect(state?.serverStatus()).toBe("error")
   dispose()
 })
@@ -1126,8 +1231,10 @@ test("workspace configuration loads an editable agent and uses persisted-agent p
     })
     return rootDispose
   })
+  flush()
   await effectsSettle()
 
+  flush()
   expect(state?.configurationReadiness().draft).toMatchObject({
     baseUrl: "https://codex.example.com/v1",
     model: "codex-model",
@@ -1139,6 +1246,7 @@ test("workspace configuration loads an editable agent and uses persisted-agent p
   await state?.configurationReadiness().modelsDiscover()
   await state?.configurationReadiness().connectionTestStart()
 
+  flush()
   expect(requests).toContain("POST /api/servers/example-server-local/agents/example-agent-local/models")
   expect(requests).toContain("POST /api/servers/example-server-local/agents/example-agent-local/connection-test")
   expect(state?.configurationReadiness().models.map((model) => model.id)).toEqual(["codex-model", "codex-next"])
@@ -1180,16 +1288,23 @@ test("workspace configuration updates an agent with only the fixed provider secr
     })
     return rootDispose
   })
+  flush()
   await effectsSettle()
 
   const configuration = state?.configurationReadiness()
   configuration?.draftNameChange("Updated agent")
+  flush()
   configuration?.draftRoleChange("review")
+  flush()
   configuration?.draftProviderChange("cliproxyapi")
+  flush()
   configuration?.draftBaseUrlChange("https://cli-updated.example.com/v1")
+  flush()
   configuration?.draftModelChange("cli-model")
+  flush()
   await state?.configurationReadiness().save()
 
+  flush()
   expect(updateBody).toEqual({
     configuration: {
       apiKey: "$CLIPROXYAPI_API_KEY",
@@ -1274,18 +1389,25 @@ test("an agent-less server exposes creation and surfaces provider API errors", a
     })
     return rootDispose
   })
+  flush()
   await effectsSettle()
 
+  flush()
   expect(state?.configurationReadiness().status).toBe("no-agent")
   const configuration = state?.configurationReadiness()
   configuration?.draftNameChange("Created agent")
+  flush()
   configuration?.draftBaseUrlChange("https://codex-created.example.com/v1")
+  flush()
   configuration?.draftModelChange("created-model")
+  flush()
   await state?.configurationReadiness().modelsDiscover()
+  flush()
   expect(state?.configurationReadiness().errorMessage).toBe("Gateway unavailable.")
 
   await state?.configurationReadiness().save()
   await effectsSettle()
+  flush()
   expect((createBody as { configuration: { apiKey: string } }).configuration.apiKey).toBe("$MULTISUB_API_KEY")
   expect(state?.selectedAgentId()).toBe("created-agent")
   expect(state?.configurationReadiness().status).toBe("ready")
@@ -1324,24 +1446,30 @@ test("a late agent response for a superseded server cannot overwrite the current
     })
     return rootDispose
   })
+  flush()
   await effectsSettle()
 
   // The first server's agent request is still in flight while the selection moves on.
+  flush()
   expect(gates.has("example-server-local")).toBe(true)
   expect(state?.agentStatus()).toBe("loading")
   state?.serverSelect("example-server-remote")
+  flush()
   await effectsSettle()
+  flush()
   expect(gates.has("example-server-remote")).toBe(true)
 
   // The superseded response lands last and must be ignored entirely.
   gates.get("example-server-remote")?.resolve()
   await effectsSettle()
+  flush()
   expect(state?.selectedAgentId()).toBe("example-agent-remote")
   expect(state?.agents().map((agent) => agent.id)).toEqual(["example-agent-remote"])
   expect(state?.configurationReadiness().status).toBe("ready")
 
   gates.get("example-server-local")?.resolve()
   await effectsSettle()
+  flush()
   expect(state?.selectedServerId()).toBe("example-server-remote")
   expect(state?.selectedAgentId()).toBe("example-agent-remote")
   expect(state?.agents().map((agent) => agent.id)).toEqual(["example-agent-remote"])
@@ -1372,21 +1500,27 @@ test("a late server response from a superseded reload cannot overwrite the curre
     })
     return rootDispose
   })
+  flush()
   await effectsSettle()
+  flush()
   expect(gates).toHaveLength(1)
   expect(state?.serverStatus()).toBe("loading")
 
   state?.serversReload()
+  flush()
   await effectsSettle()
+  flush()
   expect(gates).toHaveLength(2)
 
   // The newer reload settles first, then the superseded first request settles.
   gates[1]?.resolve()
   await effectsSettle()
+  flush()
   expect(state?.servers().map((server) => server.id)).toEqual(["example-server-local", "example-server-remote"])
 
   gates[0]?.resolve()
   await effectsSettle()
+  flush()
   expect(state?.servers().map((server) => server.id)).toEqual(["example-server-local", "example-server-remote"])
   expect(state?.selectedServerId()).toBe("example-server-local")
   expect(state?.serverStatus()).toBe("ready")
@@ -1406,11 +1540,13 @@ test("the agent state mirrors the server state while servers are loading or fail
     })
     return rootDispose
   })
+  flush()
   expect(state?.configurationReadiness().status).toBe("loading")
   expect(state?.serverStatus()).toBe("loading")
   expect(state?.agentStatus()).toBe("loading")
 
   await effectsSettle()
+  flush()
   expect(state?.serverStatus()).toBe("error")
   expect(state?.agentStatus()).toBe("error")
   expect(state?.configurationReadiness().status).toBe("server-error")
@@ -1442,21 +1578,26 @@ test("a retry after an ambiguous failure reuses the client request id until the 
     })
     return rootDispose
   })
+  flush()
   await effectsSettle()
 
   await state?.sessionCreateStart()
+  flush()
   expect(state?.sessionCreateStatus()).toBe("error")
   await state?.sessionCreateStart()
 
   const requestIds = bodies.map((body) => (JSON.parse(body) as { clientRequestId: string }).clientRequestId)
+  flush()
   expect(requestIds).toEqual(["request-1", "request-1"])
 
   // Changing the target starts a new intent with a fresh id.
   failing = false
   state?.agentSelect("example-agent-local-review")
+  flush()
   expect(state?.sessionCreateStatus()).toBe("idle")
   await state?.sessionCreateStart()
   const afterChange = bodies.map((body) => (JSON.parse(body) as { clientRequestId: string }).clientRequestId)
+  flush()
   expect(afterChange).toEqual(["request-1", "request-1", "request-2"])
   dispose()
 })
@@ -1480,6 +1621,7 @@ test("a create that settles after disposal neither navigates nor updates state",
     })
     return rootDispose
   })
+  flush()
   await effectsSettle()
 
   const pending = state?.sessionCreateStart()
@@ -1488,6 +1630,7 @@ test("a create that settles after disposal neither navigates nor updates state",
   await pending
   await effectsSettle()
 
+  flush()
   expect(selected).toEqual([])
   expect(state?.sessionCreateStatus()).toBe("creating")
 })
@@ -1504,8 +1647,10 @@ test("navigating to a session loads its persisted target without mutating the se
     })
     return rootDispose
   })
+  flush()
   await effectsSettle()
 
+  flush()
   expect(state?.selectedServerId()).toBe("example-server-remote")
   expect(state?.selectedAgentId()).toBe("example-agent-remote")
   expect(requests.filter((request) => request.startsWith("POST"))).toEqual([])
@@ -1527,7 +1672,9 @@ test("the shared account-scoped cache serves a second selector without a repeate
     })
     return rootDispose
   })
+  flush()
   await effectsSettle()
+  flush()
   expect(first?.serverStatus()).toBe("ready")
   disposeFirst()
 
@@ -1541,10 +1688,13 @@ test("the shared account-scoped cache serves a second selector without a repeate
     })
     return rootDispose
   })
+  flush()
 
   // The cached representation renders before the revalidation settles.
+  flush()
   expect(second?.servers().map((server) => server.id)).toEqual(["example-server-local", "example-server-remote"])
   await effectsSettle()
+  flush()
   expect(second?.serverStatus()).toBe("ready")
   disposeSecond()
 })
@@ -1561,6 +1711,7 @@ test("a different account never reuses another account's cached servers", async 
     })
     return rootDispose
   })
+  flush()
   await effectsSettle()
   disposeFirst()
 
@@ -1574,8 +1725,10 @@ test("a different account never reuses another account's cached servers", async 
     })
     return rootDispose
   })
+  flush()
   expect(second?.servers()).toEqual([])
   await effectsSettle()
+  flush()
   expect(second?.serverStatus()).toBe("ready")
   disposeSecond()
 })
@@ -1599,13 +1752,17 @@ test("a failed revalidation retains the cached servers and reports the stale dat
     })
     return rootDispose
   })
+  flush()
   await effectsSettle()
+  flush()
   expect(state?.dataStatus()).toBe("ready")
 
   failing = true
   state?.targetRevalidate()
+  flush()
   await effectsSettle()
 
+  flush()
   expect(state?.servers().map((server) => server.id)).toEqual(["example-server-local", "example-server-remote"])
   expect(state?.serverStatus()).toBe("ready")
   expect(state?.dataStatus()).toBe("stale")
@@ -1630,13 +1787,16 @@ test("the data status reports reconciling while a first load is in flight and of
     return rootDispose
   })
 
+  flush()
   expect(state?.dataStatus()).toBe("reconciling")
   isOnline = false
+  flush()
   expect(state?.dataStatus()).toBe("offline")
 
   isOnline = true
   gate.resolve()
   await effectsSettle()
+  flush()
   expect(state?.dataStatus()).toBe("ready")
   dispose()
 })
@@ -1663,12 +1823,15 @@ test("sessionCreateStart forwards only the registered projectId when one is prov
     })
     return rootDispose
   })
+  flush()
 
   await effectsSettle()
   const createdId = await state?.sessionCreateStart()
+  flush()
   expect(createdId).toBe("created-session-123")
   expect(requests).toHaveLength(1)
   const parsedBody = JSON.parse(requests[0]?.body ?? "{}")
+  flush()
   expect(parsedBody.projectId).toBe(projectId)
   expect(parsedBody).not.toHaveProperty("projectPath")
   dispose()
@@ -1692,10 +1855,12 @@ test("sessionNewInProject selects a pending project without creating a session",
     })
     return rootDispose
   })
+  flush()
 
   await effectsSettle()
   state?.sessionNewInProject({ kind: "registered", projectId: "sidebar-project" })
 
+  flush()
   expect(pendingTargets).toEqual([{ kind: "registered", projectId: "sidebar-project" }])
   expect(newSessionCount).toBe(1)
   expect(requests.some((request) => request === "POST /api/sessions")).toBe(false)
@@ -1735,26 +1900,31 @@ test("explicit project row targets replace the active project and wait for share
     })
     return rootDispose
   })
+  flush()
   await effectsSettle()
 
   const registered = state?.sessionCreateStart({ kind: "registered", projectId: "other-project" })
   await new Promise((resolve) => setTimeout(resolve, 0))
+  flush()
   expect(targets).toEqual([{ kind: "registered", projectId: "other-project" }])
   expect(bodies).toHaveLength(0)
   gate.resolve()
   await registered
 
+  flush()
   expect(bodies[0]).toMatchObject({ projectId: "other-project" })
   expect(bodies[0]).not.toHaveProperty("projectPath")
 
   gate = deferredCreate<void>()
   const pathTarget = state?.sessionCreateStart({ kind: "path", projectPath: "/workspace/path-target" })
   await new Promise((resolve) => setTimeout(resolve, 0))
+  flush()
   expect(targets[1]).toEqual({ kind: "path", projectPath: "/workspace/path-target" })
   expect(bodies).toHaveLength(1)
   gate.resolve()
   await pathTarget
 
+  flush()
   expect(bodies[1]).toMatchObject({ projectPath: "/workspace/path-target" })
   expect(bodies[1]).not.toHaveProperty("projectId")
   dispose()

@@ -1,3 +1,4 @@
+import { tmpdir } from "node:os"
 import { expect, test } from "bun:test"
 import { mkdir, mkdtemp, rm } from "node:fs/promises"
 import { join } from "node:path"
@@ -6,7 +7,7 @@ import { cliLocalRuntimeCreate } from "../../src/cli/cliLocalRuntimeCreate.js"
 import { uuidv7 } from "../../src/uuid/uuidv7.js"
 
 test("local continuation ignores unrelated cwd but denies a persisted project removed from configured roots", async () => {
-  const fixture = await mkdtemp("/tmp/opencode/codeline-cli-session-")
+  const fixture = await mkdtemp(`${tmpdir()}/codeline-cli-session-`)
   const project = join(fixture, "project")
   const otherRoot = join(fixture, "other-root")
   const unrelated = join(fixture, "unrelated")

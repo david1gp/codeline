@@ -1,5 +1,6 @@
+import { flush } from "solid-js"
 import { expect, test } from "bun:test"
-import { createRoot, createSignal } from "solid-js/dist/solid.js"
+import { createRoot, createSignal } from "solid-js"
 import type { SessionChatState } from "../../../src/session/ui/sessionChatStateCreate.js"
 import { sessionInitialMessageStateCreate } from "../../../src/session/ui/sessionInitialMessageStateCreate.js"
 
@@ -85,10 +86,12 @@ test("sending without a session creates, selects, waits, and dispatches the pres
     },
   })
   created.state.chat.draftUpdate("  hello workspace  ")
+  flush()
 
   await created.state.chat.submit()
   await new Promise((resolve) => setTimeout(resolve, 0))
 
+  flush()
   expect(calls).toEqual(["create", "ready:session-1", "submit"])
   expect(created.state.chat.draft()).toBe("")
   expect(created.state.isVisible()).toBe(false)
@@ -113,15 +116,19 @@ test("duplicate sends share the in-flight create and dispatch", async () => {
     },
   })
   created.state.chat.draftUpdate("hello")
+  flush()
 
   const first = created.state.chat.submit()
   const duplicate = created.state.chat.submit()
+  flush()
   expect(first).toBe(duplicate)
   await new Promise((resolve) => setTimeout(resolve, 0))
+  flush()
   expect(createCount).toBe(1)
   expect(submitCount).toBe(1)
 
   releaseSubmit()
+  flush()
   await first
   created.dispose()
 })
@@ -136,9 +143,11 @@ test("an unavailable target keeps the draft and reports an actionable error", as
     targetAvailable: false,
   })
   created.state.chat.draftUpdate("hello")
+  flush()
 
   await created.state.chat.submit().catch(() => undefined)
 
+  flush()
   expect(createCount).toBe(0)
   expect(created.state.chat.draft()).toBe("hello")
   expect(created.state.chat.errorMessage()).toBe("Select an available agent before sending.")
@@ -151,9 +160,11 @@ test("a failed create keeps the draft and exposes the create failure", async () 
     createError: "The conversation could not be created. Check the selected agent and try again.",
   })
   created.state.chat.draftUpdate("hello")
+  flush()
 
   await created.state.chat.submit().catch(() => undefined)
 
+  flush()
   expect(created.state.chat.draft()).toBe("hello")
   expect(created.state.chat.errorMessage()).toBe(
     "The conversation could not be created. Check the selected agent and try again.",
@@ -176,12 +187,15 @@ test("a failed dispatch keeps the created session and draft for retry", async ()
     },
   })
   created.state.chat.draftUpdate("hello")
+  flush()
 
   await created.state.chat.submit().catch(() => undefined)
+  flush()
   expect(created.state.chat.draft()).toBe("hello")
   expect(created.state.chat.errorMessage()).toBe("The message could not be dispatched.")
 
   await created.state.chat.submit()
+  flush()
   expect(createCount).toBe(1)
   expect(submitCount).toBe(2)
   expect(created.state.chat.draft()).toBe("")
@@ -196,9 +210,11 @@ test("a recovered draft follows newly typed text through the selected composer r
     },
   })
   created.state.chat.draftUpdate("failed submission")
+  flush()
 
   await created.state.chat.submit().catch(() => undefined)
 
+  flush()
   expect(created.state.chat.draft()).toBe("failed submission")
   expect(created.state.isVisible()).toBe(true)
   expect(created.chatCreateCalls).toEqual(["session-1"])
@@ -207,6 +223,7 @@ test("a recovered draft follows newly typed text through the selected composer r
   // the error remounts the selected-session composer, which must see that draft.
   created.state.chat.draftUpdate("new draft")
 
+  flush()
   expect(created.state.chat.draft()).toBe("new draft")
   expect(created.state.isVisible()).toBe(false)
   expect(created.chatCreateCalls).toEqual(["session-1"])
@@ -214,6 +231,7 @@ test("a recovered draft follows newly typed text through the selected composer r
 
   // The keyed selected-session composer reuses the created session's distinct
   // state; remounting it must not resend either forwarded draft update.
+  flush()
   expect(selectedChat).not.toBe(created.state.chat)
   expect(created.chatCreate("session-1")).toBe(selectedChat)
   expect(selectedChat.draft()).toBe("new draft")
@@ -229,15 +247,18 @@ test("a re-keyed selected session does not receive text through the stale compos
     },
   })
   created.state.chat.draftUpdate("failed submission")
+  flush()
 
   await created.state.chat.submit().catch(() => undefined)
   const staleDraftUpdate = created.state.chat.draftUpdate
   const sessionOneChat = created.chatCreate("session-1")
   created.setSelected("session-2")
+  flush()
   await new Promise((resolve) => setTimeout(resolve, 0))
   const sessionTwoChat = created.chatCreate("session-2")
   staleDraftUpdate("new session draft")
 
+  flush()
   expect(sessionOneChat).not.toBe(sessionTwoChat)
   expect(sessionOneChat.draft()).toBe("failed submission")
   expect(created.sessionDraftUpdates.get("session-1")).toEqual(["failed submission"])
@@ -319,6 +340,7 @@ test("a pre-session command draft creates the session with the typed invocation 
   })
   created.state.chat.draftUpdate('/review alpha "beta gamma"')
 
+  flush()
   expect(created.state.chat.command?.preview()?.expandedText).toBe("Review alpha and beta gamma.")
   expect(created.state.chat.canSubmit()).toBe(true)
 
@@ -327,8 +349,10 @@ test("a pre-session command draft creates the session with the typed invocation 
 
   // The command travels with creation so its overrides are captured in the
   // immutable selection before the session exists.
+  flush()
   expect(created.created).toEqual([{ command: { arguments: 'alpha "beta gamma"', name: "review" } }])
   // The turn is dispatched through the normal chat path of the created session.
+  flush()
   expect(created.chat.draft()).toBe('/review alpha "beta gamma"')
   expect(submitted).toEqual(["submit"])
   created.dispose()
@@ -337,10 +361,12 @@ test("a pre-session command draft creates the session with the typed invocation 
 test("a pre-session prose draft creates the session without any command identity", async () => {
   const created = commandStateCreate({})
   created.state.chat.draftUpdate("just prose")
+  flush()
 
   await created.state.chat.submit()
   await new Promise((resolve) => setTimeout(resolve, 0))
 
+  flush()
   expect(created.created).toEqual([{}])
   expect(created.chat.draft()).toBe("just prose")
   created.dispose()
@@ -350,9 +376,11 @@ test("an invalid pre-session command draft never creates a session and keeps the
   const created = commandStateCreate({})
   created.state.chat.draftUpdate("/nope ")
 
+  flush()
   expect(created.state.chat.canSubmit()).toBe(false)
   await created.state.chat.submit()
 
+  flush()
   expect(created.created).toEqual([])
   expect(created.state.chat.draft()).toBe("/nope ")
   expect(created.state.chat.errorMessage()).toBe('The command "/nope" could not be found in this project.')
@@ -362,9 +390,11 @@ test("an invalid pre-session command draft never creates a session and keeps the
 test("a pre-session interpolation command is refused while bash is disabled for the primary agent", async () => {
   const created = commandStateCreate({ catalog: commandCatalogCreate({ isBashEnabled: false }) })
   created.state.chat.draftUpdate("/release now")
+  flush()
 
   await created.state.chat.submit()
 
+  flush()
   expect(created.created).toEqual([])
   expect(created.state.chat.errorMessage()).toContain("requires the bash tool to be enabled")
   created.dispose()
@@ -373,6 +403,7 @@ test("a pre-session interpolation command is refused while bash is disabled for 
 test("the pre-session composer gives the command affordance ownership of the arrow keys", () => {
   const created = commandStateCreate({})
   created.state.chat.draftUpdate("/re")
+  flush()
 
   let prevented = false
   created.state.chat.keyDownHandle({
@@ -383,6 +414,7 @@ test("the pre-session composer gives the command affordance ownership of the arr
     },
     shiftKey: false,
   } as KeyboardEvent)
+  flush()
   expect(prevented).toBe(true)
 
   created.state.chat.keyDownHandle({
@@ -391,7 +423,9 @@ test("the pre-session composer gives the command affordance ownership of the arr
     preventDefault: () => undefined,
     shiftKey: false,
   } as KeyboardEvent)
+  flush()
   // The first Enter completes the highlighted command instead of submitting a prefix.
+  flush()
   expect(created.created).toEqual([])
   expect(created.state.chat.draft()).toBe("/review ")
   created.dispose()

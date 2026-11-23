@@ -1,10 +1,9 @@
 import { expect, mock, test } from "bun:test"
 import { createResult, createResultError } from "@adaptive-ds/result"
-import * as solidRuntime from "solid-js/dist/solid.js"
-import { createRoot } from "solid-js/dist/solid.js"
+import * as solidRuntime from "solid-js"
+import { createRoot } from "solid-js"
 import type { SessionChatState } from "../../../src/session/ui/sessionChatStateCreate.js"
 
-mock.module("solid-js", () => solidRuntime)
 const { simulateInspectorStateCreate } = await import("../../../src/ui/simulate/simulateInspectorStateCreate.js")
 
 const tick = () => new Promise((resolve) => setTimeout(resolve, 0))

@@ -1,8 +1,7 @@
+import { flush } from "solid-js"
 import { expect, mock, test } from "bun:test"
-import * as solidRuntime from "solid-js/dist/solid.js"
-import { createRoot } from "solid-js/dist/solid.js"
-
-mock.module("solid-js", () => solidRuntime)
+import * as solidRuntime from "solid-js"
+import { createRoot } from "solid-js"
 
 const { configurationEditorStateCreate } = await import(
   "../../../src/configuration/ui/configurationEditorStateCreate.js"
@@ -26,9 +25,11 @@ test("configuration editor flushes the latest draft before its owner is disposed
     }))
 
     root.state.contentInput({ currentTarget: { value: "edited before navigation" } } as never)
+    flush()
     root.dispose()
 
     const stored = JSON.parse(values.get("codeline-test-config-subagents") ?? "null")
+    flush()
     expect(stored[0].content).toBe("edited before navigation")
   } finally {
     Object.defineProperty(globalThis, "localStorage", { configurable: true, value: previousLocalStorage })

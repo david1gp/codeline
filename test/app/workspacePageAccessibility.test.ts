@@ -8,7 +8,7 @@ test("the context-owned mobile session drawer is a full-width modal and isolates
   expect(source).toContain('role="dialog"')
   expect(source).toContain('aria-modal="true"')
   expect(source).toContain('aria-labelledby="mobile-session-drawer-heading"')
-  expect(source).toContain("tabIndex={-1}")
+  expect(source).toContain("tabindex={-1}")
   expect(source).toContain("ref={state.sessionDrawerElement}")
   expect(source).toContain("inert={state.isSessionDrawerOpen()}")
   expect(source).toContain("w-full")

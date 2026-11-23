@@ -1,5 +1,6 @@
+import { flush } from "solid-js"
 import { afterEach, expect, mock, test } from "bun:test"
-import { createRoot } from "solid-js/dist/solid.js"
+import { createRoot } from "solid-js"
 
 let currentLocation = { hash: "", pathname: "/sessions/session-1", search: "" }
 let storedAccount: string | null = null
@@ -34,7 +35,9 @@ function localStorageSet(account: string | null): void {
 
 test("an offline session-route bootstrap mounts the cached browsing decision", async () => {
   browserOnlineSet(false)
+  flush()
   localStorageSet("user-a")
+  flush()
   const root = createRoot((dispose) => ({
     dispose,
     state: applicationRootStateCreate({
@@ -45,6 +48,7 @@ test("an offline session-route bootstrap mounts the cached browsing decision", a
   }))
 
   await new Promise((resolve) => setTimeout(resolve, 0))
+  flush()
   expect(root.state.status()).toBe("offline")
   expect(root.state.isSignedOutCachedBrowsing()).toBe(true)
   expect(root.state.userId()).toBeUndefined()
@@ -53,7 +57,9 @@ test("an offline session-route bootstrap mounts the cached browsing decision", a
 
 test("an online auth error does not become signed-out cached browsing", async () => {
   browserOnlineSet(true)
+  flush()
   localStorageSet("user-a")
+  flush()
   const root = createRoot((dispose) => ({
     dispose,
     state: applicationRootStateCreate({
@@ -64,6 +70,7 @@ test("an online auth error does not become signed-out cached browsing", async ()
   }))
 
   await new Promise((resolve) => setTimeout(resolve, 0))
+  flush()
   expect(root.state.status()).toBe("error")
   expect(root.state.isSignedOutCachedBrowsing()).toBe(false)
   root.dispose()
@@ -71,7 +78,9 @@ test("an online auth error does not become signed-out cached browsing", async ()
 
 test("an offline bootstrap without a last-active account does not mount the cached shell", async () => {
   browserOnlineSet(false)
+  flush()
   localStorageSet(null)
+  flush()
   const root = createRoot((dispose) => ({
     dispose,
     state: applicationRootStateCreate({
@@ -82,6 +91,7 @@ test("an offline bootstrap without a last-active account does not mount the cach
   }))
 
   await new Promise((resolve) => setTimeout(resolve, 0))
+  flush()
   expect(root.state.status()).toBe("offline")
   expect(root.state.isSignedOutCachedBrowsing()).toBe(false)
   root.dispose()

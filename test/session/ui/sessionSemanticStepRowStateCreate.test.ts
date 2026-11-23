@@ -1,8 +1,7 @@
 import { expect, mock, test } from "bun:test"
-import * as solidRuntime from "solid-js/dist/solid.js"
-import { createRoot } from "solid-js/dist/solid.js"
+import * as solidRuntime from "solid-js"
+import { createRoot } from "solid-js"
 
-mock.module("solid-js", () => solidRuntime)
 const { sessionSemanticStepRowStateCreate } = await import(
   "../../../src/session/ui/sessionSemanticStepRowStateCreate.js"
 )

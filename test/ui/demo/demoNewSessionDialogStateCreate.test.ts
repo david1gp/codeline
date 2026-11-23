@@ -1,3 +1,4 @@
+import { flush, runWithOwner } from "solid-js"
 import { expect, test } from "bun:test"
 import { createRoot } from "solid-js"
 import { demoNewSessionDialogStateCreate } from "../../../src/ui/demo/demoNewSessionDialogStateCreate.js"
@@ -6,6 +7,7 @@ test("new session dialog demo exposes deterministic projects and records an iner
   createRoot((dispose) => {
     const state = demoNewSessionDialogStateCreate()
 
+    runWithOwner(null, flush)
     expect(state.projects()).toEqual([
       expect.objectContaining({ id: "codeline", projectPath: "/home/demo/adaptive/codeline" }),
       expect.objectContaining({ id: "design-system", projectPath: "/home/demo/adaptive/solid-ui" }),
@@ -15,10 +17,13 @@ test("new session dialog demo exposes deterministic projects and records an iner
 
     expect(state.projectRegistry.status()).toBe("ready")
 
-    state.projectIdOverride.set("design-system")
-    state.projectPathOverride.set("/home/demo/adaptive/solid-ui")
-    state.sessionTarget.sessionNew?.()
+    runWithOwner(null, () => state.projectIdOverride.set("design-system"))
+    runWithOwner(null, flush)
+    runWithOwner(null, () => state.projectPathOverride.set("/home/demo/adaptive/solid-ui"))
+    runWithOwner(null, flush)
+    runWithOwner(null, () => state.sessionTarget.sessionNew?.())
 
+    runWithOwner(null, flush)
     expect(state.selectedOutcome()).toBe("Adaptive Design System — /home/demo/adaptive/solid-ui")
     dispose()
   })
@@ -27,11 +32,13 @@ test("new session dialog demo exposes deterministic projects and records an iner
 test("new session dialog demo resolves project suggestions and registration from fixtures", async () => {
   const state = demoNewSessionDialogStateCreate()
   const response = await state.projectFetch("/api/project/suggestions?path=demo", {})
+  flush()
   expect(response.ok).toBe(true)
   expect(await response.json()).toEqual({
     suggestions: [{ label: "Demo workspace", path: "/home/demo/adaptive/demo-workspace" }],
   })
   const registration = await state.projectFetch("/api/project/registry", { method: "POST" })
+  flush()
   expect(registration.ok).toBe(true)
   expect(await registration.json()).toEqual({
     project: {

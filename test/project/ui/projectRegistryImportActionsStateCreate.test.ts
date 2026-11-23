@@ -1,8 +1,7 @@
+import { flush } from "solid-js"
 import { expect, mock, test } from "bun:test"
-import * as solidRuntime from "solid-js/dist/solid.js"
-import { createRoot } from "solid-js/dist/solid.js"
-
-mock.module("solid-js", () => solidRuntime)
+import * as solidRuntime from "solid-js"
+import { createRoot } from "solid-js"
 
 const { projectRegistryImportActionsStateCreate } = await import(
   "../../../src/project/ui/projectRegistryImportActionsStateCreate.js"
@@ -17,6 +16,7 @@ test("projectRegistryImportActionsStateCreate starts in idle state", () => {
     return { dispose, state }
   })
 
+  flush()
   expect(root.state.status()).toBe("idle")
   expect(root.state.isImporting()).toBe(false)
   expect(root.state.buttonDisabled()).toBe(false)
@@ -77,9 +77,11 @@ test("projectRegistryImportActionsStateCreate imports projects and provides coun
   })
 
   await tick()
+  flush()
   expect(root.state.status()).toBe("idle")
 
   const success = await root.state.projectImport()
+  flush()
   expect(success).toBe(true)
   expect(root.state.status()).toBe("success")
   expect(root.state.importedCount()).toBe(2)
@@ -88,6 +90,7 @@ test("projectRegistryImportActionsStateCreate imports projects and provides coun
   expect(requests).toContainEqual({ method: "POST", url: "/api/project/registry/import" })
 
   await tick()
+  flush()
   expect(root.registry.projects()).toHaveLength(2)
   root.dispose()
 })
@@ -101,6 +104,7 @@ test("projectRegistryImportActionsStateCreate formats singular count correctly",
   })
 
   const success = await root.state.projectImport()
+  flush()
   expect(success).toBe(true)
   expect(root.state.status()).toBe("success")
   expect(root.state.importedCount()).toBe(1)
@@ -118,6 +122,7 @@ test("projectRegistryImportActionsStateCreate handles failure feedback on 401 un
   })
 
   const success = await root.state.projectImport()
+  flush()
   expect(success).toBe(false)
   expect(root.state.status()).toBe("error")
   expect(root.state.errorMessage()).toBe("Authentication is required.")
@@ -140,6 +145,7 @@ test("projectRegistryImportActionsStateCreate handles server error feedback", as
   })
 
   const success = await root.state.projectImport()
+  flush()
   expect(success).toBe(false)
   expect(root.state.status()).toBe("error")
   expect(root.state.feedbackMessage()).toBe("OpenCode database could not be read.")
@@ -163,17 +169,20 @@ test("projectRegistryImportActionsStateCreate prevents duplicate in-flight impor
   })
 
   const firstCallPromise = root.state.projectImport()
+  flush()
   expect(root.state.isImporting()).toBe(true)
   expect(root.state.buttonDisabled()).toBe(true)
   expect(root.state.buttonLabel()).toBe("Importing…")
 
   const secondCallResult = await root.state.projectImport()
+  flush()
   expect(secondCallResult).toBe(false)
   expect(callCount).toBe(1)
 
   resolvePromise(Response.json({ importedCount: 0 }))
   await firstCallPromise
 
+  flush()
   expect(root.state.status()).toBe("success")
   expect(root.state.feedbackMessage()).toBe("Imported 0 projects.")
   root.dispose()

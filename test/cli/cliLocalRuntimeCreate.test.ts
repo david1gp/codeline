@@ -1,3 +1,4 @@
+import { tmpdir } from "node:os"
 import { expect, spyOn, test } from "bun:test"
 import { mkdir, mkdtemp, readFile, rm, stat } from "node:fs/promises"
 import { join } from "node:path"
@@ -7,7 +8,7 @@ import { providerRuntimeAdapterCreate } from "../../src/providers/runtime/provid
 import { runExecutionSnapshotResolve } from "../../src/run/actions/runExecutionSnapshotResolve.js"
 
 test("local factory migrates private XDG SQLite and reuses identity, secret and catalog target without opening a listener", async () => {
-  const fixture = await mkdtemp("/tmp/opencode/codeline-cli-local-")
+  const fixture = await mkdtemp(`${tmpdir()}/codeline-cli-local-`)
   const project = join(fixture, "project")
   const dataHome = join(fixture, "data")
   const serve = spyOn(Bun, "serve").mockImplementation(() => {
@@ -61,7 +62,7 @@ test("local factory migrates private XDG SQLite and reuses identity, secret and 
 })
 
 test("a fresh isolated local runtime admits a catalog-backed chat with prompt and tools without provider network access", async () => {
-  const fixture = await mkdtemp("/tmp/opencode/codeline-cli-admission-")
+  const fixture = await mkdtemp(`${tmpdir()}/codeline-cli-admission-`)
   const project = join(fixture, "project")
   const environment = {
     HOME: fixture,
@@ -150,7 +151,7 @@ test("a fresh isolated local runtime admits a catalog-backed chat with prompt an
 })
 
 test("local factory rejects out-of-root projects and ignores relative XDG data homes", async () => {
-  const fixture = await mkdtemp("/tmp/opencode/codeline-cli-paths-")
+  const fixture = await mkdtemp(`${tmpdir()}/codeline-cli-paths-`)
   try {
     const inside = join(fixture, "inside")
     const outside = join(fixture, "outside")

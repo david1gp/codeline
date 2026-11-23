@@ -1,8 +1,6 @@
 import { expect, mock, test } from "bun:test"
-import * as solidRuntime from "solid-js/dist/solid.js"
-import { createRoot } from "solid-js/dist/solid.js"
-
-mock.module("solid-js", () => solidRuntime)
+import * as solidRuntime from "solid-js"
+import { createRoot } from "solid-js"
 
 const { notesPageStateCreate } = await import("../../../src/note/ui/notesPageStateCreate.js")
 

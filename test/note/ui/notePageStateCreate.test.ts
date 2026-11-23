@@ -1,8 +1,8 @@
+import { flush } from "solid-js"
 import { expect, mock, test } from "bun:test"
-import * as solidRuntime from "solid-js/dist/solid.js"
-import { createRoot, createSignal } from "solid-js/dist/solid.js"
+import * as solidRuntime from "solid-js"
+import { createRoot, createSignal } from "solid-js"
 
-mock.module("solid-js", () => solidRuntime)
 mock.module("@solidjs/router", () => ({ useNavigate: () => () => {} }))
 
 const { httpQueryCacheCreate } = await import("../../../src/ui/httpQueryCacheCreate.js")
@@ -50,6 +50,7 @@ test("the note detail retains its cached note across a conditional 304 revalidat
   expect(root.state.dataStatus()).toBe("ready")
 
   root.state.revalidate()
+  flush()
   expect(root.state.dataStatus()).toBe("reconciling")
   await tick()
 
@@ -77,6 +78,7 @@ test("a failed note-detail revalidation reports stale and keeps the note editabl
   await tick()
   shouldFail = true
   root.state.revalidate()
+  flush()
   await tick()
 
   expect(root.state.content()).toBe("Editable body")
@@ -105,9 +107,11 @@ test("changing the selected note never renders the previous note's body", async 
   expect(root.state.hasNote()).toBe(true)
 
   noteIdSet("note-b")
+  flush()
   expect(root.state.hasNote()).toBe(false)
   await tick()
   expect(root.state.hasNote()).toBe(true)
+  expect(root.state.content()).toBe("Body of note-b")
   root.dispose()
 })
 
@@ -181,6 +185,7 @@ test("saving a note invalidates the shared cache entry so a stale 304 cannot res
   expect(root.state.content()).toBe("Original body")
 
   root.state.contentUpdate({ currentTarget: { value: "Saved body" } } as never)
+  flush()
   expect(root.state.isDirty()).toBe(true)
   root.state.submit({ preventDefault: () => {} } as never)
   await tick()
@@ -231,6 +236,7 @@ test("note detail preserves existing unavailable project assignment in choices a
   expect(root.state.projects()).toEqual([unavailableProject, availableProject])
 
   root.state.projectIdUpdate({ currentTarget: { value: availableProject.id } } as never)
+  flush()
   expect(root.state.projectId()).toBe(availableProject.id)
   expect(root.state.isDirty()).toBe(true)
   root.dispose()

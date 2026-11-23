@@ -1,9 +1,8 @@
+import { flush, runWithOwner } from "solid-js"
 import { expect, mock, test } from "bun:test"
-import * as solidRuntime from "solid-js/dist/solid.js"
-import { createRoot } from "solid-js/dist/solid.js"
+import * as solidRuntime from "solid-js"
+import { createRoot } from "solid-js"
 import type { SessionResourceSelectorView } from "../../src/session/ui/sessionResourceSelectorView.js"
-
-mock.module("solid-js", () => solidRuntime)
 
 const { projectRegistryStateCreate } = await import("../../src/project/ui/projectRegistryStateCreate.js")
 const { activeProjectStateCreate } = await import("../../src/project/ui/activeProjectStateCreate.js")
@@ -62,7 +61,8 @@ test("confirmation refreshes the registry and selects the confirmed project in t
       projects: projectRegistry.availableProjects,
       projectSelect: (projectId: string) => {
         events.push("selected")
-        selectedProjectId.set(projectId)
+        runWithOwner(null, () => selectedProjectId.set(projectId))
+        runWithOwner(null, flush)
       },
     } as SessionResourceSelectorView
     const selector = sessionProjectSelectorStateCreate({
@@ -83,14 +83,18 @@ test("confirmation refreshes the registry and selects the confirmed project in t
 
   await conditionWait(() => root.projectRegistry.projects().length === 1)
   root.selector.newProjectStart()
+  flush()
   expect(root.selector.newProjectOpen()).toBe(true)
   await tick()
+  flush()
   expect(root.selector.newProjectOpen()).toBe(true)
 
   root.dialog.pathChange("/workspace/selector-project")
+  flush()
   expect(await root.dialog.projectConfirm()).toBe(true)
   await conditionWait(() => root.selectedProjectId.get() === registeredProject.id)
 
+  flush()
   expect(root.selector.newProjectOpen()).toBe(false)
   expect(root.projectRegistry.projects().map((project) => project.id)).toEqual([
     initialProject.id,

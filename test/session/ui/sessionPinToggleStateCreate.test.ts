@@ -1,6 +1,6 @@
 import { expect, mock, test } from "bun:test"
 
-mock.module("@adaptive-ds/solid-ui/utils/createSignalObject", () => ({
+mock.module("#ui/utils/createSignalObject.js", () => ({
   createSignalObject: <T>(initialValue: T) => {
     let value = initialValue
     return { get: () => value, set: (next: T) => (value = next) }

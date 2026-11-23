@@ -1,5 +1,6 @@
+import { flush } from "solid-js"
 import { expect, test } from "bun:test"
-import { createRoot } from "solid-js/dist/solid.js"
+import { createRoot } from "solid-js"
 import { authLogoutStateCreate } from "../../../src/identity/ui/authLogoutStateCreate.js"
 import { authReturnPathResolve } from "../../../src/identity/ui/authReturnPathResolve.js"
 import { authSessionStateCreate } from "../../../src/identity/ui/authSessionStateCreate.js"
@@ -18,10 +19,12 @@ test("the protected bootstrap requests a no-store same-origin session before exp
     }),
   }))
 
+  flush()
   expect(root.state.status()).toBe("loading")
   expect(root.state.userId()).toBeUndefined()
 
   await tick()
+  flush()
   expect(requests[0]?.url).toBe("/api/auth/session")
   expect(requests[0]?.init?.cache).toBe("no-store")
   expect(requests[0]?.init?.credentials).toBe("same-origin")
@@ -40,6 +43,7 @@ test("a 401 bootstrap yields the signed-out state with no user ID", async () => 
   }))
 
   await tick()
+  flush()
   expect(root.state.status()).toBe("signed-out")
   expect(root.state.userId()).toBeUndefined()
   root.dispose()
@@ -57,6 +61,7 @@ test("a browser-offline session fetch rejection uses the offline state without a
   }))
 
   await tick()
+  flush()
   expect(root.state.status()).toBe("offline")
   expect(root.state.displayName()).toBeUndefined()
   expect(root.state.userId()).toBeUndefined()
@@ -73,6 +78,7 @@ test("an offline 503 session response uses the offline state", async () => {
   }))
 
   await tick()
+  flush()
   expect(root.state.status()).toBe("offline")
   root.dispose()
 })
@@ -87,6 +93,7 @@ test("an online 503 session response stays an error", async () => {
   }))
 
   await tick()
+  flush()
   expect(root.state.status()).toBe("error")
   root.dispose()
 })
@@ -101,6 +108,7 @@ test("a non-network session failure stays an error even when the browser is offl
   }))
 
   await tick()
+  flush()
   expect(root.state.status()).toBe("error")
   expect(root.state.userId()).toBeUndefined()
   root.dispose()
@@ -118,6 +126,7 @@ test("an online session fetch rejection stays an error", async () => {
   }))
 
   await tick()
+  flush()
   expect(root.state.status()).toBe("error")
   root.dispose()
 })
@@ -142,11 +151,14 @@ test("an expired session retry clears every authenticated field", async () => {
   }))
 
   await tick()
+  flush()
   expect(root.state.status()).toBe("signed-in")
   now = expiresAt
   root.state.retry()
+  flush()
   await tick()
 
+  flush()
   expect(root.state.status()).toBe("signed-out")
   expect(root.state.displayName()).toBeUndefined()
   expect(root.state.organizationId()).toBeUndefined()
@@ -170,13 +182,18 @@ test("a failed or invalid session response renders the error state and retries",
   }))
 
   await tick()
+  flush()
   expect(root.state.status()).toBe("error")
   root.state.retry()
+  flush()
   await tick()
+  flush()
   expect(root.state.status()).toBe("error")
   expect(root.state.userId()).toBeUndefined()
   root.state.retry()
+  flush()
   await tick()
+  flush()
   expect(root.state.status()).toBe("signed-in")
   expect(root.state.userId()).toBe("oidc:user-2")
   root.dispose()
@@ -198,6 +215,7 @@ test("logout revokes the server session, clears state, and replaces navigation",
 
   root.state.logout()
   await tick()
+  flush()
   expect(order).toEqual(["fetch:/api/auth/logout:POST:same-origin:no-store", "clear", "navigate"])
   expect(root.state.busy()).toBe(false)
   root.dispose()
@@ -218,11 +236,13 @@ test("logout still clears protected state and navigates when the server request 
 
   root.state.logout()
   await tick()
+  flush()
   expect(order).toEqual(["clear", "navigate"])
   root.dispose()
 })
 
 test("login return paths keep only known same-origin application routes", () => {
+  flush()
   expect(authReturnPathResolve("/notes")).toBe("/notes")
   expect(authReturnPathResolve("/notes/note-1")).toBe("/notes/note-1")
   expect(authReturnPathResolve("/sessions/projects")).toBe("/sessions/projects")

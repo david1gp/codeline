@@ -1,9 +1,7 @@
 import { expect, mock, test } from "bun:test"
 import { createHash } from "node:crypto"
-import * as solidRuntime from "solid-js/dist/solid.js"
-import { createRoot, createSignal } from "solid-js/dist/solid.js"
-
-mock.module("solid-js", () => solidRuntime)
+import * as solidRuntime from "solid-js"
+import { createRoot, createSignal } from "solid-js"
 
 const { chatCommandCatalogStateCreate } = await import("../../../src/session/ui/chatCommandCatalogStateCreate.js")
 

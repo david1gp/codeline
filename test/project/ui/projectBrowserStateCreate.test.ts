@@ -1,5 +1,6 @@
+import { flush } from "solid-js"
 import { expect, test } from "bun:test"
-import { createRoot } from "solid-js/dist/solid.js"
+import { createRoot } from "solid-js"
 import { projectBrowserStateCreate } from "../../../src/project/ui/projectBrowserStateCreate.js"
 
 const tick = () => new Promise((resolve) => setTimeout(resolve, 0))
@@ -159,6 +160,7 @@ test("project browser opens, selects, and closes multiple viewed files", async (
   expect(root.state.selectedFile()?.path).toBe("nested/b.txt")
   expect(root.state.textPreview()?.content).toBe("nested/b.txt")
   root.state.tabClose("nested/b.txt")
+  flush()
   expect(root.state.tabs()).toEqual([])
   expect(root.state.selectedFile()).toBeNull()
   expect(root.state.previewStatus()).toBe("idle")
@@ -203,6 +205,7 @@ test("project browser defaults Markdown to source and renders only sanitized pre
   expect(root.state.displayMode()).toBe("source")
 
   root.state.displayModeSelect("preview")
+  flush()
   expect(root.state.displayMode()).toBe("preview")
   expect(root.state.markdownPreviewHtml()).toContain("<h1>Safe</h1>")
   expect(root.state.markdownPreviewHtml()).not.toContain("<script>")

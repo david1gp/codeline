@@ -1,10 +1,9 @@
+import { flush, runWithOwner } from "solid-js"
 import { expect, mock, test } from "bun:test"
 import { createResult, createResultError } from "@adaptive-ds/result"
-import * as solidRuntime from "solid-js/dist/solid.js"
-import { createRoot, createSignal } from "solid-js/dist/solid.js"
+import * as solidRuntime from "solid-js"
+import { createRoot, createSignal } from "solid-js"
 import { httpQueryCacheCreate } from "../../../src/ui/httpQueryCacheCreate.js"
-
-mock.module("solid-js", () => solidRuntime)
 
 const { httpQueryStateCreate } = await import("../../../src/ui/httpQueryStateCreate.js")
 
@@ -23,14 +22,18 @@ test("http query loads for a key, exposes loading then complete, and stays idle 
     })
 
     await tick()
+    runWithOwner(null, flush)
     expect(loaded).toEqual([])
     expect(state.isIdle()).toBe(true)
     expect(state.isLoading()).toBe(false)
     expect(state.data()).toBeUndefined()
 
-    keySet("a")
+    runWithOwner(null, () => keySet("a"))
+    runWithOwner(null, flush)
+    runWithOwner(null, flush)
     expect(state.isLoading()).toBe(true)
     await tick()
+    runWithOwner(null, flush)
     expect(loaded).toEqual(["a"])
     expect(state.isComplete()).toBe(true)
     expect(state.data()).toBe("value:a")
@@ -53,14 +56,18 @@ test("http query reports idle while disabled and loads once it is enabled", asyn
     })
 
     await tick()
+    runWithOwner(null, flush)
     expect(loaded).toEqual([])
     expect(state.isIdle()).toBe(true)
     expect(state.isLoading()).toBe(false)
 
-    enabledSet(true)
+    runWithOwner(null, () => enabledSet(true))
+    runWithOwner(null, flush)
+    runWithOwner(null, flush)
     expect(state.isIdle()).toBe(false)
     expect(state.isLoading()).toBe(true)
     await tick()
+    runWithOwner(null, flush)
     expect(loaded).toEqual(["a"])
     expect(state.isComplete()).toBe(true)
 
@@ -78,9 +85,12 @@ test("http query returns to idle when it is disabled again after a completed rea
     })
 
     await tick()
+    runWithOwner(null, flush)
     expect(state.isComplete()).toBe(true)
 
-    enabledSet(false)
+    runWithOwner(null, () => enabledSet(false))
+    runWithOwner(null, flush)
+    runWithOwner(null, flush)
     expect(state.isIdle()).toBe(true)
     expect(state.isLoading()).toBe(false)
     expect(state.data()).toBeUndefined()
@@ -98,12 +108,16 @@ test("http query clears data when the selection changes so a new key never shows
     })
 
     await tick()
+    runWithOwner(null, flush)
     expect(state.data()).toBe("value:a")
 
-    keySet("b")
+    runWithOwner(null, () => keySet("b"))
+    runWithOwner(null, flush)
+    runWithOwner(null, flush)
     expect(state.data()).toBeUndefined()
     expect(state.isLoading()).toBe(true)
     await tick()
+    runWithOwner(null, flush)
     expect(state.data()).toBe("value:b")
 
     dispose()
@@ -122,12 +136,16 @@ test("http query refresh keeps existing data while revalidating the same key", a
     })
 
     await tick()
+    runWithOwner(null, flush)
     expect(state.data()).toBe("value:1")
 
-    state.refresh()
+    runWithOwner(null, () => state.refresh())
+    runWithOwner(null, flush)
+    runWithOwner(null, flush)
     expect(state.data()).toBe("value:1")
     expect(state.isLoading()).toBe(true)
     await tick()
+    runWithOwner(null, flush)
     expect(state.data()).toBe("value:2")
     expect(state.isComplete()).toBe(true)
 
@@ -144,13 +162,16 @@ test("http query surfaces errors and recovers through retry", async () => {
     })
 
     await tick()
+    runWithOwner(null, flush)
     expect(state.isError()).toBe(true)
     expect(state.errorMessage()).toBe("The request failed.")
     expect(state.data()).toBeUndefined()
 
     shouldFail = false
-    state.retry()
+    runWithOwner(null, () => state.retry())
+    runWithOwner(null, flush)
     await tick()
+    runWithOwner(null, flush)
     expect(state.isComplete()).toBe(true)
     expect(state.data()).toBe("value")
     expect(state.errorMessage()).toBeUndefined()
@@ -167,18 +188,21 @@ test("http query ignores a superseded in-flight response for an older key", asyn
       key,
       load: (current) =>
         new Promise((resolve) => {
-          resolvers.set(current, (value) => resolve(createResult(value)))
+          runWithOwner(null, () => resolvers.set(current, (value) => resolve(createResult(value))))
+          runWithOwner(null, flush)
         }),
     })
 
     await tick()
-    keySet("b")
+    runWithOwner(null, () => keySet("b"))
+    runWithOwner(null, flush)
     await tick()
 
     resolvers.get("a")?.("stale-a")
     resolvers.get("b")?.("fresh-b")
     await tick()
 
+    runWithOwner(null, flush)
     expect(state.data()).toBe("fresh-b")
 
     dispose()
@@ -188,6 +212,7 @@ test("http query ignores a superseded in-flight response for an older key", asyn
 test("http query uses an account cache for conditional requests and keeps data on 304", async () => {
   await createRoot(async (dispose) => {
     const cache = httpQueryCacheCreate("http-query-304")
+    runWithOwner(null, flush)
     expect(httpQueryCacheCreate("http-query-304")).toBe(cache)
     expect(httpQueryCacheCreate("http-query-other").get<string>("/api/items?a=1&b=2")).toBeUndefined()
 
@@ -205,12 +230,16 @@ test("http query uses an account cache for conditional requests and keeps data o
     })
 
     await tick()
+    runWithOwner(null, flush)
     expect(state.data()).toBe("cached-value")
     expect(cache.get<string>("/api/items?b=2&a=1")?.revision).toBe(1)
 
-    state.refresh()
+    runWithOwner(null, () => state.refresh())
+    runWithOwner(null, flush)
+    runWithOwner(null, flush)
     expect(state.data()).toBe("cached-value")
     await tick()
+    runWithOwner(null, flush)
     expect(requests).toEqual([undefined, '"items-1"'])
     expect(state.data()).toBe("cached-value")
     expect(cache.get<string>("/api/items?a=1&b=2")?.etag).toBe('"items-1"')
@@ -239,9 +268,12 @@ test("http query replaces cached data on 200 and ignores older invalidation revi
     })
 
     await tick()
+    runWithOwner(null, flush)
     expect(state.data()).toBe("old-value")
-    state.refresh()
+    runWithOwner(null, () => state.refresh())
+    runWithOwner(null, flush)
     await tick()
+    runWithOwner(null, flush)
     expect(state.data()).toBe("new-value")
     expect(cache.get<string>("resource:items")?.etag).toBe('"items-3"')
     expect(cache.invalidate("resource:items", 1)).toBe(false)
@@ -249,8 +281,10 @@ test("http query replaces cached data on 200 and ignores older invalidation revi
     expect(cache.invalidate("resource:items", 4)).toBe(true)
     expect(cache.invalidate("resource:items", 3)).toBe(false)
 
-    state.refresh()
+    runWithOwner(null, () => state.refresh())
+    runWithOwner(null, flush)
     await tick()
+    runWithOwner(null, flush)
     expect(state.data()).toBe("new-value")
     expect(cache.get<string>("resource:items")?.revision).toBe(3)
 

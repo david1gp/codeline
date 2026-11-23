@@ -1,3 +1,4 @@
+import { flush } from "solid-js"
 import { expect, test } from "bun:test"
 
 const selector = await Bun.file(new URL("../../../src/session/ui/SessionResourceSelector.tsx", import.meta.url)).text()
@@ -63,14 +64,16 @@ test("the captured context inspector is read-only and shows prompt, sources, ski
   expect(capturedContext).toContain("<For each={state.skillGroups()}>")
   expect(capturedContext).toContain("<For each={state.skills()}>")
   expect(capturedContext).toContain("<For each={state.tools()}>")
-  expect(capturedContext).toContain("readOnly")
+  expect(capturedContext).toContain("readonly")
   for (const mutator of ["presetSelect", "skillToggle", "folderToggle", "toolToggle", "onInput"]) {
+    flush()
     expect(capturedContext).not.toContain(mutator)
   }
 })
 
 test("the captured context inspector omits digests, resource bundles, and discovery diagnostics", () => {
   for (const noise of ["digest", "Diagnostics", "diagnostics", "collisions", "resources.map", "bytes"]) {
+    flush()
     expect(capturedContext).not.toContain(noise)
   }
 })

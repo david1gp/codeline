@@ -45,9 +45,9 @@ test("the creation sidebar wires an accessible session context resize handle to 
   const normalized = sidebarSource.replace(/\s+/g, " ")
 
   expect(normalized).toContain("<Show when={props.shell}>")
-  expect(normalized).toContain('class="application-shell-resize-handle session-context-resize-handle"')
-  expect(normalized).toContain('classList={{ "is-resizing": shell().isResizing("session-context") }}')
-  expect(normalized).toContain("tabIndex={0}")
+  expect(normalized).toContain('"application-shell-resize-handle session-context-resize-handle"')
+  expect(normalized).toContain('"is-resizing": shell().isResizing("session-context")')
+  expect(normalized).toContain("tabindex={0}")
   expect(normalized).toContain('aria-label="Resize session context"')
   expect(normalized).toContain('aria-orientation="vertical"')
   expect(normalized).toContain('aria-valuemin="240"')

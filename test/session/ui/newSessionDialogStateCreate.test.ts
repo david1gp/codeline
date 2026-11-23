@@ -1,8 +1,7 @@
+import { flush } from "solid-js"
 import { expect, mock, test } from "bun:test"
-import * as solidRuntime from "solid-js/dist/solid.js"
-import { createRoot, createSignal } from "solid-js/dist/solid.js"
-
-mock.module("solid-js", () => solidRuntime)
+import * as solidRuntime from "solid-js"
+import { createRoot, createSignal } from "solid-js"
 
 const { activeProjectStateCreate } = await import("../../../src/project/ui/activeProjectStateCreate.js")
 const { newSessionDialogStateCreate } = await import("../../../src/session/ui/newSessionDialogStateCreate.js")
@@ -38,17 +37,22 @@ test("confirming an existing project hands off without creating a session", () =
       }),
     }
   })
+  flush()
 
   root.state.openChange(true)
+  flush()
   root.state.projectChange("/workspace/codeline")
+  flush()
   expect(root.state.primaryActionLabel()).toBe("Use project")
   root.state.formSubmit({ preventDefault: () => undefined } as SubmitEvent)
 
+  flush()
   expect(createdProjectPaths).toEqual([])
   expect(root.state.open()).toBe(false)
   expect(root.projectPathOverride.get()).toBe("/workspace/codeline")
   expect(newSessionStarts).toHaveLength(1)
   root.dispose()
+  flush()
 })
 
 test("new project selection opens the project dialog and selects the confirmed path", () => {
@@ -77,30 +81,39 @@ test("new project selection opens the project dialog and selects the confirmed p
       }),
     }
   })
+  flush()
 
   root.state.openChange(true)
+  flush()
   root.state.projectChange(root.state.newProjectOptionValue)
+  flush()
   // Selecting "New project" only renames the primary action; the project form is
   // not shown until the primary action is submitted.
+  flush()
   expect(root.state.newProjectOpen()).toBe(false)
   expect(root.state.open()).toBe(true)
   expect(root.state.selectedProjectPath()).toBe(root.state.newProjectOptionValue)
   expect(root.state.primaryActionLabel()).toBe("New Project")
   root.state.formSubmit({ preventDefault: () => undefined } as SubmitEvent)
+  flush()
   expect(createdProjectPaths).toEqual([])
   // The single dialog swaps to the project form while staying open (one modal only).
+  flush()
   expect(root.state.newProjectOpen()).toBe(true)
   expect(root.state.open()).toBe(true)
   expect(root.state.dialogTitle()).toBe("New Project")
   // Confirming a project closes the project form and selects the confirmed path.
   root.activeProject.projectActivate({ label: "New", path: "/workspace/new" })
+  flush()
   root.state.projectConfirmed("/workspace/new")
+  flush()
   expect(root.state.newProjectOpen()).toBe(false)
   expect(root.state.open()).toBe(true)
   expect(root.state.dialogTitle()).toBe("New Session")
   expect(root.state.selectedProjectPath()).toBe("/workspace/new")
 
   root.dispose()
+  flush()
 })
 
 test("an existing project handoff navigates from an existing session to the no-session route", () => {
@@ -129,16 +142,21 @@ test("an existing project handoff navigates from an existing session to the no-s
       state,
     }
   })
+  flush()
 
   root.state.openChange(true)
+  flush()
   root.state.projectChange("~")
+  flush()
   root.state.formSubmit({ preventDefault: () => undefined } as SubmitEvent)
 
+  flush()
   expect(root.state.open()).toBe(false)
   expect(root.state.newProjectOpen()).toBe(false)
   expect(selectedSessionId()).toBe("session-id")
   expect(newSessionStarts).toHaveLength(1)
   root.dispose()
+  flush()
 })
 
 test("the selected project handoff does not change the active project", () => {
@@ -156,21 +174,29 @@ test("the selected project handoff does not change the active project", () => {
     },
     sessionCreateStatus: () => "idle" as const,
   } as unknown as SessionTargetSelectorState
-  const state = newSessionDialogStateCreate({
-    activeProject,
-    projectPathOverride,
-    projects: () => [{ projectLabel: "Other", projectPath: "/workspace/other" }],
-    sessionTarget,
-  })
+  const { state, dispose } = createRoot((dispose) => ({
+    state: newSessionDialogStateCreate({
+      activeProject,
+      projectPathOverride,
+      projects: () => [{ projectLabel: "Other", projectPath: "/workspace/other" }],
+      sessionTarget,
+    }),
+    dispose,
+  }))
+  flush()
 
   state.openChange(true)
+  flush()
   expect(projectPathOverride.get()).toBe("/workspace/active")
   state.projectChange("/workspace/other")
+  flush()
   expect(projectPathOverride.get()).toBe("/workspace/other")
   state.formSubmit({ preventDefault: () => undefined } as SubmitEvent)
+  flush()
   expect(createdProjectPaths).toEqual([])
   expect(activeProject.project().path).toBe("/workspace/active")
   expect(projectPathOverride.get()).toBe("/workspace/other")
+  dispose()
 })
 
 test("a controlled dialog closes after project handoff without clearing its pending project", () => {
@@ -178,30 +204,38 @@ test("a controlled dialog closes after project handoff without clearing its pend
   const activeProject = activeProjectStateCreate()
   const projectPathOverride = signalObjectCreate<string | null>(null)
   const newSessionStarts: number[] = []
-  const state = newSessionDialogStateCreate({
-    activeProject,
-    onOpenChange: setDialogOpen,
-    open: dialogOpen,
-    projectPathOverride,
-    projects: () => [{ projectLabel: "Other", projectPath: "/workspace/other" }],
-    sessionTarget: {
-      canCreateSession: () => true,
-      isCreatingSession: () => false,
-      sessionCreateErrorMessage: () => undefined,
-      selectedSessionId: () => null,
-      sessionCreateStart: async () => "session-id",
-      sessionCreateStatus: () => "idle" as const,
-      sessionNew: () => newSessionStarts.push(1),
-    } as unknown as SessionTargetSelectorState,
-  })
+  const { state, dispose } = createRoot((dispose) => ({
+    state: newSessionDialogStateCreate({
+      activeProject,
+      onOpenChange: setDialogOpen,
+      open: dialogOpen,
+      projectPathOverride,
+      projects: () => [{ projectLabel: "Other", projectPath: "/workspace/other" }],
+      sessionTarget: {
+        canCreateSession: () => true,
+        isCreatingSession: () => false,
+        sessionCreateErrorMessage: () => undefined,
+        selectedSessionId: () => null,
+        sessionCreateStart: async () => "session-id",
+        sessionCreateStatus: () => "idle" as const,
+        sessionNew: () => newSessionStarts.push(1),
+      } as unknown as SessionTargetSelectorState,
+    }),
+    dispose,
+  }))
+  flush()
 
   state.openChange(true)
+  flush()
   state.projectChange("/workspace/other")
+  flush()
   state.formSubmit({ preventDefault: () => undefined } as SubmitEvent)
 
+  flush()
   expect(dialogOpen()).toBe(false)
   expect(projectPathOverride.get()).toBe("/workspace/other")
   expect(newSessionStarts).toHaveLength(1)
+  dispose()
 })
 
 test("New Session lists registered projects with 0 sessions and sets projectIdOverride", () => {
@@ -256,29 +290,35 @@ test("New Session lists registered projects with 0 sessions and sets projectIdOv
     status: () => "ready" as const,
   }
 
-  const state = newSessionDialogStateCreate({
-    activeProject,
-    projectIdOverride,
-    projectPathOverride,
-    projectRegistry: mockRegistry,
-    sessionTarget: {
-      canCreateSession: () => true,
-      isCreatingSession: () => false,
-      sessionCreateErrorMessage: () => undefined,
-      selectedSessionId: () => null,
-      sessionCreateStart: async () => "session-id",
-      sessionCreateStatus: () => "idle" as const,
-      sessionNew: () => newSessionStarts.push(1),
-    } as unknown as SessionTargetSelectorState,
-  })
+  const { state, dispose } = createRoot((dispose) => ({
+    state: newSessionDialogStateCreate({
+      activeProject,
+      projectIdOverride,
+      projectPathOverride,
+      projectRegistry: mockRegistry,
+      sessionTarget: {
+        canCreateSession: () => true,
+        isCreatingSession: () => false,
+        sessionCreateErrorMessage: () => undefined,
+        selectedSessionId: () => null,
+        sessionCreateStart: async () => "session-id",
+        sessionCreateStatus: () => "idle" as const,
+        sessionNew: () => newSessionStarts.push(1),
+      } as unknown as SessionTargetSelectorState,
+    }),
+    dispose,
+  }))
+  flush()
 
   state.openChange(true)
+  flush()
   expect(state.projects()).toHaveLength(3)
   expect(state.projects().find((project) => project.id === "0198e6b5-8c2a-7b1d-9e4f-2a6c8d0e1fc3")?.disabled).toBe(true)
   expect(state.selectedProjectId()).toBe("0198e6b5-8c2a-7b1d-9e4f-2a6c8d0e1fc1")
 
   // Selecting available project with 0 sessions
   state.projectChange("0198e6b5-8c2a-7b1d-9e4f-2a6c8d0e1fc2")
+  flush()
   expect(state.selectedProjectId()).toBe("0198e6b5-8c2a-7b1d-9e4f-2a6c8d0e1fc2")
   expect(projectIdOverride.get()).toBe("0198e6b5-8c2a-7b1d-9e4f-2a6c8d0e1fc2")
   expect(projectPathOverride.get()).toBeNull()
@@ -286,14 +326,17 @@ test("New Session lists registered projects with 0 sessions and sets projectIdOv
 
   // Selecting unavailable project is prevented / cannot create session
   state.projectChange("0198e6b5-8c2a-7b1d-9e4f-2a6c8d0e1fc3")
+  flush()
   expect(state.selectedProjectId()).toBe("0198e6b5-8c2a-7b1d-9e4f-2a6c8d0e1fc2")
 
   // Confirming selection hands off with projectIdOverride
   state.formSubmit({ preventDefault: () => undefined } as SubmitEvent)
+  flush()
   expect(projectIdOverride.get()).toBe("0198e6b5-8c2a-7b1d-9e4f-2a6c8d0e1fc2")
   expect(projectPathOverride.get()).toBeNull()
   expect(newSessionStarts).toHaveLength(1)
   expect(state.open()).toBe(false)
+  dispose()
 })
 
 test("New Session when active project is unavailable selects first available project and allows creation", () => {
@@ -341,27 +384,33 @@ test("New Session when active project is unavailable selects first available pro
     status: () => "ready" as const,
   }
 
-  const state = newSessionDialogStateCreate({
-    activeProject,
-    projectIdOverride,
-    projectPathOverride,
-    projectRegistry: mockRegistry,
-    sessionTarget: {
-      canCreateSession: () => true,
-      isCreatingSession: () => false,
-      sessionCreateErrorMessage: () => undefined,
-      selectedSessionId: () => null,
-      sessionCreateStart: async () => "session-id",
-      sessionCreateStatus: () => "idle" as const,
-      sessionNew: () => newSessionStarts.push(1),
-    } as unknown as SessionTargetSelectorState,
-  })
+  const { state, dispose } = createRoot((dispose) => ({
+    state: newSessionDialogStateCreate({
+      activeProject,
+      projectIdOverride,
+      projectPathOverride,
+      projectRegistry: mockRegistry,
+      sessionTarget: {
+        canCreateSession: () => true,
+        isCreatingSession: () => false,
+        sessionCreateErrorMessage: () => undefined,
+        selectedSessionId: () => null,
+        sessionCreateStart: async () => "session-id",
+        sessionCreateStatus: () => "idle" as const,
+        sessionNew: () => newSessionStarts.push(1),
+      } as unknown as SessionTargetSelectorState,
+    }),
+    dispose,
+  }))
+  flush()
 
   state.openChange(true)
+  flush()
   expect(state.projects()).toHaveLength(2)
   expect(state.selectedProjectId()).toBe("0198e6b5-8c2a-7b1d-9e4f-2a6c8d0e1fc5")
   expect(projectIdOverride.get()).toBe("0198e6b5-8c2a-7b1d-9e4f-2a6c8d0e1fc5")
   expect(state.canCreateSession()).toBe(true)
+  dispose()
 })
 
 test("New Session with empty registry defaults to new project option", () => {
@@ -409,28 +458,34 @@ test("New Session with empty registry defaults to new project option", () => {
     status: () => "empty" as const,
   }
 
-  const state = newSessionDialogStateCreate({
-    activeProject,
-    projectIdOverride,
-    projectPathOverride,
-    projectRegistry: mockRegistry,
-    sessionTarget: {
-      canCreateSession: () => true,
-      isCreatingSession: () => false,
-      sessionCreateErrorMessage: () => undefined,
-      selectedSessionId: () => null,
-      sessionCreateStart: async () => "session-id",
-      sessionCreateStatus: () => "idle" as const,
-    } as unknown as SessionTargetSelectorState,
-  })
+  const { state, dispose } = createRoot((dispose) => ({
+    state: newSessionDialogStateCreate({
+      activeProject,
+      projectIdOverride,
+      projectPathOverride,
+      projectRegistry: mockRegistry,
+      sessionTarget: {
+        canCreateSession: () => true,
+        isCreatingSession: () => false,
+        sessionCreateErrorMessage: () => undefined,
+        selectedSessionId: () => null,
+        sessionCreateStart: async () => "session-id",
+        sessionCreateStatus: () => "idle" as const,
+      } as unknown as SessionTargetSelectorState,
+    }),
+    dispose,
+  }))
+  flush()
 
   state.openChange(true)
+  flush()
   expect(state.projects()).toHaveLength(0)
   expect(state.selectedProjectId()).toBe(state.newProjectOptionValue)
   expect(state.primaryActionLabel()).toBe("New Project")
 
   // Submitting opens new project form
   state.formSubmit({ preventDefault: () => undefined } as SubmitEvent)
+  flush()
   expect(state.newProjectOpen()).toBe(true)
 
   // Confirming new project registers and sets projectIdOverride
@@ -441,7 +496,9 @@ test("New Session with empty registry defaults to new project option", () => {
     label: "Brand New",
     parentFolder: null,
   })
+  flush()
   expect(state.newProjectOpen()).toBe(false)
   expect(projectIdOverride.get()).toBe("0198e6b5-8c2a-7b1d-9e4f-2a6c8d0e1fc6")
   expect(projectPathOverride.get()).toBeNull()
+  dispose()
 })

@@ -1,11 +1,11 @@
+import { flush } from "solid-js"
 import { afterAll, expect, mock, test } from "bun:test"
-import * as solidRuntime from "solid-js/dist/solid.js"
-import { createRoot, createSignal } from "solid-js/dist/solid.js"
+import * as solidRuntime from "solid-js"
+import { createRoot, createSignal } from "solid-js"
 
-mock.module("solid-js", () => solidRuntime)
-mock.module("@adaptive-ds/solid-ui/utils/createSignalObject", () => ({
+mock.module("#ui/utils/createSignalObject.js", () => ({
   createSignalObject: <T>(value: T) => {
-    const [get, set] = createSignal(value)
+    const [get, set] = createSignal<T>(() => value)
     return { get, set }
   },
 }))
@@ -65,7 +65,7 @@ function pageResponse(sessions: ReturnType<typeof session>[], nextCursor: string
   })
 }
 
-async function flush() {
+async function tick() {
   for (let index = 0; index < 8; index += 1) await Promise.resolve()
   await new Promise((resolve) => setTimeout(resolve, 0))
 }
@@ -87,9 +87,11 @@ test("session list loads one HTTP page at a time until the cursor is exhausted",
     }),
   }))
 
+  flush()
   expect(root.state.isLoading()).toBe(true)
-  await flush()
+  await tick()
 
+  flush()
   expect(requests).toEqual(["/api/sessions?includeArchived=0&limit=2"])
   expect(root.state.isLoading()).toBe(false)
   expect(root.state.sidebar.canLoadMore()).toBe(true)
@@ -97,9 +99,11 @@ test("session list loads one HTTP page at a time until the cursor is exhausted",
 
   root.state.sidebar.loadMore()
   root.state.sidebar.loadMore()
+  flush()
   expect(root.state.sidebar.isLoadingMore()).toBe(true)
-  await flush()
+  await tick()
 
+  flush()
   expect(requests.at(-1)).toBe("/api/sessions?cursor=page-2&includeArchived=0&limit=2")
   expect(requests).toHaveLength(2)
   expect(root.state.sidebar.isLoadingMore()).toBe(false)
@@ -121,13 +125,16 @@ test("session list revalidates the first page without clearing retained rows", a
     }),
   }))
 
-  await flush()
+  await tick()
+  flush()
   expect(root.state.sidebar.activeRows().map((row) => row.session.id)).toEqual(["old"])
 
   root.state.revalidate()
+  flush()
   expect(root.state.sidebar.activeRows().map((row) => row.session.id)).toEqual(["old"])
-  await flush()
+  await tick()
 
+  flush()
   expect(attempt).toBe(2)
   expect(root.state.sidebar.activeRows().map((row) => row.session.id)).toEqual(["fresh"])
   root.rootDispose()
@@ -147,13 +154,16 @@ test("session list surfaces first-page failures and retries them", async () => {
     }),
   }))
 
-  await flush()
+  await tick()
+  flush()
   expect(root.state.isError()).toBe(true)
   expect(root.state.isLoading()).toBe(false)
 
   root.state.retry()
-  await flush()
+  flush()
+  await tick()
 
+  flush()
   expect(attempt).toBe(2)
   expect(root.state.isError()).toBe(false)
   expect(root.state.sidebar.canLoadMore()).toBe(false)
@@ -196,16 +206,20 @@ test("session list renames and deletes selected sessions through conditional HTT
     }),
   }))
 
-  await flush()
+  await tick()
   root.state.actions.sessionRenameOpen("new")
+  flush()
   root.state.actions.draftChange("  Renamed  ")
+  flush()
   await root.state.actions.sessionRenameSubmit()
 
+  flush()
   expect(requests.at(-2)).toEqual({ ifMatch: null, method: "GET", url: "/api/sessions/new" })
   expect(requests.at(-1)).toEqual({ ifMatch: '"session-etag"', method: "PATCH", url: "/api/sessions/new" })
   expect(root.state.actions.errorMessage()).toBe(null)
 
   await root.state.actions.sessionDeleteImmediate("new")
+  flush()
   expect(requests.at(-1)).toEqual({ ifMatch: '"session-etag"', method: "DELETE", url: "/api/sessions/new" })
   root.rootDispose()
 })
@@ -222,12 +236,15 @@ test("session list rejects invalid rename titles before issuing a request", asyn
     }),
   }))
 
-  await flush()
+  await tick()
   requests.length = 0
   root.state.actions.sessionRenameOpen("new")
+  flush()
   root.state.actions.draftChange("   ")
+  flush()
   await root.state.actions.sessionRenameSubmit()
 
+  flush()
   expect(requests).toEqual([])
   expect(root.state.actions.errorMessage()).toBe("Enter a session title.")
   root.rootDispose()
@@ -264,10 +281,12 @@ test("session list projects tab merges registered projects with 0 sessions", asy
     }),
   }))
 
-  await flush()
+  await tick()
   root.state.sidebar.selectTab("projects")
+  flush()
   expect(root.state.isEmpty()).toBe(false)
   const groups = root.state.sidebar.projectGroups()
+  flush()
   expect(groups.length).toBe(2)
   expect(groups[0]?.projectLabel).toBe("Home")
   expect(groups[0]?.sessions).toHaveLength(1)
@@ -341,8 +360,9 @@ test("session list projects tab organizes folders and uncategorized projects", a
     }),
   }))
 
-  await flush()
+  await tick()
   root.state.sidebar.selectTab("projects")
+  flush()
   expect(root.state.sidebar.folders()).toHaveLength(1)
   expect(root.state.sidebar.folders()[0]?.label).toBe("Work")
   expect(root.state.sidebar.folders()[0]?.projects).toHaveLength(1)
@@ -352,10 +372,13 @@ test("session list projects tab organizes folders and uncategorized projects", a
   expect(root.state.sidebar.uncategorizedProjects()[0]?.projectId).toBe(projectId2)
 
   // Test disclosure
+  flush()
   expect(root.state.disclosure.isFolderOpen(folderId)).toBe(true)
   root.state.disclosure.folderToggle(folderId, false)
+  flush()
   expect(root.state.disclosure.isFolderOpen(folderId, false)).toBe(false)
   // Force open when descendant selected
+  flush()
   expect(root.state.disclosure.isFolderOpen(folderId, true)).toBe(true)
   root.rootDispose()
 })
@@ -424,9 +447,10 @@ test("session list filtered tabs expose the folder hierarchy limited to matching
     }),
   }))
 
-  await flush()
+  await tick()
 
   root.state.sidebar.selectTab("recent")
+  flush()
   expect(root.state.sidebar.folders()).toHaveLength(1)
   expect(root.state.sidebar.folders()[0]?.projects[0]?.sessions.map((row) => row.session.id)).toEqual([
     "pinned-session",
@@ -435,11 +459,13 @@ test("session list filtered tabs expose the folder hierarchy limited to matching
   expect(root.state.sidebar.showsManagementControls()).toBe(false)
 
   root.state.sidebar.selectTab("pinned")
+  flush()
   expect(root.state.sidebar.folders()).toHaveLength(1)
   expect(root.state.sidebar.uncategorizedProjects()).toHaveLength(0)
   expect(root.state.isEmpty()).toBe(false)
 
   root.state.sidebar.selectTab("projects")
+  flush()
   expect(root.state.sidebar.showsManagementControls()).toBe(true)
   expect(root.state.sidebar.uncategorizedProjects().map((project) => project.projectId)).toEqual([projectId2])
   root.rootDispose()

@@ -1,8 +1,7 @@
+import { flush } from "solid-js"
 import { expect, mock, test } from "bun:test"
-import * as solidRuntime from "solid-js/dist/solid.js"
-import { createRoot } from "solid-js/dist/solid.js"
-
-mock.module("solid-js", () => solidRuntime)
+import * as solidRuntime from "solid-js"
+import { createRoot } from "solid-js"
 
 const { httpQueryCacheCreate } = await import("../../../src/ui/httpQueryCacheCreate.js")
 const { notesPageStateCreate } = await import("../../../src/note/ui/notesPageStateCreate.js")
@@ -49,6 +48,7 @@ test("the note list retains its cached representation across a conditional 304 r
   expect(root.value.dataStatus()).toBe("ready")
 
   root.value.revalidate()
+  flush()
   // The retained rows stay rendered while the conditional revalidation is in flight.
   expect(root.value.groups()[0]?.notes[0]?.content).toBe(note.content)
   expect(root.value.dataStatus()).toBe("reconciling")
@@ -75,6 +75,7 @@ test("a failed note-list revalidation reports stale without discarding the retai
 
   shouldFail = true
   root.value.revalidate()
+  flush()
   await tick()
 
   expect(root.value.groups()[0]?.notes[0]?.id).toBe("note-1")
@@ -120,6 +121,7 @@ test("the note list and workspace sidebar share one account-scoped representatio
   const sidebar = rootCreate(() =>
     noteWorkspacePageStateCreate({ accountId, fetcher, isOnline: () => true, noteId: () => "note-1" }),
   )
+  flush()
   // The second consumer renders the shared cached rows before its own revalidation settles.
   expect(sidebar.value.groups()[0]?.notes[0]?.id).toBe("note-1")
   expect(sidebar.value.isLoading()).toBe(false)

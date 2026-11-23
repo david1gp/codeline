@@ -1,8 +1,7 @@
+import { flush } from "solid-js"
 import { expect, mock, test } from "bun:test"
-import * as solidRuntime from "solid-js/dist/solid.js"
-import { createRoot } from "solid-js/dist/solid.js"
-
-mock.module("solid-js", () => solidRuntime)
+import * as solidRuntime from "solid-js"
+import { createRoot } from "solid-js"
 
 const { filesPageStateCreate } = await import("../../../src/project/ui/filesPageStateCreate.js")
 const { filesScreenViewCreate } = await import("../../../src/project/ui/filesScreenViewCreate.js")
@@ -76,6 +75,7 @@ test("Files page loads registered projects and accepts only an available selecti
   ])
 
   root.state.projectSelect(secondProject.id)
+  flush()
   expect(root.state.selectedProject()).toEqual(secondFilesProject)
   root.state.projectSelect(unavailableProject.id)
   expect(root.state.selectedProject()).toEqual(secondFilesProject)
@@ -192,6 +192,7 @@ test("Files screen scopes its browser to the selected project", async () => {
   expect(calls).toContain(`/api/project/directory?project=${firstProject.id}&path=`)
 
   root.state.projectSelect(secondProject.id)
+  flush()
   await tick()
 
   expect(calls).toContain(`/api/project/directory?project=${secondProject.id}&path=`)

@@ -1,10 +1,10 @@
+import { flush } from "solid-js"
 import { expect, mock, test } from "bun:test"
-import * as solidRuntime from "solid-js/dist/solid.js"
-import { createRoot, createSignal } from "solid-js/dist/solid.js"
+import * as solidRuntime from "solid-js"
+import { createRoot, createSignal } from "solid-js"
 import type { SessionDetailEvent } from "../../../src/session/api/sessionDetailEventSchema.js"
 import type { SessionStreamDelegation } from "../../../src/session/ui/sessionStreamGroupsDerive.js"
 
-mock.module("solid-js", () => solidRuntime)
 const { sessionStreamStateCreate } = await import("../../../src/session/ui/sessionStreamStateCreate.js")
 
 type DetailEntry = Extract<SessionDetailEvent, { eventType: "entry" }>
@@ -84,10 +84,13 @@ test("stream state derives selected detail independently from the global summary
     }),
   }))
 
+  flush()
   expect(root.state.groups()).toEqual([])
   enabledSet(true)
+  flush()
   inFlightMessagesSet([{ content: "pending", role: "assistant" }])
 
+  flush()
   expect(root.state.groups().map((group) => group.streamId)).toEqual(["run-1", "in-flight"])
   expect(root.state.groups()[0]?.entries).toEqual([
     { detail: "tool-call-1", id: "tool-entry-1", kind: "tool", label: "read", status: "start" },
@@ -119,6 +122,7 @@ test("stream state uses bounded active output while selected detail handoff is e
     }),
   }))
 
+  flush()
   expect(root.state.groups()[0]?.entries).toEqual([
     { detail: "Working", id: "run-1:snapshot", kind: "output", label: "Output" },
   ])
@@ -144,6 +148,7 @@ test("stream state keeps durable selected-detail identity while in-flight rows c
   const initialInFlight = root.state.groups()[1]?.entries[0]
 
   inFlightMessagesSet([{ content: "pending-2", role: "assistant" }])
+  flush()
   expect(root.state.groups()[0]?.entries[0]).toBe(durable)
   expect(root.state.groups()[1]?.entries[0]?.detail).toBe("pending-2")
   expect(root.state.groups()[1]?.entries[0]).not.toBe(initialInFlight)
@@ -163,6 +168,7 @@ test("stream state excludes retained detail from another selected session", () =
     }),
   }))
 
+  flush()
   expect(root.state.groups()).toEqual([])
   expect(root.state.isLoading()).toBe(false)
   root.dispose()
@@ -182,6 +188,7 @@ test("stream state exposes a newly available delegation through its reactive sea
     }),
   }))
 
+  flush()
   expect(root.state.groups()[0]?.entries[0]?.delegation).toBeUndefined()
   delegationsSet([
     {
@@ -194,6 +201,7 @@ test("stream state exposes a newly available delegation through its reactive sea
     },
   ])
 
+  flush()
   expect(root.state.groups()[0]?.entries[0]?.delegation).toMatchObject({
     childRunId: "child-run",
     childStreamId: "run-child:child-run",
@@ -217,6 +225,7 @@ test("uses authoritative run entry identity and preserves every exact terminal k
       }),
     }))
 
+    flush()
     expect(root.state.groups()[0]).toMatchObject({
       entries: [{ id: entry.entryId, kind: "terminal", status: terminalKind }],
       status: terminalKind,
@@ -246,6 +255,7 @@ test("uses authoritative run entry identity and preserves every exact terminal k
         sessionId: () => "session-1",
       }),
     }))
+    flush()
     expect(replaced.state.groups()[0]?.entries).toEqual([
       { id: entry.entryId, kind: "terminal", label: "Terminal", status: terminalKind },
     ])

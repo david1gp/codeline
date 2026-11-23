@@ -1,8 +1,9 @@
+import { flush } from "solid-js"
 import "fake-indexeddb/auto"
 import { afterEach, expect, mock, test } from "bun:test"
 import { deleteDB, type IDBPDatabase } from "idb"
-import * as solidRuntime from "solid-js/dist/solid.js"
-import { createRoot, createSignal } from "solid-js/dist/solid.js"
+import * as solidRuntime from "solid-js"
+import { createRoot, createSignal } from "solid-js"
 import type { RunDetailResponse } from "../../../src/run/api/runDetailResponseSchema.js"
 import type { RunToolDetailResponse } from "../../../src/run/api/runToolDetailResponseSchema.js"
 import type { SessionBoundedHistoryPage } from "../../../src/session/api/sessionBoundedHistoryPageSchema.js"
@@ -19,7 +20,6 @@ import { sessionCacheSnapshotRead } from "../../../src/session/storage/sessionCa
 import { sessionCacheSnapshotReplace } from "../../../src/session/storage/sessionCacheSnapshotReplace.js"
 import { sessionCacheToolDetailRead } from "../../../src/session/storage/sessionCacheToolDetailRead.js"
 
-mock.module("solid-js", () => solidRuntime)
 const { sessionBoundedHistoryStateCreate } = await import(
   "../../../src/session/client/sessionBoundedHistoryStateCreate.js"
 )
@@ -144,12 +144,14 @@ test("renders a cached bounded snapshot while online revalidation is pending and
   }))
 
   await settle()
+  flush()
   expect(root.state.snapshot()?.session.title).toBe("Cached")
   expect(root.state.semanticSteps().map((step) => step.id)).toEqual(["entry-1"])
   expect(root.state.cacheStatus()).toBe("revalidating")
 
   releaseFetch?.()
   await settle()
+  flush()
   expect(root.state.snapshot()?.session.title).toBe("Online")
   expect(await sessionCacheSnapshotRead(database, { sessionId: "session-1", userId: "user-a" })).toEqual({
     success: true,
@@ -157,6 +159,7 @@ test("renders a cached bounded snapshot while online revalidation is pending and
   })
   root.dispose()
   database.close()
+  flush()
 })
 
 test("ignores a stale online revalidation after switching accounts", async () => {
@@ -191,19 +194,25 @@ test("ignores a stale online revalidation after switching accounts", async () =>
   }))
 
   await settle()
+  flush()
   expect(root.state.snapshot()?.session.title).toBe("Account A")
   userIdSet("user-b")
+  flush()
   await settle()
+  flush()
   expect(root.state.snapshot()?.session.title).toBe("Account B")
 
   releaseA?.()
   await settle()
+  flush()
   expect(root.state.snapshot()?.session.title).toBe("Account B")
   releaseB?.()
   await settle()
+  flush()
   expect(root.state.snapshot()?.session.title).toBe("Account B")
   root.dispose()
   database.close()
+  flush()
 })
 
 test("retains offline records across sign-out and isolates the same session id when accounts switch", async () => {
@@ -225,20 +234,25 @@ test("retains offline records across sign-out and isolates the same session id w
   }))
 
   await settle()
+  flush()
   expect(root.state.snapshot()?.session.title).toBe("Account A")
   expect(root.state.hasOnlineSnapshot()).toBe(false)
   expect(root.state.cacheStatus()).toBe("offline")
 
   userIdSet("user-b")
+  flush()
   expect(root.state.snapshot()).toBeUndefined()
   expect(root.state.semanticSteps()).toEqual([])
   expect(root.state.hasMore()).toBe(false)
   await settle()
+  flush()
   expect(root.state.snapshot()?.session.title).toBe("Account B")
   expect(root.state.semanticSteps().map((step) => step.id)).toEqual(["entry-9"])
 
   userIdSet("user-a")
+  flush()
   await settle()
+  flush()
   expect(root.state.snapshot()?.session.title).toBe("Account A")
   expect(await sessionCacheSnapshotRead(database, { sessionId: "session-1", userId: "user-a" })).toEqual({
     success: true,
@@ -250,6 +264,7 @@ test("retains offline records across sign-out and isolates the same session id w
   })
   root.dispose()
   database.close()
+  flush()
 })
 
 test("renders the last active account cache while signed out without deleting retained records", async () => {
@@ -266,6 +281,7 @@ test("renders the last active account cache while signed out without deleting re
   }
   sessionLastActiveAccountWrite("user-a", storage)
   await settle()
+  flush()
   expect(sessionLastActiveAccountRead(storage)).toBe("user-a")
 
   const root = createRoot((dispose) => ({
@@ -279,6 +295,7 @@ test("renders the last active account cache while signed out without deleting re
     }),
   }))
   await settle()
+  flush()
   expect(root.state.snapshot()?.session.title).toBe("Retained after sign-out")
   expect(root.state.cacheStatus()).toBe("offline")
   expect(await sessionCacheSnapshotRead(database, { sessionId: "session-1", userId: "user-a" })).toEqual({
@@ -287,6 +304,7 @@ test("renders the last active account cache while signed out without deleting re
   })
   root.dispose()
   database.close()
+  flush()
 })
 
 test("offline cache rendering stays empty without an account or matching cache", async () => {
@@ -306,15 +324,21 @@ test("offline cache rendering stays empty without an account or matching cache",
   }))
 
   await settle()
+  flush()
   expect(root.state.snapshot()).toBeUndefined()
   userIdSet("user-a")
+  flush()
   await settle()
+  flush()
   expect(root.state.snapshot()).toBeUndefined()
   userIdSet("user-b")
+  flush()
   await settle()
+  flush()
   expect(root.state.snapshot()?.session.title).toBe("Account B")
   root.dispose()
   database.close()
+  flush()
 })
 
 test("clears expanded cached detail before reading the same detail for another account", async () => {
@@ -356,13 +380,17 @@ test("clears expanded cached detail before reading the same detail for another a
 
   root.state.detailExpand()
   await settle()
+  flush()
   expect(root.state.detail()).toEqual(detailA)
   userIdSet("user-b")
+  flush()
   expect(root.state.detail()).toBeUndefined()
   await settle()
+  flush()
   expect(root.state.detail()).toEqual(detailB)
   root.dispose()
   database.close()
+  flush()
 })
 
 test("persists older pages, finalized run-tool details, and an authoritative terminal replacement", async () => {
@@ -387,6 +415,7 @@ test("persists older pages, finalized run-tool details, and an authoritative ter
   }))
   await settle()
   await root.state.loadOlder()
+  flush()
   expect(
     await sessionCacheHistoryPageRead(database, {
       requestCursor: "older-1",
@@ -409,6 +438,7 @@ test("persists older pages, finalized run-tool details, and an authoritative ter
   }))
   runRow.state.detailExpand()
   await settle()
+  flush()
   expect(
     await sessionCacheRunDetailRead(database, {
       runId: "run-1",
@@ -438,6 +468,7 @@ test("persists older pages, finalized run-tool details, and an authoritative ter
   }))
   toolRow.state.detailExpand()
   await settle()
+  flush()
   expect(
     await sessionCacheToolDetailRead(database, {
       detailId: "tool-1",
@@ -448,7 +479,9 @@ test("persists older pages, finalized run-tool details, and an authoritative ter
   ).toEqual({ success: true, data: toolDetail })
 
   root.state.refresh()
+  flush()
   await settle()
+  flush()
   expect(root.state.snapshot()?.session.title).toBe("Completed")
   expect(await sessionCacheSnapshotRead(database, { sessionId: "session-1", userId: "user-a" })).toEqual({
     success: true,
@@ -458,6 +491,7 @@ test("persists older pages, finalized run-tool details, and an authoritative ter
   toolRow.dispose()
   root.dispose()
   database.close()
+  flush()
 })
 
 test("clears volatile page state on account change without deleting cached pages", async () => {
@@ -488,11 +522,14 @@ test("clears volatile page state on account change without deleting cached pages
 
   await settle()
   await root.state.loadOlder()
+  flush()
   expect(root.state.semanticSteps().map((step) => step.id)).toEqual(["entry-1", "entry-2", "entry-4", "entry-5"])
   userIdSet("user-b")
+  flush()
   expect(root.state.semanticSteps()).toEqual([])
   expect(root.state.hasMore()).toBe(false)
   await settle()
+  flush()
   expect(root.state.semanticSteps().map((step) => step.id)).toEqual(["entry-9"])
   expect(
     await sessionCacheHistoryPageRead(database, {
@@ -503,4 +540,5 @@ test("clears volatile page state on account change without deleting cached pages
   ).toEqual({ success: true, data: page })
   root.dispose()
   database.close()
+  flush()
 })

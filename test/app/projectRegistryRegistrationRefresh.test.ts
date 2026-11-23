@@ -1,8 +1,8 @@
+import { testContextMount } from "../testContextMount.js"
+import { flush } from "solid-js"
 import { expect, mock, test } from "bun:test"
-import * as solidRuntime from "solid-js/dist/solid.js"
-import { createRoot } from "solid-js/dist/solid.js"
-
-mock.module("solid-js", () => solidRuntime)
+import * as solidRuntime from "solid-js"
+import { createRoot } from "solid-js"
 
 const windowNavigation = {
   innerWidth: 1440,
@@ -167,6 +167,7 @@ test("registering a new project refreshes shared registry and updates sidebar, N
   await tick()
 
   // Initial state check
+  flush()
   expect(root.projectRegistry.projects()).toHaveLength(1)
   expect(root.sidebar.sidebar.projectGroups()).toHaveLength(1)
   expect(root.sidebar.sidebar.projectGroups()[0]?.projectLabel).toBe("Initial Project")
@@ -179,12 +180,15 @@ test("registering a new project refreshes shared registry and updates sidebar, N
 
   // Simulate registering a project from the New Project dialog (e.g. from Projects sidebar)
   root.newProjectDialog.pathChange("/workspace/newly-registered")
+  flush()
   const success = await root.newProjectDialog.projectConfirm()
+  flush()
   expect(success).toBe(true)
 
   await tick()
 
   // Verify all consumers immediately updated to include the newly registered project
+  flush()
   expect(root.projectRegistry.projects()).toHaveLength(2)
   expect(root.sidebar.sidebar.projectGroups()).toHaveLength(2)
   expect(root.sidebar.sidebar.projectGroups().map((group) => group.projectLabel)).toContain("Newly Registered")
@@ -237,20 +241,15 @@ test("New Project dialog without explicit projectRegistry prop inherits and refr
 
     // Simulate provider context containing shared appShell
     let newProjectDialog!: ReturnType<typeof newProjectDialogStateCreate>
-    const mockAppShell = { projectRegistry } as unknown as Parameters<typeof appShellContext.Provider>[0]["value"]
+    const mockAppShell = { projectRegistry } as unknown as Parameters<typeof appShellContext>[0]["value"]
 
-    ;(
-      solidRuntime as unknown as { createComponent: (comp: unknown, props: Record<string, unknown>) => unknown }
-    ).createComponent(appShellContext.Provider, {
-      value: mockAppShell,
-      get children() {
-        newProjectDialog = newProjectDialogStateCreate({
-          activeProject,
-          debounceMs: 0,
-          fetch: fetcher,
-        })
-        return null
-      },
+    testContextMount(appShellContext, mockAppShell, () => {
+      newProjectDialog = newProjectDialogStateCreate({
+        activeProject,
+        debounceMs: 0,
+        fetch: fetcher,
+      })
+      return null
     })
 
     return {
@@ -262,13 +261,17 @@ test("New Project dialog without explicit projectRegistry prop inherits and refr
   })
 
   await tick()
+  flush()
   expect(root.projectRegistry.projects()).toHaveLength(1)
 
   root.newProjectDialog.pathChange("/workspace/via-context")
+  flush()
   const success = await root.newProjectDialog.projectConfirm()
+  flush()
   expect(success).toBe(true)
 
   await tick()
+  flush()
   expect(root.projectRegistry.projects()).toHaveLength(2)
   expect(root.projectRegistry.projects().map((p) => p.label)).toContain("Via Context")
 

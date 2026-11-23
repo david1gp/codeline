@@ -1,5 +1,6 @@
+import { flush, runWithOwner } from "solid-js"
 import { expect, test } from "bun:test"
-import { createRoot } from "solid-js/dist/solid.js"
+import { createRoot } from "solid-js"
 import { sessionSearchStateCreate } from "../../../src/session/ui/sessionSearchStateCreate.js"
 
 function navigationCreate(initialUrl: string) {
@@ -79,22 +80,26 @@ test("search state reads and replaces the URL query and parses results", async (
   })
 
   await new Promise((resolve) => setTimeout(resolve, 0))
+  flush()
   expect(dispose.state.query()).toBe("title")
   expect(dispose.state.sessions()).toEqual([sessionCreate("one", "Title match")])
   expect(dispose.state.isComplete()).toBe(true)
   expect(calls).toEqual(["/api/sessions?includeArchived=0&limit=100&search=title"])
 
   dispose.state.updateQuery("  metadata value  ")
+  flush()
   expect(dispose.state.query()).toBe("metadata value")
   expect(navigation.href).toBe("https://codeline.test/sessions/search?session=selected&search=metadata+value")
   expect(navigation.replacedUrls).toHaveLength(1)
   dispose.state.updateQuery("")
+  flush()
   expect(navigation.href).toBe("https://codeline.test/sessions/search?session=selected")
   expect(dispose.state.sessions()).toEqual([])
   expect(dispose.state.isActive()).toBe(false)
   expect(dispose.state.isLoading()).toBe(false)
   navigation.navigateExternally("https://codeline.test/sessions/search?session=selected&search=title")
   await new Promise((resolve) => setTimeout(resolve, 0))
+  flush()
   expect(dispose.state.query()).toBe("title")
   expect(dispose.state.isComplete()).toBe(true)
   dispose.rootDispose()
@@ -112,14 +117,18 @@ test("search state exposes request failures and retries", async () => {
         return searchResponse([])
       },
     })
-    state.updateQuery("missing")
+    runWithOwner(null, () => state.updateQuery("missing"))
+    runWithOwner(null, flush)
     return { rootDispose, state }
   })
 
   await new Promise((resolve) => setTimeout(resolve, 0))
+  flush()
   expect(dispose.state.isError()).toBe(true)
   dispose.state.retry()
+  flush()
   await new Promise((resolve) => setTimeout(resolve, 0))
+  flush()
   expect(dispose.state.isComplete()).toBe(true)
   expect(attempt).toBe(2)
   dispose.rootDispose()

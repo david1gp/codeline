@@ -1,7 +1,7 @@
 import { expect, mock, test } from "bun:test"
 import { sessionDisplayModeStorageKey } from "../../../src/session/ui/sessionDisplayModeStorageKey.js"
 
-mock.module("@adaptive-ds/solid-ui/utils/createSignalObject", () => ({
+mock.module("#ui/utils/createSignalObject.js", () => ({
   createSignalObject: <T>(value: T) => {
     let current = value
     return { get: () => current, set: (next: T) => (current = next) }

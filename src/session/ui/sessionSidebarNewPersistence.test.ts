@@ -1,3 +1,4 @@
+import { testContextMount } from "../../../test/testContextMount.js"
 import { flush, runWithOwner } from "solid-js"
 import { expect, test } from "bun:test"
 import { createComponent, createRoot } from "solid-js"
@@ -78,23 +79,24 @@ test("manual ordering survives sidebar remounts for the same account", () => {
     isSelected: () => false,
   })) as unknown as () => SessionListState
   const provideAccount = (children: () => void) =>
-    createComponent(applicationAccountContext, {
-      value: account,
-      get children() {
-        return children() as unknown as JSX.Element
-      },
+    testContextMount(applicationAccountContext, account, () => {
+      children()
+      return null
     })
 
   try {
-    createRoot((dispose) => {
+    let state!: ReturnType<typeof sessionSidebarNewStateCreate>
+    const dispose = createRoot((dispose) => {
       provideAccount(() => {
-        const state = sessionSidebarNewStateCreate(list)
-        state.moveBy("session-c", -2)
-        runWithOwner(null, flush)
-        expect(state.sessions().map(({ id }) => id)).toEqual(["session-c", "session-a", "session-b"])
+        state = sessionSidebarNewStateCreate(list)
       })
-      dispose()
+      return dispose
     })
+    flush()
+    state.moveBy("session-c", -2)
+    flush()
+    expect(state.sessions().map(({ id }) => id)).toEqual(["session-c", "session-a", "session-b"])
+    dispose()
     flush()
     expect(sessionSidebarNewOrderRead("account:ordered", storage)).toEqual(["session-c", "session-a", "session-b"])
 
@@ -121,11 +123,9 @@ test("FormKit proposed order updates visible sessions without losing paginated s
     isSelected: () => false,
   })) as unknown as () => SessionListState
   const provideAccount = (children: () => void) =>
-    createComponent(applicationAccountContext, {
-      value: account,
-      get children() {
-        return children() as unknown as JSX.Element
-      },
+    testContextMount(applicationAccountContext, account, () => {
+      children()
+      return null
     })
 
   try {

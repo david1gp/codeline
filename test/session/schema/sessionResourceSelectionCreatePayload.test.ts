@@ -1,9 +1,7 @@
 import { expect, mock, test } from "bun:test"
-import * as solidRuntime from "solid-js/dist/solid.js"
-import { createRoot } from "solid-js/dist/solid.js"
+import * as solidRuntime from "solid-js"
+import { createRoot } from "solid-js"
 import * as v from "valibot"
-
-mock.module("solid-js", () => solidRuntime)
 
 const { sessionTargetSelectorStateCreate } = await import("../../../src/session/ui/sessionTargetSelectorStateCreate.js")
 const { sessionCreateRequestSchema } = await import("../../../src/session/schema/sessionCreateRequestSchema.js")

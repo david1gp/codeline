@@ -1,11 +1,10 @@
+import { flush } from "solid-js"
 import { expect, mock, test } from "bun:test"
-import * as solidRuntime from "solid-js/dist/solid.js"
-import { createRoot, createSignal } from "solid-js/dist/solid.js"
+import * as solidRuntime from "solid-js"
+import { createRoot, createSignal } from "solid-js"
 import type { AgentToolDefaults } from "../../../src/agents/schema/agentToolDefaultsSchema.js"
 import type { SessionExecutionSelection } from "../../../src/session/schema/sessionExecutionSelectionSchema.js"
 import type { SessionResourceSelectorAgentTools } from "../../../src/session/ui/sessionResourceSelectorView.js"
-
-mock.module("solid-js", () => solidRuntime)
 
 const { sessionResourceSelectorStateCreate } = await import(
   "../../../src/session/ui/sessionResourceSelectorStateCreate.js"
@@ -402,6 +401,7 @@ test("the pre-session workspace resolves the project id and loads the effective 
   const created = stateCreate({ requests })
   await effectsSettle()
 
+  flush()
   expect(created.state.status()).toBe("ready")
   expect(created.state.isMutable()).toBe(true)
   expect(requests.filter((url) => url.startsWith("/api/project/registry")).length).toBe(1)
@@ -428,6 +428,7 @@ test("the pre-session workspace consumes the built-in All selection across globa
   })
   await effectsSettle()
 
+  flush()
   expect(created.state.presetName()).toBe("all")
   expect(created.state.presets().find(({ name }) => name === "all")).toMatchObject({
     displayName: "All",
@@ -442,6 +443,7 @@ test("a registered project id loads resources without resolving the id as a file
   const created = stateCreate({ projectId, projectPath: null, requests })
   await effectsSettle()
 
+  flush()
   expect(created.state.status()).toBe("ready")
   expect(requests.some((url) => url.startsWith("/api/project/identity"))).toBe(false)
   expect(requests.some((url) => url.includes(`/api/project/skills/catalog?project=${projectId}`))).toBe(true)
@@ -457,8 +459,10 @@ test("the pre-session resource reads follow the selected project override", asyn
   await effectsSettle()
 
   created.projectPathSet("/workspace/other")
+  flush()
   await effectsSettle()
 
+  flush()
   expect(requests.some((url) => url === "/api/project/identity?path=%2Fworkspace%2Fother")).toBe(true)
   expect(requests.some((url) => url === "/api/agent-instructions?project=" + projectId)).toBe(true)
   created.dispose()
@@ -468,6 +472,7 @@ test("the creation state initializes editable prompt and instruction defaults wi
   const created = stateCreate({})
   await effectsSettle()
 
+  flush()
   expect(created.state.agentPrompt()).toBe("Use the selected agent prompt.")
   expect(created.state.agentPromptCharacterCount()).toBe("Use the selected agent prompt.".length)
   expect(created.state.agentPromptEstimatedTokens()).toBe(Math.ceil("Use the selected agent prompt.".length / 4))
@@ -478,13 +483,16 @@ test("the creation state initializes editable prompt and instruction defaults wi
   expect(created.state.instructionContent(globalInstructionPath)).toBe(globalInstructionContent)
   expect(created.state.instructionContent(projectInstructionPath)).toBe(projectInstructionContent)
   const instructionCharacterCount = `${globalInstructionContent}\n\n${projectInstructionContent}`.length
+  flush()
   expect(created.state.instructionCharacterCount()).toBe(instructionCharacterCount)
   expect(created.state.instructionEstimatedTokens()).toBe(Math.ceil(instructionCharacterCount / 4))
   expect(created.state.instructionOverrides()).toEqual({})
 
   created.state.agentPromptChange("An edited prompt.")
+  flush()
   created.state.instructionContentChange(projectInstructionPath, "An edited AGENTS.md.")
 
+  flush()
   expect(created.state.agentPrompt()).toBe("An edited prompt.")
   expect(created.state.agentPromptCharacterCount()).toBe("An edited prompt.".length)
   expect(created.state.agentPromptEstimatedTokens()).toBe(Math.ceil("An edited prompt.".length / 4))
@@ -493,6 +501,7 @@ test("the creation state initializes editable prompt and instruction defaults wi
   expect(created.state.instructionCharacterCount()).toBe(`${globalInstructionContent}\n\nAn edited AGENTS.md.`.length)
 
   created.state.instructionContentChange(projectInstructionPath, projectInstructionContent)
+  flush()
   expect(created.state.instructionOverrides()).toEqual({})
   created.dispose()
 })
@@ -502,11 +511,14 @@ test("selecting a preset overrides the saved default and applies its exclusions"
   await effectsSettle()
 
   created.state.presetSelect("unknown-preset")
+  flush()
   expect(created.state.presetName()).toBe("all")
 
   created.state.presetSelect("focused")
+  flush()
   await effectsSettle()
 
+  flush()
   expect(created.state.presetName()).toBe("focused")
   expect(created.state.presetSource()).toBe("override")
   expect(created.state.activeSkills().map(({ name }) => name)).toEqual(["code-style", "commits"])
@@ -521,10 +533,13 @@ test("individual skill and folder toggling is disabled while All is the active p
   const created = stateCreate({})
   await effectsSettle()
 
+  flush()
   expect(created.state.presetName()).toBe("all")
   created.state.skillToggle("commits", false)
+  flush()
   created.state.folderToggle(".agents/skills/code", false)
 
+  flush()
   expect(created.state.activeSkills().map(({ name }) => name)).toEqual(["agent-browser", "code-style", "commits"])
   expect(created.state.pendingSkillSelection()).toEqual({
     override: { disabledSkills: [], enabledSkills: [] },
@@ -538,13 +553,16 @@ test("a folder toggle recurses into descendant skills and updates the pending ov
   await effectsSettle()
 
   created.state.presetSelect("default")
+  flush()
   await effectsSettle()
 
   created.state.folderToggle(".agents/skills/code", false)
+  flush()
   expect(created.state.activeSkills().map(({ name }) => name)).toEqual(["agent-browser"])
   expect(created.state.pendingSkillSelection()?.override.disabledSkills).toEqual(["code-style", "commits"])
 
   created.state.folderToggle(".agents/skills/code", true)
+  flush()
   expect(created.state.activeSkills().map(({ name }) => name)).toEqual(["agent-browser", "code-style", "commits"])
   expect(created.state.pendingSkillSelection()?.override.disabledSkills).toEqual([])
   created.dispose()
@@ -555,10 +573,12 @@ test("an individual skill override layers over the recursive folder selection", 
   await effectsSettle()
 
   created.state.presetSelect("default")
+  flush()
   await effectsSettle()
 
   created.state.skillToggle("commits", false)
 
+  flush()
   expect(created.state.activeSkills().map(({ name }) => name)).toEqual(["agent-browser", "code-style"])
   expect(created.state.folders().find(({ path }) => path === ".agents/skills/code")?.selection).toBe("partial")
   expect(created.state.pendingSkillSelection()).toEqual({
@@ -573,33 +593,40 @@ test("a single skill toggle only replaces the toggled node and its aggregating f
   await effectsSettle()
 
   created.state.presetSelect("default")
+  flush()
   await effectsSettle()
 
   const foldersBefore = created.state.folders()
   const toolsBefore = created.state.agentTools()
 
   created.state.skillToggle("commits", false)
+  flush()
 
   const foldersAfter = created.state.folders()
+  flush()
   expect(foldersAfter.map(({ path }) => path)).toEqual(foldersBefore.map(({ path }) => path))
 
   const folderBefore = (path: string) => foldersBefore.find((folder) => folder.path === path)
   const folderAfter = (path: string) => foldersAfter.find((folder) => folder.path === path)
 
   // The untouched folder keeps its row and every nested skill node.
+  flush()
   expect(folderAfter("global/skills/browser")).toBe(folderBefore("global/skills/browser"))
   expect(folderAfter("global/skills/browser")?.skills[0]).toBe(folderBefore("global/skills/browser")?.skills[0])
 
   // Folders aggregating the toggled skill are replaced...
   const codeBefore = folderBefore(".agents/skills/code")
   const codeAfter = folderAfter(".agents/skills/code")
+  flush()
   expect(codeAfter).not.toBe(codeBefore)
   expect(codeAfter?.selection).toBe("partial")
   // ...but the sibling skill node inside a replaced folder is reused.
+  flush()
   expect(codeAfter?.skills[0]).toBe(codeBefore?.skills[0])
 
   const releaseBefore = folderBefore(".agents/skills/code/release")
   const releaseAfter = folderAfter(".agents/skills/code/release")
+  flush()
   expect(releaseAfter).not.toBe(releaseBefore)
   expect(releaseAfter?.selection).toBe("none")
   expect(releaseAfter?.skills[0]).not.toBe(releaseBefore?.skills[0])
@@ -607,7 +634,9 @@ test("a single skill toggle only replaces the toggled node and its aggregating f
 
   // A skill toggle never touches the tool rows.
   const toolsAfter = created.state.agentTools()
+  flush()
   expect(toolsAfter.length).toBe(toolsBefore.length)
+  flush()
   for (const [index] of toolsAfter.entries()) expect(toolsAfter[index]).toBe(toolsBefore[index])
 
   created.dispose()
@@ -618,14 +647,18 @@ test("changing the preset scope discards pending per-skill overrides", async () 
   await effectsSettle()
 
   created.state.presetSelect("default")
+  flush()
   await effectsSettle()
 
   created.state.skillToggle("commits", false)
+  flush()
   expect(created.state.pendingSkillSelection()?.override.disabledSkills).toEqual(["commits"])
 
   created.state.presetSelect("focused")
+  flush()
   await effectsSettle()
 
+  flush()
   expect(created.state.pendingSkillSelection()?.override).toEqual({ disabledSkills: [], enabledSkills: [] })
   created.dispose()
 })
@@ -634,6 +667,7 @@ test("agent tool rows are seeded from agent defaults and toggled into the pendin
   const created = stateCreate({})
   await effectsSettle()
 
+  flush()
   expect(created.state.agentTools()).toEqual([
     {
       agentId: "example-agent-primary",
@@ -654,8 +688,10 @@ test("agent tool rows are seeded from agent defaults and toggled into the pendin
   ] as unknown as readonly SessionResourceSelectorAgentTools[])
 
   created.state.toolToggle("example-agent-primary", "webfetch", true)
+  flush()
   created.state.toolToggle("example-agent-explore", "bash", true)
 
+  flush()
   expect(created.state.pendingExecutionSelection()).toEqual({
     tools: {
       primary: { agentId: "example-agent-primary", tools: { bash: true, webfetch: true } },
@@ -672,11 +708,14 @@ test("a single tool toggle only replaces the toggled agent row", async () => {
 
   const foldersBefore = created.state.folders()
   const toolsBefore = created.state.agentTools()
+  flush()
   expect(toolsBefore.map(({ agentId }) => agentId)).toEqual(["example-agent-primary", "example-agent-explore"])
 
   created.state.toolToggle("example-agent-primary", "webfetch", true)
+  flush()
 
   const toolsAfter = created.state.agentTools()
+  flush()
   expect(toolsAfter.length).toBe(toolsBefore.length)
   expect(toolsAfter[0]).not.toBe(toolsBefore[0])
   expect(toolsAfter[0]).toMatchObject({ agentId: "example-agent-primary", webfetch: true })
@@ -684,7 +723,9 @@ test("a single tool toggle only replaces the toggled agent row", async () => {
 
   // A tool toggle never touches the skill tree rows.
   const foldersAfter = created.state.folders()
+  flush()
   expect(foldersAfter.length).toBe(foldersBefore.length)
+  flush()
   for (const [index] of foldersAfter.entries()) expect(foldersAfter[index]).toBe(foldersBefore[index])
 
   created.dispose()
@@ -694,6 +735,7 @@ test("other primary agents on the server are never offered or submitted as selec
   const created = stateCreate({})
   await effectsSettle()
 
+  flush()
   expect(created.state.agentTools().map(({ agentId }) => agentId)).toEqual([
     "example-agent-primary",
     "example-agent-explore",
@@ -709,6 +751,7 @@ test("an existing session renders its immutable captured resources without live 
   const created = stateCreate({ requests, sessionId: "example-session" })
   await effectsSettle()
 
+  flush()
   expect(created.state.status()).toBe("ready")
   expect(created.state.isMutable()).toBe(false)
   expect(requests.some((url) => url.startsWith("/api/project/skills"))).toBe(false)
@@ -754,11 +797,16 @@ test("mutations on an existing session never change its captured resource displa
   await effectsSettle()
 
   created.state.presetSelect("default")
+  flush()
   created.state.skillToggle("code-style", false)
+  flush()
   created.state.folderToggle(".agents/skills/code", false)
+  flush()
   created.state.toolToggle("example-agent-primary", "bash", false)
+  flush()
   await effectsSettle()
 
+  flush()
   expect(created.state.presetName()).toBe("focused")
   expect(created.state.activeSkills().map(({ name }) => name)).toEqual(["code-style"])
   expect(created.state.agentTools()[0]?.bash).toBe(true)
@@ -773,6 +821,7 @@ test("a session created before manifest capture reports no captured resources", 
   })
   await effectsSettle()
 
+  flush()
   expect(created.state.status()).toBe("ready")
   expect(created.state.existingExecutionResources()).toBeNull()
   expect(created.state.activeSkills()).toEqual([])
@@ -795,13 +844,16 @@ test("a failed inspection read reports an error and retry reloads the queries", 
   })
   await effectsSettle()
 
+  flush()
   expect(created.state.status()).toBe("error")
   expect(created.state.errorMessage()).toBe("no")
 
   failing = false
   created.state.retry()
+  flush()
   await effectsSettle()
 
+  flush()
   expect(created.state.status()).toBe("ready")
   expect(created.state.errorMessage()).toBeNull()
   created.dispose()
@@ -812,6 +864,7 @@ test("without a project reference the workspace stays idle instead of loading fo
   const created = stateCreate({ projectPath: null, requests })
   await effectsSettle()
 
+  flush()
   expect(created.state.status()).toBe("idle")
   expect(created.state.errorMessage()).toBeNull()
   expect(requests.some((url) => url.startsWith("/api/project/identity"))).toBe(false)
@@ -823,14 +876,17 @@ test("without a project reference the workspace stays idle instead of loading fo
 test("a project selected after the initial idle render loads the effective selection", async () => {
   const created = stateCreate({ projectPath: null })
   await effectsSettle()
+  flush()
   expect(created.state.status()).toBe("idle")
   expect(created.state.projects()).toEqual([
     { available: true, faviconUrl: null, id: projectId, label: "codeline", parentFolder: null },
   ])
 
   created.projectPathSet("/workspace/codeline")
+  flush()
   await effectsSettle()
 
+  flush()
   expect(created.state.status()).toBe("ready")
   expect(created.state.presetName()).toBe("all")
   created.dispose()
@@ -854,13 +910,16 @@ test("unavailable registered projects are excluded from project choices and cann
   })
   await effectsSettle()
 
+  flush()
   expect(created.state.projects()).toEqual([
     { available: true, faviconUrl: null, id: projectId, label: "codeline", parentFolder: null },
   ])
 
   created.state.projectSelect(unavailableProjectId)
+  flush()
   await effectsSettle()
 
+  flush()
   expect(created.state.selectedProjectId()).toBeNull()
   expect(created.state.status()).toBe("idle")
   created.dispose()
@@ -887,6 +946,7 @@ test("a project registry that is still loading is not reported as an empty proje
 
   await effectsSettle()
 
+  flush()
   expect(requests).toEqual(["/api/project/registry"])
   expect(root.projectRegistry.status()).toBe("loading")
   expect(root.state.projectRegistryStatus()).toBe("loading")
@@ -904,6 +964,7 @@ test("an empty loaded project registry is reported as empty without offering a p
   })
   await effectsSettle()
 
+  flush()
   expect(created.state.projectRegistryStatus()).toBe("empty")
   expect(created.state.projects()).toEqual([])
   expect(created.state.status()).toBe("idle")
@@ -913,11 +974,14 @@ test("an empty loaded project registry is reported as empty without offering a p
 test("selecting a project via projectSelect transitions from idle to ready", async () => {
   const created = stateCreate({ projectPath: null })
   await effectsSettle()
+  flush()
   expect(created.state.status()).toBe("idle")
 
   created.state.projectSelect(projectId)
+  flush()
   await effectsSettle()
 
+  flush()
   expect(created.state.status()).toBe("ready")
   expect(created.state.selectedProjectId()).toBe(projectId)
   created.dispose()
@@ -960,8 +1024,10 @@ test("project search filters visible details without changing selection", async 
   await effectsSettle()
 
   created.state.projectSelect("0198e6b5-8c2a-7b1d-9e4f-2a6c8d0e1fb0")
+  flush()
   created.state.projectSearchChange("CORE")
 
+  flush()
   expect(created.state.selectedProjectId()).toBe("0198e6b5-8c2a-7b1d-9e4f-2a6c8d0e1fb0")
   expect(created.state.projectOptions()).toEqual([
     { label: "Core", type: "group" },
@@ -969,6 +1035,7 @@ test("project search filters visible details without changing selection", async 
   ])
 
   created.state.projectSearchChange("")
+  flush()
   expect(created.state.projectOptions()).toEqual([
     { label: "Core", type: "group" },
     { type: "item", value: "0198e6b5-8c2a-7b1d-9e4f-2a6c8d0e1fb1" },
@@ -982,12 +1049,15 @@ test("a server selected after the project keeps the workspace ready without a st
   const created = stateCreate({ serverId: null })
   await effectsSettle()
 
+  flush()
   expect(created.state.status()).toBe("ready")
   expect(created.state.agentTools()).toEqual([])
 
   created.selectedServerIdSet("example-server")
+  flush()
   await effectsSettle()
 
+  flush()
   expect(created.state.status()).toBe("ready")
   expect(created.state.agentTools().map(({ agentId }) => agentId)).toEqual([
     "example-agent-primary",
@@ -1001,8 +1071,10 @@ test("an existing session read is idle rather than loading while no session is s
   await effectsSettle()
 
   created.selectedSessionIdSet("example-session")
+  flush()
   await effectsSettle()
 
+  flush()
   expect(created.state.status()).toBe("ready")
   expect(created.state.isMutable()).toBe(false)
   created.dispose()
@@ -1017,6 +1089,7 @@ test("no pending execution selection is submitted before the agent tool defaults
   })
   await effectsSettle()
 
+  flush()
   expect(created.state.pendingExecutionSelection()).toBeUndefined()
   created.dispose()
 })

@@ -1,3 +1,4 @@
+import { tmpdir } from "node:os"
 import { expect, mock, spyOn, test } from "bun:test"
 import { randomBytes } from "node:crypto"
 import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises"
@@ -36,7 +37,7 @@ function localRuntimeOptionsCreate(
 }
 
 test("local application.fetch uses a separately migrated database, persisted identity and unchanged project authorization without a listener", async () => {
-  const directory = await mkdtemp("/tmp/opencode/codeline-local-runtime-")
+  const directory = await mkdtemp(`${tmpdir()}/codeline-local-runtime-`)
   const root = join(directory, "projects")
   const projectPath = join(root, "fixture-project")
   const outsidePath = join(directory, "outside-project")
@@ -191,7 +192,7 @@ test("local fixed-identity composition cannot be passed through the network serv
 })
 
 test("local runtime leaves schema preparation to repository migrations and closes its connection if reconciliation fails", async () => {
-  const directory = await mkdtemp("/tmp/opencode/codeline-local-unmigrated-")
+  const directory = await mkdtemp(`${tmpdir()}/codeline-local-unmigrated-`)
   let closes = 0
   try {
     const result = await serverRuntimeCreate({

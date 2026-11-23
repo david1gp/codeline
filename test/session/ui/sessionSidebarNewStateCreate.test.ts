@@ -1,8 +1,6 @@
 import { expect, mock, test } from "bun:test"
-import * as solidRuntime from "solid-js/dist/solid.js"
-import { createRoot } from "solid-js/dist/solid.js"
-
-mock.module("solid-js", () => solidRuntime)
+import * as solidRuntime from "solid-js"
+import { createRoot } from "solid-js"
 
 type DragConfig = {
   nativeDrag?: boolean
@@ -24,11 +22,13 @@ mock.module("@formkit/drag-and-drop", () => ({
 const { sessionSidebarNewStateCreate } = await import("../../../src/session/ui/sessionSidebarNewStateCreate.js")
 
 test("session drag list keeps native mouse drag and styles synthetic touch drop targets", async () => {
-  const parent = {} as HTMLUListElement
+  const parent = { isConnected: true } as HTMLUListElement
   const root = createRoot((dispose) => ({
     dispose,
     state: (() => {
-      const state = sessionSidebarNewStateCreate(() => ({ sessions: () => [], isSelected: () => false }) as never)
+      const state = sessionSidebarNewStateCreate(
+        () => ({ sessions: () => [{ id: "test-session" }], isSelected: () => false }) as never,
+      )
       state.dragListAttach(parent)
       return state
     })(),

@@ -1,12 +1,12 @@
+import { flush, runWithOwner } from "solid-js"
 import { expect, mock, test } from "bun:test"
-import * as solidRuntime from "solid-js/dist/solid.js"
-import { createRoot, createSignal } from "solid-js/dist/solid.js"
+import * as solidRuntime from "solid-js"
+import { createRoot, createSignal } from "solid-js"
 import type { SessionBoundedSnapshot } from "../../../src/session/api/sessionBoundedSnapshotSchema.js"
 import type { SessionDetailSseFrame } from "../../../src/session/api/sessionDetailSseFrameSchema.js"
 import type { StreamEventSourceError } from "../../../src/stream/client/streamEventSourceError.js"
 import type { StreamEventSourceEvent } from "../../../src/stream/client/streamEventSourceEvent.js"
 
-mock.module("solid-js", () => solidRuntime)
 const { sessionDetailStateCreate } = await import("../../../src/session/client/sessionDetailStateCreate.js")
 
 type FakeListener = (event: StreamEventSourceEvent) => void
@@ -144,17 +144,26 @@ test("attaches from the snapshot cursor and applies ordered changes strictly aft
       snapshot: () => snapshotCreate("session-1", 10),
     }),
   }))
+  flush()
+  flush()
   const source = sources[0]
   if (source === undefined) throw new Error("missing selected-session source")
 
+  flush()
   expect(urls).toEqual(["/api/sessions/session-1/events?after=detail-session-1-10"])
   source.emit(entryFrame({ changePosition: 10 }))
+  flush()
   source.emit(entryFrame({ changePosition: 12, entryId: "later", position: 20 }))
+  flush()
   source.emit(entryFrame({ changePosition: 11, entryId: "stale", position: 11 }))
+  flush()
   source.emit(entryFrame({ changePosition: 13, entryId: "earlier", position: 15 }))
+  flush()
   source.emit(entryFrame({ changePosition: 14, entryId: "later", position: 20, summary: "updated" }))
+  flush()
   source.emit(entryFrame({ changePosition: 14, entryId: "later", position: 20, summary: "duplicate" }))
 
+  flush()
   expect(root.state.entries().map((entry) => [entry.entryId, entry.changePosition])).toEqual([
     ["earlier", 13],
     ["later", 14],
@@ -162,6 +171,7 @@ test("attaches from the snapshot cursor and applies ordered changes strictly aft
   expect(root.state.entries()[1]?.payload).toMatchObject({ summary: "updated" })
   expect(resnapshotReasons).toEqual([])
   root.dispose()
+  flush()
 })
 
 test("replaces the selected source once when its cursor expires", () => {
@@ -178,21 +188,26 @@ test("replaces the selected source once when its cursor expires", () => {
       },
       resnapshot: (reason) => {
         reasons.push(reason)
-        snapshotSet(snapshotCreate("session-1", 20))
+        runWithOwner(null, () => snapshotSet(snapshotCreate("session-1", 20)))
+        runWithOwner(null, flush)
       },
       snapshot,
     }),
   }))
+  flush()
 
+  flush()
   const initial = sources[0]
   if (initial === undefined) throw new Error("missing initial selected source")
   initial.emit(resetFrame("session-1", 20))
 
+  flush()
   expect(reasons).toEqual(["reset"])
   expect(initial.closeCount).toBe(1)
   expect(sources).toHaveLength(2)
   expect(sources[1]?.url).toBe("/api/sessions/session-1/events?after=detail-session-1-20")
   root.dispose()
+  flush()
 })
 
 test("resnapshots from an authoritative cursor after a CLOSED cursor failure and reopens exactly once", () => {
@@ -209,23 +224,29 @@ test("resnapshots from an authoritative cursor after a CLOSED cursor failure and
       },
       resnapshot: (reason) => {
         reasons.push(reason)
-        snapshotSet(snapshotCreate("session-1", 20))
+        runWithOwner(null, () => snapshotSet(snapshotCreate("session-1", 20)))
+        runWithOwner(null, flush)
       },
       snapshot,
     }),
   }))
+  flush()
 
+  flush()
   const initial = sources[0]
   if (initial === undefined) throw new Error("missing initial selected source")
   const staleError = initial.onerror
   initial.error(400)
+  flush()
   staleError?.({ status: 400 })
 
+  flush()
   expect(reasons).toEqual(["reset"])
   expect(initial.closeCount).toBe(1)
   expect(sources).toHaveLength(2)
   expect(sources[1]?.url).toBe("/api/sessions/session-1/events?after=detail-session-1-20")
   root.dispose()
+  flush()
 })
 
 test("closes the selected source and follows the authentication path for 401 and 403", () => {
@@ -248,16 +269,20 @@ test("closes the selected source and follows the authentication path for 401 and
         snapshot: () => snapshotCreate("session-1", 10),
       }),
     }))
+    flush()
 
+    flush()
     const source = sources[0]
     if (source === undefined) throw new Error("missing selected source")
     source.error(status)
 
+    flush()
     expect(authenticationErrors).toBe(1)
     expect(reasons).toEqual([])
     expect(source.closeCount).toBe(1)
     expect(root.state.status()).toBe("idle")
     root.dispose()
+    flush()
   }
 })
 
@@ -275,15 +300,19 @@ test("keeps transient reconnecting sources attached without creating duplicates"
       snapshot: () => snapshotCreate("session-1", 10),
     }),
   }))
+  flush()
 
   sources[0]?.error(undefined, 0)
+  flush()
   expect(root.state.status()).toBe("reconnecting")
   expect(sources).toHaveLength(1)
 
   root.state.reconnect()
+  flush()
   expect(sources).toHaveLength(2)
   expect(sources[0]?.closeCount).toBe(1)
   root.dispose()
+  flush()
 })
 
 test("defers selected source recovery until the replacement snapshot is installed", () => {
@@ -303,16 +332,21 @@ test("defers selected source recovery until the replacement snapshot is installe
       snapshot,
     }),
   }))
+  flush()
 
   enabledSet(false)
+  flush()
   snapshotSet(snapshotCreate("session-1", 20))
+  flush()
   expect(sources).toHaveLength(1)
   expect(sources[0]?.closeCount).toBe(1)
 
   enabledSet(true)
+  flush()
   expect(sources).toHaveLength(2)
   expect(sources[1]?.url).toBe("/api/sessions/session-1/events?after=detail-session-1-20")
   root.dispose()
+  flush()
 })
 
 test("ignores late entry, terminal, and reset frames from a superseded selected session", () => {
@@ -331,6 +365,8 @@ test("ignores late entry, terminal, and reset frames from a superseded selected 
       snapshot,
     }),
   }))
+  flush()
+  flush()
   const previous = sources[0]
   const staleListener = [...(previous?.listeners.get("entry") ?? [])][0]
   const staleResetListener = [...(previous?.listeners.get("reset") ?? [])][0]
@@ -339,6 +375,7 @@ test("ignores late entry, terminal, and reset frames from a superseded selected 
     throw new Error("missing first selection listener")
 
   snapshotSet(snapshotCreate("session-2", 8))
+  flush()
   expect(previous.closeCount).toBe(1)
   expect(root.state.entries()).toEqual([])
   const staleFrame = entryFrame({ changePosition: 9, sessionId: "session-1" })
@@ -348,13 +385,16 @@ test("ignores late entry, terminal, and reset frames from a superseded selected 
   staleListener(sourceEvent(staleTerminalFrame))
   staleResetListener(sourceEvent(staleResetFrame))
   staleError?.({ status: 400 })
+  flush()
   expect(root.state.entries()).toEqual([])
   expect(reasons).toEqual([])
   expect(sources[1]?.closeCount).toBe(0)
 
   sources[1]?.emit(entryFrame({ changePosition: 9, sessionId: "session-2" }))
+  flush()
   expect(root.state.entries().map((entry) => entry.sessionId)).toEqual(["session-2"])
   root.dispose()
+  flush()
 })
 
 test("clears selected-stream entries and ignores late frames when account authorization is disabled", () => {
@@ -373,14 +413,17 @@ test("clears selected-stream entries and ignores late frames when account author
       snapshot: () => snapshotCreate("session-1", 5),
     }),
   }))
+  flush()
   const staleListener = [...(sources[0]?.listeners.get("entry") ?? [])][0]
   const staleResetListener = [...(sources[0]?.listeners.get("reset") ?? [])][0]
   if (staleListener === undefined || staleResetListener === undefined)
     throw new Error("missing account-scoped selection listener")
 
   sources[0]?.emit(entryFrame({ changePosition: 6 }))
+  flush()
   expect(root.state.entries()).toHaveLength(1)
   enabledSet(false)
+  flush()
   expect(sources[0]?.closeCount).toBe(1)
   expect(root.state.entries()).toEqual([])
   expect(root.state.url()).toBeUndefined()
@@ -388,18 +431,23 @@ test("clears selected-stream entries and ignores late frames when account author
   const staleFrame = entryFrame({ changePosition: 7, terminalKind: "completed" })
   const staleResetFrame = resetFrame("session-1", 8)
   staleListener(sourceEvent(staleFrame))
+  flush()
   expect(root.state.entries()).toEqual([])
   staleResetListener(sourceEvent(staleResetFrame))
+  flush()
   expect(root.state.status()).toBe("idle")
 
   enabledSet(true)
+  flush()
   expect(root.state.url()).toBe("/api/sessions/session-1/events?after=detail-session-1-5")
   expect(sources).toHaveLength(2)
   staleListener(sourceEvent(staleFrame))
   staleResetListener(sourceEvent(staleResetFrame))
+  flush()
   expect(root.state.entries()).toEqual([])
   expect(root.state.status()).toBe("connecting")
   root.dispose()
+  flush()
 })
 
 test("retains selected detail during eviction until its authoritative replacement succeeds", () => {
@@ -419,28 +467,37 @@ test("retains selected detail during eviction until its authoritative replacemen
       snapshot,
     }),
   }))
+  flush()
 
   sources[0]?.emit(entryFrame({ changePosition: 2 }))
+  flush()
   sources[0]?.emit(entryFrame({ changePosition: 3 }))
+  flush()
   expect(reasons).toEqual(["eviction"])
   expect(root.state.entries().map((entry) => entry.changePosition)).toEqual([2])
   expect(root.state.status()).toBe("resnapshotting")
 
   snapshotSet(snapshotCreate("session-1", 2))
+  flush()
   expect(root.state.status()).toBe("resnapshotting")
   expect(root.state.entries().map((entry) => entry.changePosition)).toEqual([2])
 
   snapshotSet(snapshotCreate("session-1", 3))
+  flush()
   expect(sources).toHaveLength(2)
   sources[1]?.emit(resetFrame("session-1", 4))
+  flush()
   expect(reasons).toEqual(["eviction", "reset"])
   expect(root.state.entries()).toEqual([])
 
   snapshotSet(snapshotCreate("session-1", 3))
+  flush()
   expect(root.state.status()).toBe("resnapshotting")
   snapshotSet(snapshotCreate("session-1", 4))
+  flush()
   expect(sources).toHaveLength(3)
   root.dispose()
+  flush()
 })
 
 test("bounds retained bytes and reconnects from the last applied selected cursor", () => {
@@ -461,17 +518,22 @@ test("bounds retained bytes and reconnects from the last applied selected cursor
       snapshot: () => snapshotCreate("session-1", 1),
     }),
   }))
+  flush()
 
   const retained = entryFrame({ changePosition: 2, position: 20, summary: "small" })
   sources[0]?.emit(retained)
+  flush()
   root.state.reconnect()
+  flush()
   expect(urls[1]).toBe("/api/sessions/session-1/events?after=cursor-session-1-2")
   expect(sources[0]?.closeCount).toBe(1)
   sources[1]?.emit(entryFrame({ changePosition: 3, summary: "x".repeat(500) }))
+  flush()
   expect(reasons).toEqual(["eviction"])
   expect(root.state.bytes()).toBe(new TextEncoder().encode(JSON.stringify(retained.data)).byteLength)
   expect(root.state.entries()).toMatchObject([{ changePosition: 2, payload: { summary: "small" }, position: 20 }])
   root.dispose()
+  flush()
 })
 
 test("replaces mutable entry bytes instead of accumulating old payload sizes", () => {
@@ -489,12 +551,15 @@ test("replaces mutable entry bytes instead of accumulating old payload sizes", (
       snapshot: () => snapshotCreate("session-1", 1),
     }),
   }))
+  flush()
   const initial = entryFrame({ changePosition: 2, entryId: "mutable", summary: "initial" })
   const updated = entryFrame({ changePosition: 3, entryId: "mutable", summary: "updated" })
 
   sources[0]?.emit(initial)
+  flush()
   sources[0]?.emit(updated)
 
+  flush()
   expect(root.state.bytes()).toBe(new TextEncoder().encode(JSON.stringify(updated.data)).byteLength)
   expect(root.state.bytes()).not.toBe(
     new TextEncoder().encode(JSON.stringify(initial.data)).byteLength +
@@ -504,6 +569,7 @@ test("replaces mutable entry bytes instead of accumulating old payload sizes", (
     { changePosition: 3, entryId: "mutable", payload: { summary: "updated" } },
   ])
   root.dispose()
+  flush()
 })
 
 test("retains every exact terminal kind through delayed and rejected replacement", () => {
@@ -524,20 +590,25 @@ test("retains every exact terminal kind through delayed and rejected replacement
         snapshot,
       }),
     }))
+    flush()
 
     sources[0]?.emit(entryFrame({ changePosition: 5, entryId: `run-${terminalKind}`, terminalKind }))
+    flush()
     expect(reasons).toEqual(["terminal"])
     expect(root.state.entries()[0]?.payload).toMatchObject({ terminalKind })
     expect(root.state.status()).toBe("resnapshotting")
 
     snapshotSet(snapshotCreate("session-1", 4))
+    flush()
     expect(root.state.entries()[0]?.payload).toMatchObject({ terminalKind })
     expect(root.state.status()).toBe("resnapshotting")
 
     snapshotSet(snapshotCreate("session-1", 5))
+    flush()
     expect(root.state.entries()).toEqual([])
     expect(sources.length).toBe(2)
     root.dispose()
+    flush()
   }
 })
 
@@ -565,13 +636,17 @@ test("rejects stale terminal and nonterminal changes after a newer terminal snap
       snapshot: () => snapshotCreate("session-1", 5, [terminalStep]),
     }),
   }))
+  flush()
 
   sources[0]?.emit(entryFrame({ changePosition: 6, entryId: "terminal-entry", summary: "stale nonterminal" }))
+  flush()
   sources[0]?.emit(
     entryFrame({ changePosition: 7, entryId: "terminal-entry", summary: "stale terminal", terminalKind: "failed" }),
   )
 
+  flush()
   expect(root.state.entries()).toEqual([])
   expect(reasons).toEqual([])
   root.dispose()
+  flush()
 })

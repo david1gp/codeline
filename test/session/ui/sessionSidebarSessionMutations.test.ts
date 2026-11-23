@@ -1,3 +1,4 @@
+import { flush } from "solid-js"
 import { expect, test } from "bun:test"
 import { sessionSidebarActionsStateCreate } from "../../../src/session/ui/sessionSidebarActionsStateCreate.js"
 import { sessionSidebarSessionDelete } from "../../../src/session/ui/sessionSidebarSessionDelete.js"
@@ -143,9 +144,13 @@ test("sidebar actions project rename sends PATCH to registry when projectId is p
   })
 
   actions.projectRenameOpen({ projectId, projectLabel: "Initial Label", projectPath: "/workspace/project" })
+  flush()
   actions.draftChange("Renamed Project")
+  flush()
+  flush()
   await actions.projectRenameSubmit()
 
+  flush()
   expect(requests).toEqual([
     {
       ifMatch: null,
@@ -177,10 +182,14 @@ test("sidebar actions project remove sends DELETE to registry without deleting s
   })
 
   actions.projectRemoveOpen({ projectId, projectLabel: "To Remove", projectPath: "/workspace/project" })
+  flush()
+  flush()
   expect(actions.dialog().kind).toBe("projectRemove")
 
+  flush()
   await actions.projectRemoveSubmit()
 
+  flush()
   expect(requests).toEqual([
     {
       ifMatch: null,
@@ -211,10 +220,14 @@ test("sidebar actions project delete for unregistered historical project deletes
   })
 
   actions.projectDeleteOpen({ projectLabel: "historical", projectPath: "/workspace/historical" })
+  flush()
+  flush()
   expect(actions.dialog()).toEqual({ kind: "projectDelete", projectPath: "/workspace/historical" })
 
+  flush()
   await actions.projectDeleteSubmit()
 
+  flush()
   expect(deletedSessionIds).toEqual(["session-a", "session-b"])
   expect(notifiedDeletedIds).toEqual(["session-a", "session-b"])
   expect(actions.dialog().kind).toBe("closed")
@@ -233,10 +246,14 @@ test("sidebar actions project remove is a no-op if projectId is undefined", asyn
   })
 
   actions.projectRemoveOpen({ projectLabel: "historical", projectPath: "/workspace/historical" })
+  flush()
+  flush()
   expect(actions.dialog().kind).toBe("projectRemove")
 
+  flush()
   await actions.projectRemoveSubmit()
 
+  flush()
   expect(removeCalled).toBe(false)
   expect(actions.dialog().kind).toBe("closed")
 })
@@ -261,11 +278,16 @@ test("sidebar actions folder create posts new folder", async () => {
   })
 
   actions.folderCreateOpen()
+  flush()
+  flush()
   expect(actions.dialog().kind).toBe("folderCreate")
 
   actions.draftChange("My Folder")
+  flush()
+  flush()
   await actions.folderCreateSubmit()
 
+  flush()
   expect(requests).toEqual([{ ifMatch: null, method: "POST", url: "/api/project/registry/folders" }])
   expect(created).toBe(true)
   expect(actions.dialog().kind).toBe("closed")
@@ -292,12 +314,17 @@ test("sidebar actions folder rename patches folder name", async () => {
   })
 
   actions.folderRenameOpen({ id: folderId, label: "Original Folder" })
+  flush()
+  flush()
   expect(actions.dialog().kind).toBe("folderRename")
   expect(actions.draft()).toBe("Original Folder")
 
   actions.draftChange("Renamed Folder")
+  flush()
+  flush()
   await actions.folderRenameSubmit()
 
+  flush()
   expect(requests).toEqual([{ ifMatch: null, method: "PATCH", url: `/api/project/registry/folders/${folderId}` }])
   expect(renamed).toBe(true)
   expect(actions.dialog().kind).toBe("closed")
@@ -322,10 +349,14 @@ test("sidebar actions folder delete removes folder", async () => {
   })
 
   actions.folderDeleteOpen({ id: folderId, label: "To Delete" })
+  flush()
+  flush()
   expect(actions.dialog().kind).toBe("folderDelete")
 
+  flush()
   await actions.folderDeleteSubmit()
 
+  flush()
   expect(requests).toEqual([{ ifMatch: null, method: "DELETE", url: `/api/project/registry/folders/${folderId}` }])
   expect(removed).toBe(true)
   expect(actions.dialog().kind).toBe("closed")
@@ -353,10 +384,14 @@ test("sidebar actions project move assigns or unassigns folder", async () => {
   })
 
   actions.projectMoveOpen({ folderId: null, id: projectId, label: "Project" })
+  flush()
+  flush()
   expect(actions.dialog().kind).toBe("projectMove")
 
+  flush()
   await actions.projectMoveSubmit(folderId)
 
+  flush()
   expect(requests).toEqual([{ ifMatch: null, method: "PATCH", url: `/api/project/registry/move/${projectId}` }])
   expect(moved).toBe(true)
   expect(actions.dialog().kind).toBe("closed")

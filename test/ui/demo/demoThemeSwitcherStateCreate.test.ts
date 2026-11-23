@@ -1,12 +1,12 @@
 import { expect, mock, test } from "bun:test"
 
-mock.module("@adaptive-ds/solid-ui/utils/createSignalObject", () => ({
+mock.module("#ui/utils/createSignalObject.js", () => ({
   createSignalObject: <T>(value: T) => {
     let current = value
     return { get: () => current, set: (next: T) => (current = next) }
   },
 }))
-mock.module("solid-js", () => ({ onCleanup: () => undefined, onMount: () => undefined }))
+mock.module("solid-js", () => ({ onCleanup: () => undefined, onSettled: () => undefined }))
 const { demoThemeSwitcherStateCreate } = await import("../../../src/ui/demo/demoThemeSwitcherStateCreate.js")
 
 test("demo theme switcher applies its non-persistent theme to the browser root", () => {

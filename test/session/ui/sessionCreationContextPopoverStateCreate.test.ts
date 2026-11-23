@@ -1,10 +1,10 @@
+import { flush } from "solid-js"
 import { expect, mock, test } from "bun:test"
-import * as solidRuntime from "solid-js/dist/solid.js"
+import * as solidRuntime from "solid-js"
 
-mock.module("solid-js", () => solidRuntime)
-mock.module("@adaptive-ds/solid-ui/utils/createSignalObject", () => ({
+mock.module("#ui/utils/createSignalObject.js", () => ({
   createSignalObject: <T>(value: T) => {
-    const [get, set] = solidRuntime.createSignal(value)
+    const [get, set] = solidRuntime.createSignal<T>(() => value)
     return { get, set }
   },
 }))
@@ -64,6 +64,7 @@ function stateCreate() {
 test("every included source exposes its canonical path and context estimate", () => {
   const { state } = stateCreate()
 
+  flush()
   expect(state.sources()).toEqual([
     {
       canonicalPath: "/repo/AGENTS.md",
@@ -93,6 +94,7 @@ test("the total estimate sums the system prompt and every included source", () =
   const { state } = stateCreate()
 
   // 35 prompt characters plus 18 and 40 instruction characters.
+  flush()
   expect(state.totalCharacterCount()).toBe(93)
   expect(state.totalEstimatedTokens()).toBe(24)
 })
@@ -102,6 +104,7 @@ test("editing a source content updates its estimate through the session-scoped s
 
   state.sourceContentChange("/repo/AGENTS.md", "Longer root instructions here.")
 
+  flush()
   expect(contents()["/repo/AGENTS.md"]).toBe("Longer root instructions here.")
   expect(state.sources()[0]).toMatchObject({ characterCount: 30, estimatedTokens: 8 })
 })
@@ -111,11 +114,13 @@ test("clearing an available source reports zero characters and tokens", () => {
 
   state.sourceContentChange("/repo/AGENTS.md", "")
 
+  flush()
   expect(state.sources()[0]).toMatchObject({ characterCount: 0, estimatedTokens: 0 })
   expect(state.sources()[1]).toMatchObject({ characterCount: 40, estimatedTokens: 10 })
 })
 
 test("the popover renders editable prompt and source content in the creation sidebar", () => {
+  flush()
   expect(popoverSource).toContain('from "#ui/interactive/popover/CorvuPopover.jsx"')
   expect(popoverSource).toContain('from "#ui/input/textarea/Textarea.jsx"')
   expect(popoverSource).toContain("state.agentPromptChange")
@@ -123,9 +128,11 @@ test("the popover renders editable prompt and source content in the creation sid
   expect(popoverSource).toContain("entry.canonicalPath")
   expect(popoverSource).toContain("state.totalEstimatedTokens()")
   // The selection stays session-scoped, so the popover never persists a default.
+  flush()
   expect(popoverSource).toContain("Prompt and instruction edits apply to the new session only.")
   expect(popoverSource).not.toContain("fetch(")
   // Compact styling stays responsive on narrow viewports.
+  flush()
   expect(popoverSource).toContain("max-[760px]:w-[calc(100vw-2rem)]")
 
   expect(sidebarSource).toContain("<SessionCreationContextPopover")

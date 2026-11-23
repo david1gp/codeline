@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test"
-import { callEventHandler } from "@corvu/utils/dom"
+import { callEventHandler } from "@corvu-next/utils/dom"
 
 const source = await Bun.file(new URL("../../../src/session/ui/SessionSidebarMenu.tsx", import.meta.url)).text()
 

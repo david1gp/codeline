@@ -1,8 +1,7 @@
+import { flush } from "solid-js"
 import { expect, mock, test } from "bun:test"
-import * as solidRuntime from "solid-js/dist/solid.js"
-import { createRoot } from "solid-js/dist/solid.js"
-
-mock.module("solid-js", () => solidRuntime)
+import * as solidRuntime from "solid-js"
+import { createRoot } from "solid-js"
 
 const { activeProjectStateCreate } = await import("../../../src/project/ui/activeProjectStateCreate.js")
 const { newProjectDialogStateCreate } = await import("../../../src/project/ui/newProjectDialogStateCreate.js")
@@ -50,12 +49,16 @@ test("dialog loads clickable suggestions and activates only the server-confirmed
   })
 
   root.state.openChange(true)
+  flush()
   await tick()
+  flush()
   expect(root.state.suggestions()).toEqual([{ label: "Codeline", path: "/workspace/codeline" }])
   root.state.suggestionSelect("/workspace/codeline")
+  flush()
   expect(root.activeProject.project()).toEqual({ id: null, label: "Home", path: "~" })
 
   await root.state.projectConfirm()
+  flush()
   expect(requests.at(-1)).toEqual({
     body: JSON.stringify({ path: "/workspace/codeline" }),
     url: "/api/project/registry",
@@ -91,7 +94,9 @@ test("dialog rejects failed confirmation without changing the active project", a
   })
 
   root.state.pathChange("/outside")
+  flush()
   await root.state.projectConfirm()
+  flush()
   expect(root.activeProject.project()).toEqual({ id: null, label: "Home", path: "~" })
   expect(root.state.errorMessage()).toBe("The project directory is invalid.")
   expect(root.state.confirmStatus()).toBe("error")
@@ -114,12 +119,15 @@ test("a stale suggestion response cannot replace newer results", async () => {
   })
 
   root.state.pathChange("old")
+  flush()
   root.state.pathChange("new")
+  flush()
   responses[1]?.resolve(Response.json({ suggestions: [{ label: "New", path: "/workspace/new" }] }))
   await tick()
   responses[0]?.resolve(Response.json({ suggestions: [{ label: "Old", path: "/workspace/old" }] }))
   await tick()
 
+  flush()
   expect(root.state.suggestions()).toEqual([{ label: "New", path: "/workspace/new" }])
   root.dispose()
 })

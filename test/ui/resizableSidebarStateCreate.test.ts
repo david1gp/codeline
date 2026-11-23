@@ -1,5 +1,6 @@
+import { flush } from "solid-js"
 import { expect, test } from "bun:test"
-import { createRoot } from "solid-js/dist/solid.js"
+import { createRoot } from "solid-js"
 import { resizableSidebarStateCreate } from "../../src/ui/resizableSidebarStateCreate.js"
 
 function viewportCreate(innerWidth: number) {
@@ -41,10 +42,13 @@ test("resizable sidebar supports pointer and keyboard resizing within desktop bo
   }))
 
   root.state.resizeStart(pointerEventCreate(target, 240))
+  flush()
   root.state.resizeMove(pointerEventCreate(target, 400))
+  flush()
   expect(root.state.width()).toBe(360)
   expect(root.state.isResizing()).toBe(true)
   root.state.resizeEnd(pointerEventCreate(target, 400))
+  flush()
   expect(documentState.body.style).toEqual({ cursor: "default", userSelect: "text" })
 
   root.state.resizeKeyDown({
@@ -52,8 +56,10 @@ test("resizable sidebar supports pointer and keyboard resizing within desktop bo
     preventDefault: () => undefined,
     shiftKey: true,
   } as unknown as KeyboardEvent)
+  flush()
   expect(root.state.width()).toBe(328)
   root.dispose()
+  flush()
   expect(viewport.listenerCount()).toBe(0)
 })
 
@@ -72,14 +78,18 @@ test("resizable sidebar disables resizing and cancels an active drag on mobile",
   }))
 
   root.state.resizeStart(pointerEventCreate(target, 260))
+  flush()
   root.state.resizeMove(pointerEventCreate(target, 300))
+  flush()
   expect(root.state.width()).toBe(300)
   viewport.innerWidth = 760
   viewport.dispatchResize()
+  flush()
   expect(root.state.width()).toBe(260)
   expect(root.state.isResizing()).toBe(false)
 
   root.state.resizeKeyDown({ key: "ArrowRight", preventDefault: () => undefined, shiftKey: false } as KeyboardEvent)
+  flush()
   expect(root.state.width()).toBe(260)
   root.dispose()
 })

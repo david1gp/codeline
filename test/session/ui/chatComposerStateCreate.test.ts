@@ -1,11 +1,10 @@
+import { flush } from "solid-js"
 import { expect, mock, test } from "bun:test"
 import { createResult } from "@adaptive-ds/result"
 import { EventType, type ModelMessage, type StreamChunk, type UIMessage } from "@tanstack/ai"
 import type { ConnectConnectionAdapter, RunAgentInputContext } from "@tanstack/ai-client"
 import { ChatClient } from "@tanstack/ai-client"
-import { createRoot, createSignal } from "solid-js/dist/solid.js"
-
-mock.module("solid-js", () => import("solid-js/dist/solid.js"))
+import { createRoot, createSignal } from "solid-js"
 
 type Deferred<T> = {
   promise: Promise<T>
@@ -37,8 +36,8 @@ const imported = await (async () => {
   let connectionFactory: ((connection: ConnectConnectionAdapter) => ConnectConnectionAdapter) | undefined
   let client: ChatClient | undefined
 
-  mock.module("@tanstack/ai-solid", () => ({
-    useChat: (options: ChatOptions) => {
+  mock.module("../../../src/session/ui/chatAdapterCreate.js", () => ({
+    chatAdapterCreate: (options: ChatOptions) => {
       const [messages, setMessages] = createSignal<Array<UIMessage>>([])
       const [isLoading, setIsLoading] = createSignal(false)
       const [runId, setRunId] = createSignal<string | null>(null)
@@ -228,6 +227,7 @@ test("queues input until the current tool batch finishes and sends it in the nex
     },
   }
   imported.setConnection(connection)
+  flush()
 
   const root = createRoot((dispose) => ({
     dispose,
@@ -235,14 +235,18 @@ test("queues input until the current tool batch finishes and sends it in the nex
   }))
 
   root.state.setDraft("start")
+  flush()
   const firstSubmit = root.state.submit()
   await firstResultEmitted.promise
+  flush()
   expect(calls).toHaveLength(1)
   expect(root.state.isBusy()).toBe(true)
   expect(root.state.activity.attemptCount()).toBe(1)
 
   root.state.setDraft("queued input")
+  flush()
   await root.state.submit()
+  flush()
   expect(calls).toHaveLength(1)
   expect(
     imported
@@ -262,6 +266,7 @@ test("queues input until the current tool batch finishes and sends it in the nex
   releaseSecondResult.resolve(undefined)
   await firstSubmit
 
+  flush()
   expect(batchOrder).toEqual(["first-result", "second-result", "next-run-context"])
   expect(imported.client()?.getQueue()).toEqual([])
   expect(calls[0]?.runContext.runId).not.toBe(calls[1]?.runContext.runId)
@@ -276,6 +281,7 @@ test("queues input until the current tool batch finishes and sends it in the nex
 
 test("does not reuse command tokens after an error flushes later queued sends", async () => {
   imported.setConnection(undefined)
+  flush()
 
   const firstSnapshotRequested = deferredCreate<void>()
   const releaseFirstSnapshot = deferredCreate<void>()
@@ -296,12 +302,14 @@ test("does not reuse command tokens after an error flushes later queued sends", 
           if (!errorObserved && chunk.type === EventType.RUN_ERROR) {
             errorObserved = true
             composerState.setDraft("/late")
+            flush()
             lateSubmit = composerState.submit()
           }
         }
       })()
     },
   }))
+  flush()
 
   const root = createRoot((dispose) => {
     composerState = imported.chatComposerStateCreate({
@@ -331,12 +339,15 @@ test("does not reuse command tokens after an error flushes later queued sends", 
 
   currentCommand = { arguments: "", name: "first" }
   root.state.setDraft("/first")
+  flush()
   const firstSubmit = root.state.submit()
   await firstSnapshotRequested.promise
 
   currentCommand = { arguments: "", name: "queued" }
   root.state.setDraft("/queued")
+  flush()
   await root.state.submit()
+  flush()
   expect(
     imported
       .client()
@@ -352,8 +363,10 @@ test("does not reuse command tokens after an error flushes later queued sends", 
 
   currentCommand = { arguments: "", name: "later" }
   root.state.setDraft("/later")
+  flush()
   await root.state.submit()
 
+  flush()
   expect(requestBodies.map((body) => body.command)).toEqual([
     { arguments: "", name: "first" },
     { arguments: "", name: "later" },
@@ -361,10 +374,12 @@ test("does not reuse command tokens after an error flushes later queued sends", 
 
   root.dispose()
   imported.setConnectionFactory(undefined)
+  flush()
 })
 
 test("sends queued command invocations to provider requests in FIFO order", async () => {
   imported.setConnection(undefined)
+  flush()
 
   const firstSnapshotRequested = deferredCreate<void>()
   const releaseFirstSnapshot = deferredCreate<void>()
@@ -378,6 +393,7 @@ test("sends queued command invocations to provider requests in FIFO order", asyn
       return base.connect(messages, data, signal, runContext)
     },
   }))
+  flush()
 
   const root = createRoot((dispose) => ({
     dispose,
@@ -406,17 +422,21 @@ test("sends queued command invocations to provider requests in FIFO order", asyn
 
   currentCommand = { arguments: "first args", name: "first" }
   root.state.setDraft("/first")
+  flush()
   const firstSubmit = root.state.submit()
   await firstSnapshotRequested.promise
 
   currentCommand = { arguments: "second args", name: "second" }
   root.state.setDraft("/second")
+  flush()
   await root.state.submit()
 
   currentCommand = { arguments: "third args", name: "third" }
   root.state.setDraft("/third")
+  flush()
   await root.state.submit()
 
+  flush()
   expect(
     imported
       .client()
@@ -427,6 +447,7 @@ test("sends queued command invocations to provider requests in FIFO order", asyn
   releaseFirstSnapshot.resolve(undefined)
   await firstSubmit
 
+  flush()
   expect(requestBodies.map((body) => body.command)).toEqual([
     { arguments: "first args", name: "first" },
     { arguments: "second args", name: "second" },
@@ -436,11 +457,14 @@ test("sends queued command invocations to provider requests in FIFO order", asyn
 
   root.dispose()
   imported.setConnectionFactory(undefined)
+  flush()
 })
 
 test("removes the exact manual compaction prompt after terminal success", async () => {
   imported.setConnection(undefined)
+  flush()
   imported.setConnectionFactory(undefined)
+  flush()
 
   const snapshotEntered = deferredCreate<void>()
   const releaseSnapshot = deferredCreate<void>()
@@ -458,19 +482,24 @@ test("removes the exact manual compaction prompt after terminal success", async 
   }))
 
   root.state.setDraft("  /compact \n")
+  flush()
   const submitted = root.state.submit()
   await snapshotEntered.promise
+  flush()
   expect(root.state.transientMessages().map((message) => message.content)).toEqual(["/compact"])
 
   releaseSnapshot.resolve(undefined)
   await submitted
+  flush()
   expect(root.state.transientMessages()).toEqual([])
   root.dispose()
 })
 
 test("removes the exact manual compaction prompt after terminal failure", async () => {
   imported.setConnection(undefined)
+  flush()
   imported.setConnectionFactory(undefined)
+  flush()
 
   const root = createRoot((dispose) => ({
     dispose,
@@ -489,14 +518,18 @@ test("removes the exact manual compaction prompt after terminal failure", async 
   }))
 
   root.state.setDraft("/compact")
+  flush()
   await root.state.submit()
+  flush()
   expect(root.state.transientMessages().filter((message) => message.role === "user")).toEqual([])
   root.dispose()
 })
 
 test("removes the exact manual compaction prompt when authoritative reload completes", async () => {
   imported.setConnection(undefined)
+  flush()
   imported.setConnectionFactory(undefined)
+  flush()
 
   const [reloadVersion, reloadVersionSet] = createSignal(0)
   const snapshotEntered = deferredCreate<void>()
@@ -516,11 +549,14 @@ test("removes the exact manual compaction prompt when authoritative reload compl
   }))
 
   root.state.setDraft("/compact")
+  flush()
   const submitted = root.state.submit()
   await snapshotEntered.promise
+  flush()
   expect(root.state.transientMessages().map((message) => message.content)).toEqual(["/compact"])
 
   reloadVersionSet(1)
+  flush()
   expect(root.state.transientMessages()).toEqual([])
   releaseSnapshot.resolve(undefined)
   await submitted
@@ -529,7 +565,9 @@ test("removes the exact manual compaction prompt when authoritative reload compl
 
 test("keeps ordinary optimistic prompts available for existing reconciliation", async () => {
   imported.setConnection(undefined)
+  flush()
   imported.setConnectionFactory(undefined)
+  flush()
 
   const snapshotEntered = deferredCreate<void>()
   const releaseSnapshot = deferredCreate<void>()
@@ -547,12 +585,15 @@ test("keeps ordinary optimistic prompts available for existing reconciliation", 
   }))
 
   root.state.setDraft("ordinary prompt")
+  flush()
   const submitted = root.state.submit()
   await snapshotEntered.promise
+  flush()
   expect(root.state.transientMessages().map((message) => message.content)).toEqual(["ordinary prompt"])
 
   releaseSnapshot.resolve(undefined)
   await submitted
+  flush()
   expect(root.state.transientMessages().map((message) => message.content)).toEqual(["ordinary prompt"])
   root.dispose()
 })
@@ -582,6 +623,7 @@ test("steers a queued message to drain next without aborting the active run", as
     },
   }
   imported.setConnection(connection)
+  flush()
 
   const root = createRoot((dispose) => ({
     dispose,
@@ -589,21 +631,27 @@ test("steers a queued message to drain next without aborting the active run", as
   }))
 
   root.state.setDraft("start")
+  flush()
   const firstSubmit = root.state.submit()
   for (let attempt = 0; attempt < 200 && !root.state.isBusy(); attempt += 1)
     await new Promise((resolve) => setTimeout(resolve, 5))
+  flush()
   expect(root.state.isBusy()).toBe(true)
 
   root.state.setDraft("first queued")
+  flush()
   await root.state.submit()
   root.state.setDraft("second queued")
+  flush()
   await root.state.submit()
+  flush()
   expect(root.state.queuedMessages().map((message) => message.content)).toEqual(["first queued", "second queued"])
 
   const second = root.state.queuedMessages()[1]
   if (second === undefined) throw new Error("second queued message is missing")
   await root.state.steerQueuedMessage(second.id)
   // Promoted to the front; the active run was never aborted.
+  flush()
   expect(root.state.queuedMessages().map((message) => message.content)).toEqual(["second queued", "first queued"])
   expect(calls).toHaveLength(1)
 
@@ -611,6 +659,7 @@ test("steers a queued message to drain next without aborting the active run", as
   await firstSubmit
   for (let attempt = 0; attempt < 200 && calls.length < 3; attempt += 1)
     await new Promise((resolve) => setTimeout(resolve, 10))
+  flush()
   expect(calls).toHaveLength(3)
   expect(
     calls[1]?.messages
@@ -648,6 +697,7 @@ test("graceful stop waits for the server to end the stream instead of aborting l
     },
   }
   imported.setConnection(connection)
+  flush()
 
   const root = createRoot((dispose) => ({
     dispose,
@@ -662,14 +712,18 @@ test("graceful stop waits for the server to end the stream instead of aborting l
   }))
 
   root.state.setDraft("start")
+  flush()
   const run = root.state.submit()
   for (let attempt = 0; attempt < 200 && !root.state.isBusy(); attempt += 1)
     await new Promise((resolve) => setTimeout(resolve, 5))
+  flush()
   expect(root.state.isBusy()).toBe(true)
 
   await root.state.stop()
+  flush()
   expect(cancelModes).toEqual(["graceful"])
   // Still streaming: the server finishes its tool boundary before ending the run.
+  flush()
   expect(root.state.isStopping()).toBe(true)
   expect(root.state.isBusy()).toBe(true)
 
@@ -677,6 +731,7 @@ test("graceful stop waits for the server to end the stream instead of aborting l
   await run
   for (let attempt = 0; attempt < 200 && root.state.isStopping(); attempt += 1)
     await new Promise((resolve) => setTimeout(resolve, 5))
+  flush()
   expect(root.state.isStopping()).toBe(false)
   expect(root.state.isBusy()).toBe(false)
   root.dispose()
@@ -692,12 +747,14 @@ test("sends background continuations as normal turns and rejects empty text", as
     },
   }
   imported.setConnection(connection)
+  flush()
 
   const root = createRoot((dispose) => ({
     dispose,
     state: imported.chatComposerStateCreate({ fetcher: async () => new Response(), sessionId: "session-1" }),
   }))
 
+  flush()
   expect(await root.state.sendBackgroundContinuation("   ")).toBe(false)
   expect(calls).toHaveLength(0)
   expect(await root.state.sendBackgroundContinuation("Background task completed: done")).toBe(true)

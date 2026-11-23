@@ -1,10 +1,10 @@
+import { flush } from "solid-js"
 import { expect, mock, test } from "bun:test"
-import * as solidRuntime from "solid-js/dist/solid.js"
+import * as solidRuntime from "solid-js"
 
-mock.module("solid-js", () => solidRuntime)
-mock.module("@adaptive-ds/solid-ui/utils/createSignalObject", () => ({
+mock.module("#ui/utils/createSignalObject.js", () => ({
   createSignalObject: <T>(value: T) => {
-    const [get, set] = solidRuntime.createSignal(value)
+    const [get, set] = solidRuntime.createSignal<T>(() => value)
     return { get, set }
   },
 }))
@@ -30,6 +30,7 @@ test("demo session selection is shared with the session target", () => {
   try {
     const state = demoWorkspaceScreenStateCreate(() => "ready")
     state.sessionList.selectSession("demo-session-catalog")
+    flush()
 
     expect(state.sessionTargetSelector.selectedSessionId()).toBe("demo-session-catalog")
     expect(state.selectedSession.session()?.id).toBe("demo-session-catalog")

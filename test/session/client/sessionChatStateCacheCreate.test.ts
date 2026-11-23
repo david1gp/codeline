@@ -1,5 +1,6 @@
+import { flush, runWithOwner } from "solid-js"
 import { expect, test } from "bun:test"
-import { createRoot, createSignal } from "solid-js/dist/solid.js"
+import { createRoot, createSignal } from "solid-js"
 import { sessionChatStateCacheCreate } from "../../../src/session/ui/sessionChatStateCacheCreate.js"
 import type { SessionChatState } from "../../../src/session/ui/sessionChatStateCreate.js"
 
@@ -51,9 +52,11 @@ test("repeated accessor reads reuse one composer so the draft survives and submi
     const { chatCreate, created } = cacheCreate()
 
     const first = chatCreate("session/1")
-    first.draftUpdate("hello workspace")
+    runWithOwner(null, () => first.draftUpdate("hello workspace"))
+    runWithOwner(null, flush)
     const second = chatCreate("session/1")
 
+    runWithOwner(null, flush)
     expect(second).toBe(first)
     expect(created.length).toBe(1)
     expect(second.draft()).toBe("hello workspace")
@@ -68,9 +71,11 @@ test("selecting another session replaces the composer with an empty draft", () =
     const { chatCreate, created } = cacheCreate()
 
     const first = chatCreate("session/1")
-    first.draftUpdate("hello workspace")
+    runWithOwner(null, () => first.draftUpdate("hello workspace"))
+    runWithOwner(null, flush)
     const other = chatCreate("session/2")
 
+    runWithOwner(null, flush)
     expect(other).not.toBe(first)
     expect(created.length).toBe(2)
     expect(other.sessionId).toBe("session/2")
@@ -86,6 +91,7 @@ test("selected session state builds the chat accessor from the per-session cache
   const view = await Bun.file(new URL("../../../src/session/ui/SelectedSession.tsx", import.meta.url)).text()
   const state = await Bun.file(new URL("../../../src/session/ui/selectedSessionStateCreate.ts", import.meta.url)).text()
 
+  flush()
   expect(view).toContain("props.state.chatCreate(sessionId)")
   expect(state).toContain("sessionChatStateCacheCreate")
   expect(state).not.toContain("chatCreate: (sessionId: string) =>")
