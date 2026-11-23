@@ -116,7 +116,7 @@ test("new project selection opens the project dialog and selects the confirmed p
   flush()
 })
 
-test("an existing project handoff navigates from an existing session to the no-session route", () => {
+test("an existing project handoff navigates even when the current session's target cannot create", () => {
   const [selectedSessionId] = createSignal<string | null>("session-id")
   const newSessionStarts: number[] = []
   const root = createRoot((dispose) => {
@@ -127,7 +127,7 @@ test("an existing project handoff navigates from an existing session to the no-s
       projectPathOverride,
       projects: () => [],
       sessionTarget: {
-        canCreateSession: () => true,
+        canCreateSession: () => false,
         isCreatingSession: () => false,
         sessionCreateErrorMessage: () => undefined,
         selectedSessionId,
@@ -148,6 +148,8 @@ test("an existing project handoff navigates from an existing session to the no-s
   flush()
   root.state.projectChange("~")
   flush()
+  expect(root.state.primaryActionLabel()).toBe("Use project")
+  expect(root.state.canCreateSession()).toBe(true)
   root.state.formSubmit({ preventDefault: () => undefined } as SubmitEvent)
 
   flush()

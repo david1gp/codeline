@@ -218,11 +218,10 @@ export function newSessionDialogStateCreate(options: NewSessionDialogStateOption
   }
 
   const canCreateSession = () => {
-    if (selectedProjectId() === newProjectOptionValue) return true
-    if (!options.sessionTarget.canCreateSession()) return false
-    const match = projects().find((p) => p.id === selectedProjectId())
-    if (match === undefined) return false
-    return match.available
+    const id = selectedProjectId()
+    // This action only opens the pre-session workspace. It checks the new project's
+    // execution target there, not against the session the user is leaving.
+    return id === newProjectOptionValue || projects().some((project) => project.id === id && project.available)
   }
 
   return {
