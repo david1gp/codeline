@@ -1,3 +1,4 @@
+import { untrack } from "solid-js"
 import { createSignalObject } from "#ui/utils/createSignalObject.js"
 import type { NewNoteScreenView } from "../../note/ui/newNoteScreenView.js"
 import { noteContentFieldStateCreate } from "../../note/ui/noteContentFieldStateCreate.js"
@@ -9,7 +10,7 @@ import type { DemoSessionScreenVariant } from "./demoSessionScreenVariant.js"
 const demoDraft = "Catalog ideas\n\nRender every reusable component from fixtures, never from a live backend."
 
 export function demoNewNoteScreenStateCreate(variant: () => DemoSessionScreenVariant): NewNoteScreenView {
-  const content = createSignalObject(variant() === "empty" ? "" : demoDraft)
+  const content = createSignalObject(untrack(variant) === "empty" ? "" : demoDraft)
   const viewModeState = demoNoteViewModeStateCreate(variant)
   const contentField = noteContentFieldStateCreate({ content: content.get, viewMode: viewModeState.viewMode })
   const titleState = noteTitleStateCreate({ content: content.get, debounceMs: 0 })

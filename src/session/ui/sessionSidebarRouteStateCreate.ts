@@ -1,5 +1,5 @@
 import type { Accessor } from "solid-js"
-import { createEffect } from "solid-js"
+import { createEffect, untrack } from "solid-js"
 import * as v from "valibot"
 import { sessionRouteResolve } from "./sessionRouteResolve.js"
 import { sessionSidebarRouteHrefResolve } from "./sessionSidebarRouteHrefResolve.js"
@@ -63,7 +63,7 @@ export function sessionSidebarRouteStateCreate(options: SessionSidebarRouteState
   const href = options.href
   const navigate = options.navigate
   const storage = storageResolve(options.storage)
-  const initial = routeResolve(href(), storage)
+  const initial = untrack(() => routeResolve(href(), storage))
   const activeTab = signalObjectCreate<SessionSidebarTab>(initial.tab)
 
   createEffect(href, (currentHref) => {

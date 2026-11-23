@@ -74,11 +74,13 @@ export function sessionSidebarActionsStateCreate(options: SessionSidebarActionsO
   const projectLabel = (projectPath: string) =>
     labels.get()[projectPath] ?? sessionSidebarProjectLabelResolve(projectPath)
 
-  const dialogClose = () => {
-    if (isSaving.get()) return
+  const dialogReset = () => {
     dialog.set({ kind: "closed" })
     draft.set("")
     errorMessage.set(null)
+  }
+  const dialogClose = () => {
+    if (!isSaving.get()) dialogReset()
   }
 
   const folderCreateOpen = () => {
@@ -108,7 +110,7 @@ export function sessionSidebarActionsStateCreate(options: SessionSidebarActionsO
       return
     }
     options.onFolderCreated?.()
-    dialogClose()
+    dialogReset()
   }
 
   const folderRenameOpen = (target: SessionSidebarFolderTarget) => {
@@ -138,7 +140,7 @@ export function sessionSidebarActionsStateCreate(options: SessionSidebarActionsO
       return
     }
     options.onFolderRenamed?.(current.folderId)
-    dialogClose()
+    dialogReset()
   }
 
   const folderDeleteOpen = (target: SessionSidebarFolderTarget) => {
@@ -162,7 +164,7 @@ export function sessionSidebarActionsStateCreate(options: SessionSidebarActionsO
       return
     }
     options.onFolderRemoved?.(current.folderId)
-    dialogClose()
+    dialogReset()
   }
 
   const projectMoveOpen = (target: SessionSidebarProjectTarget) => {
@@ -190,7 +192,7 @@ export function sessionSidebarActionsStateCreate(options: SessionSidebarActionsO
       return
     }
     options.onProjectMoved?.(current.projectId)
-    dialogClose()
+    dialogReset()
   }
 
   const projectRenameOpen = (target: SessionSidebarProjectTarget | string) => {
@@ -260,7 +262,7 @@ export function sessionSidebarActionsStateCreate(options: SessionSidebarActionsO
         sessionSidebarProjectLabelOverridesSave(next)
       }
       options.onProjectRenamed?.(current.projectId, nextLabel)
-      dialogClose()
+      dialogReset()
       return
     }
 
@@ -269,14 +271,14 @@ export function sessionSidebarActionsStateCreate(options: SessionSidebarActionsO
     sessionSidebarProjectLabelOverridesSave(next)
     isSaving.set(false)
     options.onProjectRenamed?.(undefined, nextLabel)
-    dialogClose()
+    dialogReset()
   }
 
   const projectRemoveSubmit = async () => {
     const current = dialog.get()
     if (current.kind !== "projectRemove" || isSaving.get()) return
     if (current.projectId === undefined) {
-      dialogClose()
+      dialogReset()
       return
     }
     isSaving.set(true)
@@ -298,7 +300,7 @@ export function sessionSidebarActionsStateCreate(options: SessionSidebarActionsO
       sessionSidebarProjectLabelOverridesSave(next)
     }
     options.onProjectRemoved?.(current.projectId)
-    dialogClose()
+    dialogReset()
   }
 
   const sessionRenameSubmit = async () => {
@@ -315,7 +317,7 @@ export function sessionSidebarActionsStateCreate(options: SessionSidebarActionsO
       errorMessage.set(result.errorMessage)
       return
     }
-    dialogClose()
+    dialogReset()
   }
 
   const sessionDeleteImmediate = async (sessionId: string) => {
@@ -341,7 +343,7 @@ export function sessionSidebarActionsStateCreate(options: SessionSidebarActionsO
       return
     }
     options.onSessionDeleted?.(current.sessionId)
-    dialogClose()
+    dialogReset()
   }
 
   const projectDeleteSubmit = async () => {
@@ -367,7 +369,7 @@ export function sessionSidebarActionsStateCreate(options: SessionSidebarActionsO
     labels.set(next)
     sessionSidebarProjectLabelOverridesSave(next)
     isSaving.set(false)
-    dialogClose()
+    dialogReset()
   }
 
   return {

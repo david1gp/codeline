@@ -6,12 +6,13 @@ import type { DemoSessionWorkspaceFixture } from "./demoSessionWorkspaceFixture.
 
 export function demoSessionWorkspaceStateCreate(fixture: () => DemoSessionWorkspaceFixture | undefined) {
   const rightPanelOpen = createSignalObject(true)
-  let previousFixture = fixture()
-  createEffect(fixture, (currentFixture) => {
-    if (currentFixture === previousFixture) return
-    previousFixture = currentFixture
-    rightPanelOpen.set(true)
-  })
+  createEffect(
+    fixture,
+    () => {
+      rightPanelOpen.set(true)
+    },
+    { defer: true },
+  )
   const sessionVariant = () => fixture()?.sessionVariant ?? "ready"
   const filesVariant = () => fixture()?.filesVariant ?? "ready"
   const browserVariant = () => fixture()?.browserVariant ?? "ready"

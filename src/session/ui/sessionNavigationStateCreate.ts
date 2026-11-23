@@ -1,4 +1,4 @@
-import { createSignal, onCleanup } from "solid-js"
+import { createSignal, onCleanup, untrack } from "solid-js"
 import * as v from "valibot"
 import { sessionRouteResolve } from "./sessionRouteResolve.js"
 import { sessionSidebarDestinationResolve } from "./sessionSidebarDestinationResolve.js"
@@ -41,8 +41,10 @@ function sessionNavigationTabResolve(url: URL): SessionSidebarTab {
 }
 
 export function sessionNavigationStateCreate(navigation: SessionNavigation = window) {
-  const [selectedSessionId, setSelectedSessionId] = createSignal(sessionNavigationResolve(navigation))
-  const [isNewSessionRoute, setIsNewSessionRoute] = createSignal(sessionNavigationIsNewRouteResolve(navigation))
+  const [selectedSessionId, setSelectedSessionId] = createSignal(untrack(() => sessionNavigationResolve(navigation)))
+  const [isNewSessionRoute, setIsNewSessionRoute] = createSignal(
+    untrack(() => sessionNavigationIsNewRouteResolve(navigation)),
+  )
   const updateUrl = (pathname: string, sessionId: string | null, push = true) => {
     const url = new URL(navigation.location.href)
     const legacy = sessionNavigationLegacyResolve(url)

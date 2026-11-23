@@ -18,9 +18,9 @@ export function SessionChat(props: {
   state: SessionChatState
 }) {
   const pendingMessageState = sessionChatPendingMessagesCreate({
-    isBusy: props.state.isBusy,
-    messages: props.state.pendingMessages,
-    runId: props.state.runId ?? (() => null),
+    isBusy: () => props.state.isBusy(),
+    messages: () => props.state.pendingMessages(),
+    runId: () => props.state.runId?.() ?? null,
   })
 
   return (
@@ -148,7 +148,7 @@ export function SessionChat(props: {
             },
           ]}
           aria-label="Chat composer"
-          onSubmit={props.state.submitHandle}
+          onSubmit={(event) => props.state.submitHandle(event)}
         >
           {props.projectSelector}
           <Show when={props.state.command}>{(command) => <ChatCommandSuggestions state={command()} />}</Show>
@@ -179,7 +179,7 @@ export function SessionChat(props: {
               aria-controls={props.state.command?.isSuggesting() === true ? props.state.command.listboxId() : undefined}
               aria-activedescendant={props.state.command?.highlightedOptionId()}
               onInput={(event) => props.state.draftUpdate(event.currentTarget.value)}
-              onKeyDown={props.state.keyDownHandle}
+              onKeyDown={(event) => props.state.keyDownHandle(event)}
             />
             <button
               class="flex shrink-0 cursor-pointer items-center gap-1.5 self-end rounded-lg border-none bg-accent px-3.5 py-1.5 text-[13px] font-semibold text-accent-contrast disabled:cursor-not-allowed disabled:bg-disabled-surface disabled:text-disabled"
@@ -197,7 +197,7 @@ export function SessionChat(props: {
                     ? "Finishing the current tool, then stopping. Click again to stop immediately."
                     : "Finish the current tool, then stop"
                 }
-                onClick={props.state.stopHandle}
+                onClick={() => props.state.stopHandle()}
               >
                 {props.state.isStopping() ? "Stopping…" : "Stop"}
               </button>

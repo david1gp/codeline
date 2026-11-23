@@ -1,12 +1,13 @@
 import { createSignalObject } from "#ui/utils/createSignalObject.js"
-import { createMemo } from "solid-js"
+import { createMemo, untrack } from "solid-js"
 import type { DemoWorkspaceFixture } from "./demoWorkspaceFixture.js"
 
 export function demoWorkspacePanelStateCreate(fixture: () => DemoWorkspaceFixture) {
-  const activeTabId = createSignalObject(fixture().activeTabId)
+  const initial = untrack(fixture)
+  const activeTabId = createSignalObject(initial.activeTabId)
   const expandedDirectories = createSignalObject<readonly string[]>(["src", "src-ui", "docs"])
-  const mode = createSignalObject<"diff" | "preview" | "source">(fixture().initialMode)
-  const notice = createSignalObject(fixture().notice)
+  const mode = createSignalObject<"diff" | "preview" | "source">(initial.initialMode)
+  const notice = createSignalObject(initial.notice)
   const selectedLines = createSignalObject<readonly [number, number] | null>(null)
   const tab = createMemo(() => fixture().tabs.find((item) => item.id === activeTabId.get()) ?? fixture().tabs[0])
 

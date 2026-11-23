@@ -1,5 +1,5 @@
 import { createSignalObject } from "#ui/utils/createSignalObject.js"
-import { createEffect } from "solid-js"
+import { createEffect, untrack } from "solid-js"
 import type { SessionChatState } from "../../session/ui/sessionChatStateCreate.js"
 import type { TransientMessage } from "../../session/ui/transientMessagesResolve.js"
 import { transientMessagesResolve } from "../../session/ui/transientMessagesResolve.js"
@@ -22,7 +22,7 @@ export function demoSessionChatStateCreate(variant: () => DemoSessionScreenVaria
   const draft = createSignalObject("")
   const sent = createSignalObject<readonly TransientMessage[]>([])
   const stopped = createSignalObject(false)
-  let previousVariant = variant()
+  let previousVariant = untrack(variant)
   createEffect(variant, (currentVariant) => {
     if (currentVariant === previousVariant) return
     previousVariant = currentVariant

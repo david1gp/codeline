@@ -1,5 +1,5 @@
 import type { Accessor } from "solid-js"
-import { createRoot, onCleanup } from "solid-js"
+import { createRoot, getOwner, onCleanup, runWithOwner } from "solid-js"
 import type { CodelineExecution } from "../../providers/schema/codelineExecutionSchema.js"
 import type { ChatCommandCatalogSource } from "./chatCommandView.js"
 import type { SessionChatState, sessionChatStateCreate } from "./sessionChatStateCreate.js"
@@ -20,6 +20,7 @@ type SessionChatStateCacheOptions = {
  * previous owner root so its in-flight turn is not leaked.
  */
 export function sessionChatStateCacheCreate(options: SessionChatStateCacheOptions) {
+  const owner = getOwner()
   let current: { dispose: () => void; sessionId: string; state: SessionChatState } | undefined
 
   onCleanup(() => {
@@ -31,19 +32,21 @@ export function sessionChatStateCacheCreate(options: SessionChatStateCacheOption
     const existing = current
     if (existing && existing.sessionId === sessionId) return existing.state
     existing?.dispose()
-    current = createRoot((dispose) => ({
-      dispose,
-      sessionId,
-      state: options.chatStateCreate({
-        ...(options.authoritativeReloadVersion === undefined
-          ? {}
-          : { authoritativeReloadVersion: options.authoritativeReloadVersion }),
-        codelineExecution: options.codelineExecution,
-        ...(options.commandCatalog === undefined ? {} : { commandCatalog: options.commandCatalog }),
-        durableMessages: options.durableMessages,
+    current = runWithOwner(owner, () =>
+      createRoot((dispose) => ({
+        dispose,
         sessionId,
-      }),
-    }))
+        state: options.chatStateCreate({
+          ...(options.authoritativeReloadVersion === undefined
+            ? {}
+            : { authoritativeReloadVersion: options.authoritativeReloadVersion }),
+          codelineExecution: options.codelineExecution,
+          ...(options.commandCatalog === undefined ? {} : { commandCatalog: options.commandCatalog }),
+          durableMessages: options.durableMessages,
+          sessionId,
+        }),
+      })),
+    )
     return current.state
   }
 }

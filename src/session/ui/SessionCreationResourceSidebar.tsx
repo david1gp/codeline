@@ -32,11 +32,11 @@ export function SessionCreationResourceSidebar(props: {
             aria-valuemax="520"
             aria-valuenow={state.width()}
             onKeyDown={(event) => shell().resizeKeyDown("session-context", event)}
-            onPointerCancel={shell().resizeCancel}
+            onPointerCancel={(event) => shell().resizeCancel(event)}
             onPointerDown={(event) => shell().resizeStart("session-context", event)}
-            onLostPointerCapture={shell().resizeEnd}
-            onPointerMove={shell().resizeMove}
-            onPointerUp={shell().resizeEnd}
+            onLostPointerCapture={(event) => shell().resizeEnd(event)}
+            onPointerMove={(event) => shell().resizeMove(event)}
+            onPointerUp={(event) => shell().resizeEnd(event)}
           />
         )}
       </Show>
@@ -68,7 +68,7 @@ export function SessionCreationResourceSidebar(props: {
             <p class="text-xs text-danger">
               {props.target.presetErrorMessage() ?? "Agent presets could not be loaded."}
             </p>
-            <Button variant="outlineRed" size="sm" onClick={props.target.presetRetry}>
+            <Button variant="outlineRed" size="sm" onClick={() => props.target.presetRetry()}>
               Retry
             </Button>
           </div>
@@ -105,7 +105,7 @@ export function SessionCreationResourceSidebar(props: {
           {(message) => (
             <div role="alert">
               <p class="text-xs text-danger">{message()}</p>
-              <Button variant="outlineRed" size="sm" onClick={props.target.projectAgentsRetry}>
+              <Button variant="outlineRed" size="sm" onClick={() => props.target.projectAgentsRetry()}>
                 Retry project agents
               </Button>
             </div>

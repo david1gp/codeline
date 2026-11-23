@@ -5,14 +5,14 @@ type SessionRenameControlProps = {
 }
 
 export function SessionRenameControl(props: SessionRenameControlProps) {
-  const state = props.state
+  const state = () => props.state
   const inputId = "session-rename-title"
   const errorId = "session-rename-error"
 
   return (
     <div class="min-w-0">
-      {state.isEditing() ? (
-        <form class="grid gap-2" aria-label="Rename session" onSubmit={state.submit}>
+      {state().isEditing() ? (
+        <form class="grid gap-2" aria-label="Rename session" onSubmit={(event) => state().submit(event)}>
           <label class="sr-only" for={inputId}>
             Session title
           </label>
@@ -22,46 +22,46 @@ export function SessionRenameControl(props: SessionRenameControlProps) {
             name="title"
             type="text"
             maxlength={500}
-            aria-describedby={state.errorMessage() ? errorId : undefined}
-            aria-invalid={state.errorMessage() ? "true" : undefined}
-            disabled={state.isSaving()}
-            ref={state.inputBind}
-            value={state.draft()}
-            onInput={state.inputUpdate}
-            onKeyDown={state.inputKeyDown}
+            aria-describedby={state().errorMessage() ? errorId : undefined}
+            aria-invalid={state().errorMessage() ? "true" : undefined}
+            disabled={state().isSaving()}
+            ref={state().inputBind}
+            value={state().draft()}
+            onInput={(event) => state().inputUpdate(event)}
+            onKeyDown={(event) => state().inputKeyDown(event)}
           />
-          {state.errorMessage() ? (
+          {state().errorMessage() ? (
             <p class="m-0 text-xs text-danger" id={errorId} role="alert">
-              {state.errorMessage()}
+              {state().errorMessage()}
             </p>
           ) : null}
           <div class="flex justify-end gap-2">
             <button
               class="rounded-lg border border-line px-3 py-1.5 text-xs text-faint disabled:opacity-50"
               type="button"
-              disabled={state.isSaving()}
-              onClick={state.cancel}
+              disabled={state().isSaving()}
+              onClick={() => state().cancel()}
             >
               Cancel
             </button>
             <button
               class="rounded-lg bg-accent px-3 py-1.5 text-xs font-semibold text-accent-contrast disabled:cursor-not-allowed disabled:opacity-50"
               type="submit"
-              disabled={!state.canSave()}
+              disabled={!state().canSave()}
             >
-              {state.isSaving() ? "Saving..." : "Save"}
+              {state().isSaving() ? "Saving..." : "Save"}
             </button>
           </div>
         </form>
       ) : (
         <div class="flex min-w-0 items-center gap-2">
-          <h2 class="m-0 min-w-0 overflow-hidden text-ellipsis whitespace-nowrap">{state.displayedTitle()}</h2>
+          <h2 class="m-0 min-w-0 overflow-hidden text-ellipsis whitespace-nowrap">{state().displayedTitle()}</h2>
           <button
             class="shrink-0 rounded-md border border-line px-2 py-1 text-xs text-faint hover:border-accent-border hover:text-accent"
             type="button"
-            aria-label={`Rename ${state.displayedTitle()}`}
-            ref={state.editButtonBind}
-            onClick={state.beginEdit}
+            aria-label={`Rename ${state().displayedTitle()}`}
+            ref={state().editButtonBind}
+            onClick={() => state().beginEdit()}
           >
             Rename
           </button>

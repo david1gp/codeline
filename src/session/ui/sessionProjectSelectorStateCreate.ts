@@ -1,4 +1,4 @@
-import { createEffect, useContext } from "solid-js"
+import { createEffect, untrack, useContext } from "solid-js"
 import type { ProjectRegistryApiProject } from "../../project/api/projectRegistryApiProjectSchema.js"
 import type { ActiveProjectState } from "../../project/ui/activeProjectStateCreate.js"
 import { activeProjectStateCreate } from "../../project/ui/activeProjectStateCreate.js"
@@ -20,23 +20,20 @@ export function sessionProjectSelectorStateCreate(options: SessionProjectSelecto
   const fallbackActiveProject = activeProjectStateCreate()
   const newProjectOpen = signalObjectCreate(false)
   // A confirmed project only becomes selectable once the shared registry lists it.
-  const pendingProjectId = signalObjectCreate<string | null>(null)
+  let pendingProjectId: string | null = null
 
   const resources = () => options.resources()
 
   createEffect(
-    () => resources().projects(),
     () => {
-      const projectId = pendingProjectId.get()
-      if (
-        projectId === null ||
-        !resources()
-          .projects()
-          .some((project) => project.id === projectId)
-      )
-        return
-      pendingProjectId.set(null)
-      resources().projectSelect(projectId)
+      const state = resources()
+      return { state, projects: state.projects() }
+    },
+    ({ state, projects }) => {
+      if (pendingProjectId === null || !projects.some((project) => project.id === pendingProjectId)) return
+      const id = pendingProjectId
+      pendingProjectId = null
+      untrack(() => state.projectSelect(id))
     },
   )
 
@@ -46,7 +43,9 @@ export function sessionProjectSelectorStateCreate(options: SessionProjectSelecto
     newProjectConfirmed: (_projectPath: string, project?: ProjectRegistryApiProject) => {
       newProjectOpen.set(false)
       if (project === undefined) return
-      pendingProjectId.set(project.id)
+      const state = resources()
+      if (state.projects().some(({ id }) => id === project.id)) state.projectSelect(project.id)
+      else pendingProjectId = project.id
     },
     newProjectOpen: newProjectOpen.get,
     newProjectOpenChange: (nextOpen: boolean) => newProjectOpen.set(nextOpen),

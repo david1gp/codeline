@@ -340,38 +340,20 @@ export function sessionResourceSelectorStateCreate(
     return foldersPrevious
   }
 
+  const skillTogglesApply = (names: readonly string[], enabled: boolean) => {
+    const update = (current: readonly string[], include: boolean) =>
+      include ? [...new Set([...current, ...names])] : current.filter((name) => !names.includes(name))
+    skillEnabledDelta.set((current) => update(current, enabled))
+    skillDisabledDelta.set((current) => update(current, !enabled))
+  }
   const skillToggle = (name: string, enabled: boolean) => {
     if (isExistingSession() || presetName() === "all") return
-    const enabledNames = new Set(skillEnabledDelta.get())
-    const disabledNames = new Set(skillDisabledDelta.get())
-    if (enabled) {
-      enabledNames.add(name)
-      disabledNames.delete(name)
-    } else {
-      disabledNames.add(name)
-      enabledNames.delete(name)
-    }
-    skillEnabledDelta.set([...enabledNames])
-    skillDisabledDelta.set([...disabledNames])
+    skillTogglesApply([name], enabled)
   }
-
   const folderToggle = (folderPath: string, enabled: boolean) => {
     if (isExistingSession() || presetName() === "all") return
     const folder = folders().find((candidate) => candidate.path === folderPath)
-    if (folder === undefined) return
-    const enabledNames = new Set(skillEnabledDelta.get())
-    const disabledNames = new Set(skillDisabledDelta.get())
-    for (const name of folder.descendantSkillNames) {
-      if (enabled) {
-        enabledNames.add(name)
-        disabledNames.delete(name)
-        continue
-      }
-      disabledNames.add(name)
-      enabledNames.delete(name)
-    }
-    skillEnabledDelta.set([...enabledNames])
-    skillDisabledDelta.set([...disabledNames])
+    if (folder !== undefined) skillTogglesApply(folder.descendantSkillNames, enabled)
   }
 
   // Only the selected primary agent and the agents that are actually selectable as
@@ -488,8 +470,7 @@ export function sessionResourceSelectorStateCreate(
   const instructionCharacterCount = () => instructionRenderedContent().length
 
   const toolToggle = (agentId: string, tool: "bash" | "webfetch" | "read" | "write" | "edit", enabled: boolean) => {
-    const current = toolOverrides.get()
-    toolOverrides.set({ ...current, [agentId]: { ...(current[agentId] ?? {}), [tool]: enabled } })
+    toolOverrides.set((current) => ({ ...current, [agentId]: { ...(current[agentId] ?? {}), [tool]: enabled } }))
   }
 
   const pendingExecutionSelection = (): SessionExecutionSelection | undefined => {

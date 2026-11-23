@@ -6,10 +6,9 @@ import { pwaServiceWorkerRegister } from "./pwaServiceWorkerRegister.js"
 import { pwaServiceWorkerUpdateApply } from "./pwaServiceWorkerUpdateApply.js"
 
 export function pwaStatusIndicatorStateCreate(options: { initialOnline?: boolean } = {}) {
-  const online = createSignalObject(
-    options.initialOnline ?? (typeof navigator === "undefined" ? true : navigator.onLine),
-  )
-  const offlineSince = createSignalObject<number | undefined>(online.get() ? undefined : Date.now())
+  const initialOnline = options.initialOnline ?? (typeof navigator === "undefined" ? true : navigator.onLine)
+  const online = createSignalObject(initialOnline)
+  const offlineSince = createSignalObject<number | undefined>(initialOnline ? undefined : Date.now())
   const updateReady = createSignalObject(false)
   const installPrompt = createSignalObject<PwaInstallPromptEvent | undefined>(undefined)
   const registration = createSignalObject<ServiceWorkerRegistration | undefined>(undefined)

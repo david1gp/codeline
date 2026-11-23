@@ -196,7 +196,7 @@ export function sessionBoundedHistoryStateCreate(options: SessionBoundedHistoryS
     olderStatus.set("idle")
     olderErrorMessage.set(undefined)
     resnapshotRequired.set(false)
-    if (snapshot !== undefined) snapshotVersion.set(snapshotVersion.get() + 1)
+    if (snapshot !== undefined) snapshotVersion.set((previous) => previous + 1)
   })
 
   createEffect(

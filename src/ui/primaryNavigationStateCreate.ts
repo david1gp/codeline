@@ -1,5 +1,5 @@
 import { useLocation, useNavigate } from "@solidjs/router"
-import { onCleanup, onSettled, useContext } from "solid-js"
+import { onCleanup, onSettled, untrack, useContext } from "solid-js"
 import { urlNotes } from "../note/note_url/urlNote.js"
 import { sessionDrawerContext } from "../session/ui/sessionDrawerContext.js"
 import { sessionSidebarDestinationResolve } from "../session/ui/sessionSidebarDestinationResolve.js"
@@ -68,7 +68,7 @@ export function primaryNavigationStateCreate() {
       sessionInProject: (projectId: string) => commandDispatch({ kind: "new-session-project", projectId }),
       register: (actions: WorkspaceNavigationActions) => {
         workspaceActions.set(actions)
-        const intent = pendingCommandIntent.get()
+        const intent = untrack(pendingCommandIntent.get)
         pendingCommandIntent.set(commandIntentConsume(intent, actions))
         return () => {
           if (workspaceActions.get() === actions) workspaceActions.set(undefined)

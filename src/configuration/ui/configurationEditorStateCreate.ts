@@ -35,8 +35,9 @@ function idleCancel(handle: IdleHandle | undefined) {
 }
 export function configurationEditorStateCreate(section: ConfigurationSection, storageKey: string) {
   const details = configurationSectionDetailsResolve(section)
-  const entries = createSignalObject<ConfigurationEntry[]>(entriesInitial(section, storageKey))
-  const selectedId = createSignalObject<string | undefined>(entries.get()[0]?.id)
+  const initialEntries = entriesInitial(section, storageKey)
+  const entries = createSignalObject<ConfigurationEntry[]>(initialEntries)
+  const selectedId = createSignalObject<string | undefined>(initialEntries[0]?.id)
   const storageAvailable = createSignalObject(typeof localStorage !== "undefined")
   let saveTimer: ReturnType<typeof setTimeout> | undefined
   let idleHandle: IdleHandle | undefined

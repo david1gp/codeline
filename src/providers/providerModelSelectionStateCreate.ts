@@ -23,8 +23,14 @@ export function providerModelSelectionStateCreate(
   configuration: () => AgentConfiguration,
   models: () => readonly ProviderModelSelectionCandidate[],
   initialPersistence: unknown = emptyPersistence,
+  onChange?: (next: ReturnType<typeof providerModelSelectionPersistenceParse>) => void,
 ) {
   const persistence = signalObjectCreate(providerModelSelectionPersistenceParse(initialPersistence))
+
+  const persistenceSet = (next: ReturnType<typeof providerModelSelectionPersistenceParse>) => {
+    persistence.set(next)
+    onChange?.(next)
+  }
 
   const selection = () => providerModelSelectionResolve(configuration(), models(), persistence.get())
   const modelFind = (provider: ProviderModelSelection["provider"], model: string) =>
@@ -57,7 +63,7 @@ export function providerModelSelectionStateCreate(
       (effort) =>
         effort !== undefined && (selectedModel.efforts === undefined || selectedModel.efforts.includes(effort)),
     )
-    persistence.set({
+    persistenceSet({
       selectedProvider: provider,
       selections: [
         ...selections,
@@ -80,7 +86,7 @@ export function providerModelSelectionStateCreate(
     const selections = persistence
       .get()
       .selections.filter((candidate) => candidate.provider !== currentSelection.provider)
-    persistence.set({
+    persistenceSet({
       selectedProvider: currentSelection.provider,
       selections: [
         ...selections,

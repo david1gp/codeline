@@ -169,26 +169,23 @@ export function providerModelSelectorStateCreate(options: ProviderModelSelectorS
     configuration,
     models,
     providerModelSelectionPersistenceRead(storage),
+    (next) => {
+      try {
+        storage?.setItem(providerModelSelectionStorageKey, JSON.stringify(next))
+      } catch (_error) {
+        // The in-memory selection remains useful when storage is unavailable.
+      }
+    },
   )
-
-  const persistenceWrite = () => {
-    try {
-      storage?.setItem(providerModelSelectionStorageKey, JSON.stringify(selection.persistence()))
-    } catch (_error) {
-      // The in-memory selection remains useful when browser storage is unavailable.
-    }
-  }
   const modelSelect = (provider: ProviderModelSelection["provider"], model: string) => {
-    if (!selection.modelSelect(provider, model)) return
-    persistenceWrite()
+    selection.modelSelect(provider, model)
   }
   const modelValueSelect = (value: string) => {
     const model = models().find((candidate) => candidate.value === value)
     if (model !== undefined) modelSelect(model.providerId, model.id)
   }
   const reasoningEffortSelect = (reasoningEffort: NonNullable<ProviderModelSelection["reasoningEffort"]>) => {
-    if (!selection.reasoningEffortSelect(reasoningEffort)) return
-    persistenceWrite()
+    selection.reasoningEffortSelect(reasoningEffort)
   }
   const reasoningEffortValueSelect = (reasoningEffort: string) => {
     if (!(supportedEfforts as ReadonlySet<string>).has(reasoningEffort)) return

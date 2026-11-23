@@ -71,8 +71,10 @@ export function notePageStateCreate(options: NotePageStateOptions): NoteScreenVi
   const unregisterEventFeed = eventFeed?.registerNoteDetail({ noteId, refresh: revalidate })
   if (unregisterEventFeed !== undefined) onCleanup(unregisterEventFeed)
 
+  let editedNoteId: string | undefined
   createEffect(noteQuery.data, (loaded) => {
-    if (loaded === undefined || content.get() !== null) return
+    if (loaded === undefined || loaded.id === editedNoteId) return
+    editedNoteId = loaded.id
     content.set(loaded.content)
     projectId.set(loaded.projectId)
   })
@@ -80,7 +82,7 @@ export function notePageStateCreate(options: NotePageStateOptions): NoteScreenVi
   const noteSave = async () => {
     const current = noteQuery.data()
     const editedContent = content.get()
-    if (current === undefined || editedContent === null || status.get() === "saving") return
+    if (current === undefined || current.id !== noteId() || editedContent === null || status.get() === "saving") return
     status.set("saving")
     const result = await noteUpdateRequest(
       current.id,
@@ -92,6 +94,10 @@ export function notePageStateCreate(options: NotePageStateOptions): NoteScreenVi
       },
       { etag: noteEtag(current), fetch: fetcher },
     )
+    if (current.id !== noteId()) {
+      status.set("idle")
+      return
+    }
     if (!result.success) {
       status.set("error")
       return

@@ -1,5 +1,5 @@
 import type { Result } from "@adaptive-ds/result"
-import { createEffect, onCleanup } from "solid-js"
+import { createEffect, createMemo, onCleanup, untrack } from "solid-js"
 import type { ApiEtag } from "../api/schema/apiEtagSchema.js"
 import type { ApiRevision } from "../api/schema/apiRevisionSchema.js"
 import { httpQueryCacheCreate } from "./httpQueryCacheCreate.js"
@@ -42,6 +42,18 @@ export function httpQueryStateCreate<T>(options: HttpQueryStateOptions<T>) {
   const status = signalObjectCreate<HttpQueryStatus>("unknown")
   const errorMessage = signalObjectCreate<string | undefined>(undefined)
   const version = signalObjectCreate(0)
+  const activeKey = createMemo(() => ((options.enabled?.() ?? true) ? options.key() : undefined))
+  const resultKey = signalObjectCreate<string | undefined>(undefined)
+  const currentStatus = () => {
+    const key = activeKey()
+    if (key === undefined) return "idle"
+    return resultKey.get() === key ? status.get() : "unknown"
+  }
+  const currentData = () => {
+    const key = activeKey()
+    if (key === undefined) return undefined
+    return resultKey.get() === key ? data.get() : options.cache?.get<T>(key)?.data
+  }
   let controller: AbortController | undefined
   let loadedKey: string | undefined
   let activeLoad: Promise<void> | undefined
@@ -52,6 +64,7 @@ export function httpQueryStateCreate<T>(options: HttpQueryStateOptions<T>) {
     ([key, enabled]) => {
       controller?.abort()
       controller = undefined
+      resultKey.set(enabled ? key : undefined)
 
       if (key !== loadedKey) {
         const cached = key === undefined ? undefined : options.cache?.get<T>(key)
@@ -87,8 +100,7 @@ export function httpQueryStateCreate<T>(options: HttpQueryStateOptions<T>) {
         if (activeLoad === completion) activeLoad = undefined
         resolveCompletion()
       }
-      void options
-        .load(key, active.signal, cached)
+      void untrack(() => options.load(key, active.signal, cached))
         .then((result) => {
           if (active.signal.aborted) return
           if (!result.success) {
@@ -136,7 +148,11 @@ export function httpQueryStateCreate<T>(options: HttpQueryStateOptions<T>) {
     },
   )
 
-  onCleanup(() => controller?.abort())
+  onCleanup(() => {
+    controller?.abort()
+    pendingRefresh?.resolve()
+    pendingRefresh = undefined
+  })
 
   const reload = (): Promise<void> => {
     if (pendingRefresh !== undefined) return pendingRefresh.promise
@@ -145,7 +161,7 @@ export function httpQueryStateCreate<T>(options: HttpQueryStateOptions<T>) {
       resolve = completionResolve
     })
     pendingRefresh = { promise, resolve }
-    version.set(version.get() + 1)
+    version.set((previous) => previous + 1)
     return promise
   }
   const invalidate = (revision: ApiRevision) => {
@@ -157,15 +173,15 @@ export function httpQueryStateCreate<T>(options: HttpQueryStateOptions<T>) {
   }
 
   return {
-    data: data.get,
-    errorMessage: errorMessage.get,
+    data: currentData,
+    errorMessage: () => (currentStatus() === "error" ? errorMessage.get() : undefined),
     invalidate,
-    isComplete: () => status.get() === "complete",
-    isError: () => status.get() === "error",
-    isIdle: () => status.get() === "idle",
-    isLoading: () => status.get() === "unknown",
+    isComplete: () => currentStatus() === "complete",
+    isError: () => currentStatus() === "error",
+    isIdle: () => currentStatus() === "idle",
+    isLoading: () => currentStatus() === "unknown",
     refresh: reload,
     retry: reload,
-    status: status.get,
+    status: currentStatus,
   }
 }

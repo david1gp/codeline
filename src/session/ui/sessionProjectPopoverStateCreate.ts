@@ -11,7 +11,7 @@ type SessionProjectPopoverStateOptions = {
 export function sessionProjectPopoverStateCreate(options: SessionProjectPopoverStateOptions) {
   const open = signalObjectCreate(false)
   let newProjectHandoff = false
-  let triggerElement: HTMLElement | undefined
+  const triggerElement = signalObjectCreate<HTMLElement | undefined>(undefined)
 
   const resources = () => options.resources()
   const projectLabel = (projectId: string): string =>
@@ -39,7 +39,7 @@ export function sessionProjectPopoverStateCreate(options: SessionProjectPopoverS
     newProjectStart: () => {
       newProjectHandoff = true
       openChange(false)
-      triggerElement?.focus()
+      triggerElement.get()?.focus()
       options.onNewProject()
     },
     open: open.get,
@@ -51,15 +51,13 @@ export function sessionProjectPopoverStateCreate(options: SessionProjectPopoverS
     },
     projectItems: () => sessionProjectPickerItemsDerive(resources().projects()),
     projectSelect,
-    selectedProjectId: resources().selectedProjectId,
-    triggerElement: () => triggerElement,
+    selectedProjectId: () => resources().selectedProjectId(),
+    triggerElement: triggerElement.get,
     triggerLabel: (): string => {
       const projectId = resources().selectedProjectId()
       if (projectId === null || projectId === "") return "Select a project…"
       return projectLabel(projectId)
     },
-    triggerRef: (element: HTMLElement) => {
-      triggerElement = element
-    },
+    triggerRef: (element: HTMLElement) => triggerElement.set(element),
   }
 }

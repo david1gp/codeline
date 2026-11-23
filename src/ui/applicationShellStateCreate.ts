@@ -47,13 +47,12 @@ export function applicationShellStateCreate(options: ApplicationShellStateOption
   const viewportEventTarget = options.viewportEventTarget ?? (typeof window === "undefined" ? undefined : window)
   const viewportWidthRead = () => viewportEventTarget?.innerWidth ?? 1440
   const sidebarMaximumWidthCalculate = (viewportWidth: number) => Math.max(sidebarMinWidth, viewportWidth * 0.8)
-  const sidebarWidth = signalObjectCreate(
-    widthClamp(
-      storedWidthRead("codeline-sidebar-width", sidebarDefaultWidth),
-      sidebarMinWidth,
-      sidebarMaximumWidthCalculate(viewportWidthRead()),
-    ),
+  const initialSidebarWidth = widthClamp(
+    storedWidthRead("codeline-sidebar-width", sidebarDefaultWidth),
+    sidebarMinWidth,
+    sidebarMaximumWidthCalculate(viewportWidthRead()),
   )
+  const sidebarWidth = signalObjectCreate(initialSidebarWidth)
   const rightPanelWidth = signalObjectCreate(
     widthClamp(
       storedWidthRead("codeline-right-panel-width", rightPanelDefaultWidth),
@@ -61,13 +60,12 @@ export function applicationShellStateCreate(options: ApplicationShellStateOption
       rightPanelMaxWidth,
     ),
   )
-  const sessionContextStoredWidth = signalObjectCreate(
-    widthClamp(
-      storedWidthRead("codeline-session-context-width", sessionContextDefaultWidth),
-      sessionContextMinWidth,
-      sessionContextMaxWidth,
-    ),
+  const initialContextWidth = widthClamp(
+    storedWidthRead("codeline-session-context-width", sessionContextDefaultWidth),
+    sessionContextMinWidth,
+    sessionContextMaxWidth,
   )
+  const sessionContextStoredWidth = signalObjectCreate(initialContextWidth)
   const rightPanelOpen = signalObjectCreate(false)
   const rightPanelAvailable = signalObjectCreate(false)
   const resizingPanel = signalObjectCreate<ApplicationShellPanel | undefined>(undefined)
@@ -98,13 +96,18 @@ export function applicationShellStateCreate(options: ApplicationShellStateOption
       minimum: rightPanelMinWidth,
     }
   }
-  const sessionContextWidth = signalObjectCreate(sessionContextStoredWidth.get())
-  if (sessionContextIsDesktop()) {
-    const bounds = panelBounds("session-context")
-    sessionContextWidth.set(
-      widthClamp(sessionContextWidth.get(), bounds.minimum, Math.max(bounds.minimum, bounds.maximum)),
-    )
-  }
+  const sessionContextWidth = signalObjectCreate(
+    sessionContextWasDesktop
+      ? widthClamp(
+          initialContextWidth,
+          sessionContextMinWidth,
+          Math.max(
+            sessionContextMinWidth,
+            Math.min(sessionContextMaxWidth, viewportWidthRead() - initialSidebarWidth - 420),
+          ),
+        )
+      : initialContextWidth,
+  )
   const panelWidth = (panel: ApplicationShellPanel) =>
     panel === "sidebar"
       ? sidebarWidth.get()
@@ -197,13 +200,15 @@ export function applicationShellStateCreate(options: ApplicationShellStateOption
       const contextDragCanceled = sessionContextDragCancel()
       if (!contextDragCanceled) sessionContextWidth.set(sessionContextStoredWidth.get())
     }
-    if (!sessionContextWasDesktop && isDesktop) {
-      panelWidthCommit("session-context", sessionContextStoredWidth.get())
+    if (isDesktop) {
+      panelWidthCommit(
+        "session-context",
+        sessionContextWasDesktop ? sessionContextWidth.get() : sessionContextStoredWidth.get(),
+      )
     }
     sessionContextWasDesktop = isDesktop
     if (viewportWidthRead() >= 761) panelWidthCommit("sidebar", sidebarWidth.get())
     if (viewportWidthRead() >= 960) panelWidthCommit("right-panel", rightPanelWidth.get())
-    if (isDesktop) panelWidthCommit("session-context", panelWidth("session-context"))
   }
 
   if (viewportEventTarget !== undefined) viewportEventTarget.addEventListener("resize", viewportResize)
@@ -215,7 +220,6 @@ export function applicationShellStateCreate(options: ApplicationShellStateOption
         documentState.body.style.userSelect = drag.previousUserSelect
       }
       drag = undefined
-      resizingPanel.set(undefined)
     }
   })
 

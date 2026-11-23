@@ -82,7 +82,7 @@ export function sessionDetailStateCreate(options: SessionDetailStateOptions) {
   let installedSnapshot: SessionBoundedSnapshot | undefined
 
   const changed = (): void => {
-    untrack(() => revision.set(revision.get() + 1))
+    revision.set((previous) => previous + 1)
   }
   const entriesClear = (): void => {
     entriesById.clear()
@@ -268,7 +268,7 @@ export function sessionDetailStateCreate(options: SessionDetailStateOptions) {
       lastChangePosition = throughPosition
       snapshotTerminalStatesInstall(snapshot)
       status.set(snapshot === undefined ? "idle" : "connecting")
-      if (snapshot !== undefined) sourceOpen()
+      if (snapshot !== undefined) untrack(sourceOpen)
     },
   )
 

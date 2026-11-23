@@ -1,5 +1,5 @@
 import { createResultError } from "@adaptive-ds/result"
-import { type Accessor, createEffect, createMemo, onCleanup, useContext } from "solid-js"
+import { type Accessor, createEffect, untrack, createMemo, onCleanup, useContext } from "solid-js"
 import { finalizedMessageCopyStateCreate } from "../../message/ui/finalizedMessageCopyStateCreate.js"
 import type { CodelineExecution } from "../../providers/schema/codelineExecutionSchema.js"
 import { runActiveRunsFetch } from "../../run/ui/runActiveRunsFetch.js"
@@ -355,7 +355,7 @@ export function selectedSessionStateCreate(options: SelectedSessionStateOptions)
         if (viewedSelectionId !== null) sessionView.reset(viewedSelectionId)
         viewedSelectionId = selectedId
       }
-      if (acknowledge) selectedSessionViewAcknowledge()
+      if (acknowledge) untrack(selectedSessionViewAcknowledge)
     },
   )
 
@@ -367,7 +367,7 @@ export function selectedSessionStateCreate(options: SelectedSessionStateOptions)
       sessionResult().type === "complete" &&
       session() === undefined,
     (clear) => {
-      if (clear) options.navigation().clearSession()
+      if (clear) untrack(() => options.navigation().clearSession())
     },
   )
 

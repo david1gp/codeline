@@ -1,6 +1,6 @@
 import { createResult, createResultError, type Result } from "@adaptive-ds/result"
 import { createSignalObject } from "#ui/utils/createSignalObject.js"
-import { type Accessor, createEffect, onCleanup, useContext } from "solid-js"
+import { type Accessor, createEffect, onCleanup, useContext, untrack } from "solid-js"
 import * as v from "valibot"
 import { apiHttpClientCreate } from "../../api/client/apiHttpClientCreate.js"
 import { projectFolderDisclosureStateCreate } from "../../project/ui/projectFolderDisclosureStateCreate.js"
@@ -64,7 +64,7 @@ export function sessionListStateCreate(
   })
 
   const search = sessionSearchStateCreate(window, options)
-  const localActiveTab = createSignalObject<SessionSidebarTab>(search.isActive() ? "search" : "recent")
+  const localActiveTab = createSignalObject<SessionSidebarTab>(untrack(search.isActive) ? "search" : "recent")
   const activeTab = sidebarRoute?.activeTab ?? localActiveTab.get
   const selectTab = sidebarRoute?.selectTab ?? localActiveTab.set
   const disclosure = projectFolderDisclosureStateCreate({

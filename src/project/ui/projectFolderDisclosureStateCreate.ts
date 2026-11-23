@@ -1,5 +1,5 @@
 import { createSignalObject } from "#ui/utils/createSignalObject.js"
-import { type Accessor, createEffect } from "solid-js"
+import { type Accessor, createEffect, untrack } from "solid-js"
 import { projectFolderDisclosureRead } from "./projectFolderDisclosureRead.js"
 import { projectFolderDisclosureWrite } from "./projectFolderDisclosureWrite.js"
 
@@ -11,11 +11,17 @@ type ProjectFolderDisclosureStateOptions = {
 export function projectFolderDisclosureStateCreate(options: ProjectFolderDisclosureStateOptions = {}) {
   const storage = options.storage ?? globalThis.localStorage
   const accountId = () => options.accountId?.() ?? null
-  const preferences = createSignalObject<Record<string, boolean>>(projectFolderDisclosureRead(accountId(), storage))
+  const preferences = createSignalObject<Record<string, boolean>>(
+    untrack(() => projectFolderDisclosureRead(accountId(), storage)),
+  )
 
-  createEffect(accountId, (id) => {
-    preferences.set(projectFolderDisclosureRead(id, storage))
-  })
+  createEffect(
+    accountId,
+    (id) => {
+      preferences.set(projectFolderDisclosureRead(id, storage))
+    },
+    { defer: true },
+  )
 
   const isFolderOpen = (folderId: string, isDescendantSelected = false): boolean => {
     if (isDescendantSelected) return true

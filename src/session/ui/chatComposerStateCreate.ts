@@ -203,7 +203,8 @@ export function chatComposerStateCreate(options: ChatComposerOptions) {
         // The server finishes the in-flight tool, then ends the stream at
         // the next safe boundary. The settle effect below clears `stopping`
         // once the stream actually ends; the queued drain follows.
-        gracefulStopPending.set(true)
+        if (chat.isLoading()) gracefulStopPending.set(true)
+        else stopping.set(false)
         return
       }
       localStop()
@@ -212,7 +213,7 @@ export function chatComposerStateCreate(options: ChatComposerOptions) {
   }
 
   createEffect(chat.isLoading, (loading) => {
-    if (gracefulStopPending.get() && !loading) {
+    if (untrack(gracefulStopPending.get) && !loading) {
       gracefulStopPending.set(false)
       stopping.set(false)
     }

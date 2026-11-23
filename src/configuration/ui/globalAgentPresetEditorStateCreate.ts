@@ -93,19 +93,27 @@ export function globalAgentPresetEditorStateCreate(
     return [...new Set(preset.subagentNames)].filter((item) => !fromSets.has(item))
   }
 
-  const select = (id: string) => {
-    if (busy.get()) return
+  const selectionApply = (id: string, doc: GlobalAgentPresetDocument | undefined, localDraft?: Preset) => {
     selectedId.set(id)
-    const entry = category ? sets().find((set) => set.id === id) : presets().find((preset) => preset.id === id)
+    const preset = category
+      ? undefined
+      : localDraft?.id === id
+        ? localDraft
+        : doc?.presets.find((item) => item.id === id)
+    const entry = category ? doc?.categories[category].sets.find((set) => set.id === id) : preset
     name.set(entry?.name ?? "")
-    const preset = category ? undefined : activePreset()
     executionAgentId.set(preset?.executionAgentId ?? "")
     modelId.set(preset?.modelId ?? "")
     newResource.set("")
     error.set("")
   }
+  const select = (id: string) => {
+    if (!busy.get()) selectionApply(id, document.get(), draft.get())
+  }
+  let loadingStarted = false
   const load = async () => {
     if (busy.get()) return
+    loadingStarted = true
     loading.set(true)
     error.set("")
     const result = await client.get()
@@ -116,7 +124,10 @@ export function globalAgentPresetEditorStateCreate(
     }
     document.set(result.data)
     draft.set(undefined)
-    select(category ? result.data.categories[category].defaultSetId : (result.data.presets[0]?.id ?? ""))
+    selectionApply(
+      category ? result.data.categories[category].defaultSetId : (result.data.presets[0]?.id ?? ""),
+      result.data,
+    )
     if (category === "skills" || category === "commands") {
       const listing = await catalogs[category].list()
       if (listing.success) names.set(listing.data[category] ?? [])
@@ -173,7 +184,7 @@ export function globalAgentPresetEditorStateCreate(
       return false
     }
     document.set(result.data)
-    if (after !== undefined) select(after)
+    if (after !== undefined) selectionApply(after, result.data)
     message.set("Saved global configuration.")
     return true
   }
@@ -226,7 +237,7 @@ export function globalAgentPresetEditorStateCreate(
       modelId: defaultModel(agentId),
     }
     draft.set(preset)
-    select(id)
+    selectionApply(id, doc, preset)
   }
   const fieldsValid = () =>
     !!name.get().trim() &&
@@ -264,7 +275,7 @@ export function globalAgentPresetEditorStateCreate(
     )
     if (await save({ ...doc, presets: next })) {
       draft.set(undefined)
-      select(id)
+      selectionApply(id, document.get())
     }
   }
   const entryDelete = async () => {
@@ -399,17 +410,30 @@ export function globalAgentPresetEditorStateCreate(
     if (!fields[categoryKey] || !activePreset()?.[fields[categoryKey]].includes(setId)) return
     await presetMembershipChange(fields[categoryKey], setId, false)
   }
+  let disposed = false
+  const dragListDetach = (element: HTMLElement) => {
+    tearDown(element)
+    parents.delete(element)
+    lists.delete(element)
+  }
+  onCleanup(() => {
+    disposed = true
+    globalThis.document?.removeEventListener("dragover", pointTrack)
+    globalThis.document?.removeEventListener("pointermove", pointTrack)
+    for (const element of lists.keys()) dragListDetach(element)
+  })
   const dragListAttach = (
     element: HTMLElement,
     kind: "catalog" | "set" | "preset",
     id: string,
     values: () => string[],
   ) => {
-    let disposed = false
-    // Solid invokes the parent ref before its <For> children are inserted. FormKit
-    // maps children to values immediately, so attach after that initial render.
+    // Solid invokes the ref before its <For> children are inserted. Attach
+    // after render and discard replaced or disconnected lists.
     queueMicrotask(() => {
-      if (disposed) return
+      if (disposed || element.isConnected === false) return
+      for (const attached of lists.keys()) if (attached.isConnected === false) dragListDetach(attached)
+      if (lists.has(element)) dragListDetach(element)
       lists.set(element, { kind, id })
       dragAndDrop<string>({
         parent: element,
@@ -468,14 +492,6 @@ export function globalAgentPresetEditorStateCreate(
         },
       })
     })
-    onCleanup(() => {
-      disposed = true
-      globalThis.document?.removeEventListener("dragover", pointTrack)
-      globalThis.document?.removeEventListener("pointermove", pointTrack)
-      tearDown(element)
-      parents.delete(element)
-      lists.delete(element)
-    })
   }
   const documentAtPoint = (x: number, y: number) => globalThis.document?.elementFromPoint(x, y)
   const resourceAdd = async () => {
@@ -517,7 +533,7 @@ export function globalAgentPresetEditorStateCreate(
   }
 
   onSettled(() => {
-    void load()
+    if (!loadingStarted) void load()
   })
   return {
     category,

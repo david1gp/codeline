@@ -1,3 +1,4 @@
+import { untrack } from "solid-js"
 import { buttonVariant } from "#ui/interactive/button/buttonCva.js"
 import { CorvuDialog } from "#ui/interactive/dialog/CorvuDialog.jsx"
 import type { ProjectRegistryApiProject } from "../api/projectRegistryApiProjectSchema.js"
@@ -6,7 +7,7 @@ import type { ActiveProjectState } from "./activeProjectStateCreate.js"
 import { applicationIcon } from "../../ui/applicationIcon.js"
 import { NewProjectForm } from "./NewProjectForm.js"
 import { newProjectDialogStateCreate } from "./newProjectDialogStateCreate.js"
-import { type JSX } from "@solidjs/web";
+import { type JSX } from "@solidjs/web"
 
 export function NewProjectDialog(props: {
   activeProject: ActiveProjectState
@@ -19,11 +20,15 @@ export function NewProjectDialog(props: {
   projectRegistry?: ProjectRegistryState
 }) {
   const state = newProjectDialogStateCreate({
-    activeProject: props.activeProject,
-    idPrefix: props.idPrefix,
-    onProjectConfirmed: props.onProjectConfirmed,
-    open: props.open,
-    projectRegistry: props.projectRegistry,
+    get activeProject() {
+      return props.activeProject
+    },
+    idPrefix: untrack(() => props.idPrefix),
+    onProjectConfirmed: (path, project) => props.onProjectConfirmed?.(path, project),
+    open: () => props.open?.(),
+    get projectRegistry() {
+      return props.projectRegistry
+    },
   })
 
   return (

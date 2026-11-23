@@ -26,7 +26,7 @@ export function globalResourceEditorStateCreate(
   const discardConfirmed = () =>
     !dirty() || (typeof window !== "undefined" && window.confirm("Discard unsaved changes?"))
   const entrySelect = async (next: string, force = false) => {
-    if (busy.get() || (!force && !discardConfirmed())) return
+    if (!force && (busy.get() || !discardConfirmed())) return
     const request = ++generation
     controller?.abort()
     controller = new AbortController()
@@ -134,7 +134,7 @@ export function globalResourceEditorStateCreate(
   }
 
   onSettled(() => {
-    void listLoad()
+    if (generation === 0) void listLoad()
   })
   onCleanup(() => {
     ++generation

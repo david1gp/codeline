@@ -47,7 +47,7 @@ export function projectFileTabStateCreate() {
     return createResult(undefined)
   }
 
-  const tabClose = (relativePath: string): Result<void> => {
+  const tabClose = (relativePath: string): Result<{ activePath: string | null; wasActive: boolean }> => {
     const op = "projectFileTabClose"
     const path = projectFileTabPathResolve(relativePath, op)
     if (!path.success) return path
@@ -58,11 +58,11 @@ export function projectFileTabStateCreate() {
 
     const remainingTabs = currentTabs.filter((tab) => tab.path !== path.data)
     tabs.set(remainingTabs)
-    if (activePath.get() === path.data) {
-      const fallback = remainingTabs[closedIndex - 1] ?? remainingTabs[0]
-      activePath.set(fallback?.path ?? null)
-    }
-    return createResult(undefined)
+    const previousActive = activePath.get()
+    const wasActive = previousActive === path.data
+    const nextActive = wasActive ? ((remainingTabs[closedIndex - 1] ?? remainingTabs[0])?.path ?? null) : previousActive
+    if (wasActive) activePath.set(nextActive)
+    return createResult({ activePath: nextActive, wasActive })
   }
 
   const tabDisplayModeSelect = (relativePath: string, displayMode: "preview" | "source"): Result<void> => {

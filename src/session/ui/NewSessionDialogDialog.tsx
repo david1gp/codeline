@@ -1,5 +1,6 @@
 import { mdiClose } from "@adaptive-ds/mdi/mdiClose.js"
 import Dialog from "@corvu-next/dialog"
+import { createSignal } from "solid-js"
 import { classesDisabledDirectly } from "#ui/classes/classesDisabledDirectly.js"
 import { type ButtonCvaProps, buttonCva2, buttonCvaIconOnly, buttonVariant } from "#ui/interactive/button/buttonCva.js"
 import { buttonIconCva } from "#ui/interactive/button/buttonIconCva.js"
@@ -32,11 +33,13 @@ type NewSessionDialogDialogProps = {
 
 /** New-session dialog shell with Corvu's supported initial focus target. */
 export function NewSessionDialogDialog(p: NewSessionDialogDialogProps) {
-  const texts = p.texts ?? corvuDialogTextDefault
+  const [trigger, setTrigger] = createSignal<HTMLButtonElement>()
+  const texts = () => p.texts ?? corvuDialogTextDefault
 
   return (
-    <Dialog initialFocusEl={p.initialFocusEl} open={p.open} onOpenChange={p.onOpenChange}>
+    <Dialog initialFocusEl={p.initialFocusEl} finalFocusEl={trigger()} open={p.open} onOpenChange={p.onOpenChange}>
       <Dialog.Trigger
+        ref={setTrigger}
         class={buttonCva2(
           p.variant,
           undefined,
@@ -60,7 +63,7 @@ export function NewSessionDialogDialog(p: NewSessionDialogDialogProps) {
                 </Dialog.Description>
               )}
             </div>
-            <Dialog.Close class={buttonCvaIconOnly(buttonVariant.outline, false, false)} title={texts.closeDialog}>
+            <Dialog.Close class={buttonCvaIconOnly(buttonVariant.outline, false, false)} title={texts().closeDialog}>
               <Icon path={mdiClose} class={buttonIconCva(buttonVariant.outline, "")} />
             </Dialog.Close>
           </header>

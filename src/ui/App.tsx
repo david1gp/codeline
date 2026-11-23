@@ -1,4 +1,4 @@
-import { For, Show } from "solid-js"
+import { For, Loading, Show } from "solid-js"
 import { ButtonIcon } from "#ui/interactive/button/ButtonIcon.jsx"
 import { ButtonIconOnly } from "#ui/interactive/button/ButtonIconOnly.jsx"
 import { buttonCva2, buttonCvaIconOnly, buttonSize, buttonVariant } from "#ui/interactive/button/buttonCva.js"
@@ -144,7 +144,7 @@ export function App(props: {
                     aria-label={shell().rightPanelOpen() ? "Close right panel" : "Open right panel"}
                     aria-controls={shell().rightPanelOpen() ? "workspace-right-panel" : undefined}
                     aria-expanded={shell().rightPanelOpen() ? "true" : "false"}
-                    onClick={shell().rightPanelToggle}
+                    onClick={() => shell().rightPanelToggle()}
                   />
                 )}
               </Show>
@@ -153,7 +153,17 @@ export function App(props: {
 
           <AppShellContext value={props.state}>
             <ApplicationNavigationContext value={navigation}>
-              <SessionDrawerContext value={navigation.sessionDrawer}>{props.children}</SessionDrawerContext>
+              <SessionDrawerContext value={navigation.sessionDrawer}>
+                <Loading
+                  fallback={
+                    <p class="p-4 text-sm text-faint" role="status">
+                      Loading workspace…
+                    </p>
+                  }
+                >
+                  {props.children}
+                </Loading>
+              </SessionDrawerContext>
             </ApplicationNavigationContext>
           </AppShellContext>
           <Show when={props.auth && props.state.projectRegistry}>

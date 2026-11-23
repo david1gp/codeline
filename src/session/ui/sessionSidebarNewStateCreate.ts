@@ -1,6 +1,6 @@
 import { createSignalObject } from "#ui/utils/createSignalObject.js"
 import { dragAndDrop, tearDown } from "@formkit/drag-and-drop"
-import { createEffect, onCleanup, useContext } from "solid-js"
+import { createEffect, onCleanup, untrack, useContext } from "solid-js"
 import { applicationAccountContext } from "../../ui/applicationAccountContext.js"
 import type { SessionListState } from "./sessionListStateCreate.js"
 import { sessionSidebarNewActiveGroupResolve } from "./sessionSidebarNewActiveGroupResolve.js"
@@ -18,13 +18,17 @@ export function sessionSidebarNewStateCreate(list: () => SessionListState) {
   const account = useContext(applicationAccountContext) ?? undefined
   const accountId = () => account?.userId() ?? null
   const mode = createSignalObject<SessionSidebarNewMode>(sessionSidebarNewModeRead())
-  const order = createSignalObject<string[]>([])
+  const order = createSignalObject<string[]>(untrack(() => sessionSidebarNewOrderRead(accountId())))
   const expanded = createSignalObject<string[]>([])
   const orderPersistence = sessionSidebarNewPersistScheduleCreate()
 
-  createEffect(accountId, (id) => {
-    order.set(sessionSidebarNewOrderRead(id))
-  })
+  createEffect(
+    accountId,
+    (id) => {
+      order.set(sessionSidebarNewOrderRead(id))
+    },
+    { defer: true },
+  )
 
   onCleanup(() => {
     orderPersistence.flush()
@@ -45,7 +49,8 @@ export function sessionSidebarNewStateCreate(list: () => SessionListState) {
       if (selectedId === lastActiveSessionId) return
       lastActiveSessionId = selectedId
       if (selectedId === null) return
-      if (activeGroup !== null && !expanded.get().includes(activeGroup)) expanded.set([...expanded.get(), activeGroup])
+      const openGroups = untrack(expanded.get)
+      if (activeGroup !== null && !openGroups.includes(activeGroup)) expanded.set([...openGroups, activeGroup])
     },
   )
   const modeChange = (next: SessionSidebarNewMode) => {
@@ -92,10 +97,25 @@ export function sessionSidebarNewStateCreate(list: () => SessionListState) {
       sessionSidebarNewOrderWrite(owner, next)
     })
   }
+  let dragList: HTMLUListElement | undefined
+  const dragListDetach = () => {
+    if (dragList !== undefined) tearDown(dragList)
+    dragList = undefined
+  }
+  onCleanup(dragListDetach)
+  createEffect(
+    () => mode.get() === "flat" && sessions().length > 0,
+    (visible) => {
+      if (!visible) dragListDetach()
+    },
+  )
+
   const dragListAttach = (element: HTMLUListElement) => {
-    let disposed = false
+    if (dragList === element) return
+    dragListDetach()
+    dragList = element
     queueMicrotask(() => {
-      if (disposed) return
+      if (dragList !== element || !element.isConnected) return
       dragAndDrop<string>({
         parent: element,
         getValues: () => sessions().map((session) => session.id),
@@ -111,10 +131,6 @@ export function sessionSidebarNewStateCreate(list: () => SessionListState) {
           onSort: ({ values }) => moveToOrder(values),
         },
       })
-    })
-    onCleanup(() => {
-      disposed = true
-      tearDown(element)
     })
   }
   return {

@@ -1,4 +1,4 @@
-import { createSignalObject } from "#ui/utils/createSignalObject.js"
+import { createMemo } from "solid-js"
 import type { TransientActivity } from "./transientMessageActivitiesResolve.js"
 import type { TransientMessage } from "./transientMessagesResolve.js"
 
@@ -16,50 +16,42 @@ type SessionChatPendingMessagesOptions = {
   runId: () => string | null | undefined
 }
 
-type SessionChatPendingMessageEntry = {
-  message: ReturnType<typeof createSignalObject<TransientMessage>>
-  view: SessionChatPendingMessageView
-}
-
 export function sessionChatPendingMessagesCreate(options: SessionChatPendingMessagesOptions) {
-  const entries = new Map<string, SessionChatPendingMessageEntry>()
-
-  const pendingMessages = (): ReadonlyArray<SessionChatPendingMessageView> => {
-    const nextEntries: SessionChatPendingMessageView[] = []
-    const nextIds = new Set<string>()
-    for (const message of options.messages()) {
-      if (nextIds.has(message.id)) continue
-      nextIds.add(message.id)
-      const entry = entries.get(message.id) ?? sessionChatPendingMessageEntryCreate(message, options)
-      entry.message.set(message)
-      entries.set(message.id, entry)
-      nextEntries.push(entry.view)
+  const entries = new Map<string, SessionChatPendingMessageView>()
+  const byId = createMemo(() => {
+    const messages = new Map<string, TransientMessage>()
+    for (const message of options.messages()) if (!messages.has(message.id)) messages.set(message.id, message)
+    return messages
+  })
+  const pendingMessages = createMemo<ReadonlyArray<SessionChatPendingMessageView>>(() => {
+    const messages = byId()
+    const views: SessionChatPendingMessageView[] = []
+    for (const [id, message] of messages) {
+      const view = entries.get(id) ?? sessionChatPendingMessageViewCreate(id, () => byId().get(id) ?? message, options)
+      entries.set(id, view)
+      views.push(view)
     }
-
-    for (const id of entries.keys()) {
-      if (!nextIds.has(id)) entries.delete(id)
-    }
-    return nextEntries
-  }
-
+    for (const id of entries.keys()) if (!messages.has(id)) entries.delete(id)
+    return views
+  })
   return { pendingMessages }
 }
 
-function sessionChatPendingMessageEntryCreate(
-  message: TransientMessage,
+function sessionChatPendingMessageViewCreate(
+  id: string,
+  current: () => TransientMessage,
   options: SessionChatPendingMessagesOptions,
-): SessionChatPendingMessageEntry {
-  const current = createSignalObject(message)
-  const view: SessionChatPendingMessageView = {
+): SessionChatPendingMessageView {
+  return {
     get activities() {
-      return current.get().activities
+      return current().activities
     },
     get content() {
-      return current.get().content
+      return current().content
     },
-    id: message.id,
+    id,
     get isStreaming() {
-      const next = current.get()
+      const next = current()
       const runId = options.runId()
       return (
         options.isBusy() &&
@@ -70,8 +62,7 @@ function sessionChatPendingMessageEntryCreate(
       )
     },
     get role() {
-      return current.get().role
+      return current().role
     },
   }
-  return { message: current, view }
 }

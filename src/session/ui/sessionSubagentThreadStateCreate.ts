@@ -1,4 +1,4 @@
-import { createEffect } from "solid-js"
+import { createEffect, untrack } from "solid-js"
 import type { SessionChildConversationLink } from "./sessionChildConversationLink.js"
 import { signalObjectCreate } from "../../ui/signalObjectCreate.js"
 
@@ -10,12 +10,12 @@ type SessionSubagentThreadStateOptions = {
 
 export function sessionSubagentThreadStateCreate(options: SessionSubagentThreadStateOptions) {
   const selected = signalObjectCreate<SessionChildConversationLink | undefined>(undefined)
-  let previousSessionId = options.sessionId()
+  let previousSessionId = untrack(options.sessionId)
 
   createEffect(options.sessionId, (currentSessionId) => {
     if (currentSessionId === previousSessionId) return
     previousSessionId = currentSessionId
-    if (selected.get() === undefined) return
+    if (untrack(selected.get) === undefined) return
     selected.set(undefined)
     options.rightPanelClose()
   })

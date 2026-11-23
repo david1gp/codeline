@@ -48,11 +48,11 @@ export function projectBrowserStateCreate(options: ProjectBrowserStateOptions) {
     return `${apiBase}/${route}?${projectQuery}path=${encodeURIComponent(path)}`
   }
 
-  const directoryLoad = (path: string) => {
+  const directoryLoad = (path: string, initial = false) => {
     directoryController?.abort()
     const controller = new AbortController()
     directoryController = controller
-    setDirectoryStatus("loading")
+    if (!initial) setDirectoryStatus("loading")
 
     void fetcher(requestUrl("directory", path), { signal: controller.signal })
       .then(async (response) => {
@@ -118,7 +118,7 @@ export function projectBrowserStateCreate(options: ProjectBrowserStateOptions) {
     directoryLoad(entry.path)
   }
 
-  directoryLoad("")
+  directoryLoad("", true)
   onCleanup(() => directoryController?.abort())
   onCleanup(() => previewController?.abort())
 
@@ -168,10 +168,9 @@ export function projectBrowserStateCreate(options: ProjectBrowserStateOptions) {
       return path === null ? null : { name: path.split("/").at(-1) ?? path, path }
     },
     tabClose: (path: string) => {
-      const wasActive = fileTabs.activePath() === path
       const closed = fileTabs.tabClose(path)
-      if (!closed.success || !wasActive) return
-      const activePath = fileTabs.activePath()
+      if (!closed.success || !closed.data.wasActive) return
+      const { activePath } = closed.data
       if (activePath !== null) {
         previewLoad(activePath)
         return

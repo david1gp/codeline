@@ -1,4 +1,4 @@
-import { onCleanup, useContext } from "solid-js"
+import { onCleanup, onSettled, useContext } from "solid-js"
 import { activeProjectStateCreate } from "../project/ui/activeProjectStateCreate.js"
 import { filesScreenViewCreate } from "../project/ui/filesScreenViewCreate.js"
 import { projectRegistryStateCreate } from "../project/ui/projectRegistryStateCreate.js"
@@ -168,21 +168,25 @@ export function workspaceScreenStateCreate(
   })
   selectedSessionProjectPath = () => selectedSessionState.session()?.projectPath ?? null
   const sessionList = sessionListStateCreate(() => navigation, sidebarRoute, { fetcher: options.fetcher })
-  const workspaceActionsUnregister = applicationNavigation?.workspaceActions.register({
-    folderCreateOpen: sessionList.actions.folderCreateOpen,
-    projectCreateOpen: () => projectCreateOpenState.set(true),
-    sessionNew: (projectId) => {
-      workspaceSessionNewOpen(projectId, {
-        newSessionDialogOpen: newSessionDialogOpenState,
-        pendingProjectTarget: pendingProjectTargetState,
-        projectIdOverride: projectIdOverrideState,
-        projectPathOverride: projectPathOverrideState,
-      })
-    },
+  onSettled(() => {
+    const workspaceActionsUnregister = applicationNavigation?.workspaceActions.register({
+      folderCreateOpen: sessionList.actions.folderCreateOpen,
+      projectCreateOpen: () => projectCreateOpenState.set(true),
+      sessionNew: (projectId) => {
+        workspaceSessionNewOpen(projectId, {
+          newSessionDialogOpen: newSessionDialogOpenState,
+          pendingProjectTarget: pendingProjectTargetState,
+          projectIdOverride: projectIdOverrideState,
+          projectPathOverride: projectPathOverrideState,
+        })
+      },
+    })
+    shell.rightPanelEnable()
+    return () => {
+      workspaceActionsUnregister?.()
+      shell.rightPanelDisable()
+    }
   })
-  if (workspaceActionsUnregister !== undefined) onCleanup(workspaceActionsUnregister)
-  shell.rightPanelEnable()
-  onCleanup(shell.rightPanelDisable)
   onCleanup(drawer.sessionDrawerClose)
 
   return {

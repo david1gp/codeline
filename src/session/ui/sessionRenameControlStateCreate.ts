@@ -1,5 +1,5 @@
 import type { Result } from "@adaptive-ds/result"
-import { createSignal } from "solid-js"
+import { createSignal, untrack } from "solid-js"
 import * as v from "valibot"
 import { apiErrorResponseSchema } from "../../api/errors/apiErrorResponseSchema.js"
 import { sessionRenameRequestSchema } from "../schema/sessionRenameRequestSchema.js"
@@ -15,7 +15,7 @@ type SessionRenameControlStateOptions = {
 export function sessionRenameControlStateCreate(options: SessionRenameControlStateOptions) {
   const fetcher = options.fetcher ?? fetch
   const [renamedTitle, renamedTitleSet] = createSignal<string>()
-  const [draft, draftSet] = createSignal(options.title())
+  const [draft, draftSet] = createSignal(untrack(options.title))
   const [errorMessage, errorMessageSet] = createSignal<string>()
   const [isEditing, isEditingSet] = createSignal(false)
   const [isSaving, isSavingSet] = createSignal(false)

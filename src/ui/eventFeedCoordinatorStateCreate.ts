@@ -1,4 +1,5 @@
 import { createResult, createResultError, type Result } from "@adaptive-ds/result"
+import { getOwner } from "solid-js"
 import {
   type EventFeedCreateOptions,
   type EventFeedReconciliationCallbacks,
@@ -167,8 +168,13 @@ export function eventFeedCoordinatorStateCreate(options: EventFeedCoordinatorOpt
     ...selectedRegistrationsActive(noteDetail).map((registration) => registration.refresh),
   ]
 
+  // The transport emits its initial state synchronously while a component is
+  // being created. Publish the latest state after that owner scope has exited.
+  let mounting = getOwner() !== null
+  let initialStatus: UiDataLayerStatus | undefined
   const stateChangeForward = (status: UiDataLayerStatus): void => {
-    options.connectionIndicator.statusSet(status)
+    if (mounting) initialStatus = status
+    else options.connectionIndicator.statusSet(status)
     if (resetRefreshPending && status.status !== "reconciling") resetRefreshPending = false
   }
 
@@ -203,7 +209,7 @@ export function eventFeedCoordinatorStateCreate(options: EventFeedCoordinatorOpt
   // the tracked dependency for applied events and HTTP refreshes.
   const dataRevision = signalObjectCreate(0)
   const dataRevisionBump = (): void => {
-    dataRevision.set(dataRevision.get() + 1)
+    dataRevision.set((previous) => previous + 1)
   }
 
   const feed = eventFeedCreate({
@@ -242,6 +248,12 @@ export function eventFeedCoordinatorStateCreate(options: EventFeedCoordinatorOpt
     ownershipRegistry: options.ownershipRegistry ?? tabEventFeedOwnerRegistry,
     reconciliation,
   })
+
+  if (mounting)
+    queueMicrotask(() => {
+      mounting = false
+      if (!closed && initialStatus !== undefined) options.connectionIndicator.statusSet(initialStatus)
+    })
 
   const close = (): void => {
     if (closed) return

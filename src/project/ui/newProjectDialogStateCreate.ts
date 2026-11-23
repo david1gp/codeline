@@ -16,7 +16,7 @@ type NewProjectDialogStateOptions = {
   fetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>
   idPrefix?: string
   onProjectConfirmed?: (projectPath: string, project?: ProjectRegistryApiProject) => void
-  open?: () => boolean
+  open?: () => boolean | undefined
   projectRegistry?: ProjectRegistryState
 }
 
@@ -27,7 +27,7 @@ function projectApiErrorMessageResolve(body: unknown, fallback: string): string 
 
 export function newProjectDialogStateCreate(options: NewProjectDialogStateOptions) {
   const appShell = useContext(appShellContext) ?? undefined
-  const projectRegistry = options.projectRegistry ?? appShell?.projectRegistry
+  const projectRegistry = () => options.projectRegistry ?? appShell?.projectRegistry
   const fetchImplementation = options.fetch ?? globalThis.fetch
   const debounceMs = options.debounceMs ?? 200
   const open = signalObjectCreate(false)
@@ -151,7 +151,7 @@ export function newProjectDialogStateCreate(options: NewProjectDialogStateOption
         path: path.get(),
       })
       path.set(path.get())
-      projectRegistry?.refresh()
+      projectRegistry()?.refresh()
       options.onProjectConfirmed?.(path.get(), parsed.output.project)
       confirmStatus.set("idle")
       openChange(false)

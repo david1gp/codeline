@@ -230,7 +230,8 @@ export function newSessionDialogStateCreate(options: NewSessionDialogStateOption
   }
 
   const formRequestSubmit = () => {
-    formElement.get()?.requestSubmit()
+    // Enter may have just selected a project; submit after that write commits.
+    queueMicrotask(() => formElement.get()?.requestSubmit())
   }
 
   const canCreateSession = () => {

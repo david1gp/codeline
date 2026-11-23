@@ -238,11 +238,11 @@ export function sessionTargetSelectorStateCreate(options: SessionTargetSelectorS
   const presetAgentUnavailable = () =>
     selectedPreset() !== null && selectedPreset()?.executionAgentId !== selectedAgentId.get()
   const presetSelect = (id: string) => {
-    if (id !== "" && !presets().some((preset) => preset.id === id)) return
+    const preset = id === "" ? undefined : presets().find((candidate) => candidate.id === id)
+    if (id !== "" && preset === undefined) return
     selectedPresetId.set(id === "" ? null : id)
     modelOverride.set(null)
-    const preset = selectedPreset()
-    if (preset === null) return
+    if (preset === undefined) return
     const agent = selectableAgents().find((candidate) => candidate.id === preset.executionAgentId)
     if (agent !== undefined) selectedAgentIdSet(agent.id)
     if (agent !== undefined) return
@@ -471,7 +471,7 @@ export function sessionTargetSelectorStateCreate(options: SessionTargetSelectorS
   createEffect(
     () => [selectedPreset(), selectableAgents()] as const,
     ([preset, available]) => {
-      if (preset === null || available.length === 0 || selectedAgentId.get() === preset.executionAgentId) return
+      if (preset === null || available.length === 0 || untrack(selectedAgentId.get) === preset.executionAgentId) return
       if (available.some((agent) => agent.id === preset.executionAgentId)) {
         untrack(() => selectedAgentIdSet(preset.executionAgentId))
       }
@@ -1025,7 +1025,7 @@ export function sessionTargetSelectorStateCreate(options: SessionTargetSelectorS
         taskCancelled = true
         sessionCreateInFlight = null
         sessionCreateGeneration += 1
-        if (sessionCreateStatus.get() === "creating") sessionCreateStatus.set("idle")
+        sessionCreateStatus.set("idle")
       }
       throw error
     }

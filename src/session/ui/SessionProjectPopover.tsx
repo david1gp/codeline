@@ -15,7 +15,7 @@ export function SessionProjectPopover(props: {
   state: SessionResourceSelectorView
 }) {
   const state = sessionProjectPopoverStateCreate({
-    onNewProject: props.onNewProject,
+    onNewProject: () => props.onNewProject(),
     resources: () => props.state,
   })
 

@@ -32,10 +32,10 @@ export function projectGitPanelStateCreate(options: ProjectGitPanelStateOptions)
       ? `${apiBase}/${route}`
       : `${apiBase}/${route}?project=${encodeURIComponent(options.projectId)}`
 
-  const load = async () => {
+  const load = async (initial = false) => {
     controller?.abort()
     controller = new AbortController()
-    loadStatus.set("loading")
+    if (!initial) loadStatus.set("loading")
     try {
       const statusResponse = await fetcher(requestUrl("git/status"), { signal: controller.signal })
       if (!statusResponse.ok) throw new Error("The project Git request failed.")
@@ -94,7 +94,7 @@ export function projectGitPanelStateCreate(options: ProjectGitPanelStateOptions)
     }
   }
 
-  void load()
+  void load(true)
   onCleanup(() => controller?.abort())
 
   return {

@@ -1,6 +1,6 @@
 import { mdiClose } from "@adaptive-ds/mdi/mdiClose.js"
 import Dialog from "@corvu-next/dialog"
-import { Show } from "solid-js"
+import { Show, untrack } from "solid-js"
 import { buttonCvaIconOnly, buttonVariant } from "#ui/interactive/button/buttonCva.js"
 import { buttonIconCva } from "#ui/interactive/button/buttonIconCva.js"
 import { classesDialogContentMerge, classesDialogOverlayMerge } from "#ui/interactive/dialog/classesDialogContent.js"
@@ -14,7 +14,7 @@ export function CommandMenuDialog(props: {
   navigation: ReturnType<typeof primaryNavigationStateCreate>
   projectRegistry: ProjectRegistryState
 }) {
-  const state = commandMenuDialogStateCreate(props.navigation, props.projectRegistry)
+  const state = untrack(() => commandMenuDialogStateCreate(props.navigation, props.projectRegistry))
 
   return (
     <Dialog

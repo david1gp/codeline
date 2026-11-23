@@ -1,4 +1,4 @@
-import { Match, Switch } from "solid-js"
+import { isPending, Match, Switch } from "solid-js"
 import { LoginPage } from "../identity/ui/LoginPage.js"
 import { App } from "./App.js"
 import { apiFetchContext as ApiFetchContext } from "./apiFetchContext.js"
@@ -19,7 +19,7 @@ export function ApplicationRoot(props: { children?: JSX.Element }) {
         <Match when={session.status() === "loading"}>
           <main class="grid min-h-screen place-items-center px-6 py-12" aria-busy="true">
             <p class="text-[13px] text-[var(--muted-foreground)]" role="status">
-              Checking your session…
+              {isPending(session.status) ? "Opening your workspace…" : "Checking your session…"}
             </p>
           </main>
         </Match>

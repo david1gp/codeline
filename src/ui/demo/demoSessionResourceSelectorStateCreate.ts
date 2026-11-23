@@ -1,3 +1,4 @@
+import { signalObjectCreate } from "../signalObjectCreate.js"
 import { createSignalObject } from "#ui/utils/createSignalObject.js"
 import { skillPresetAll } from "../../skills/skillPresetAll.js"
 import { sessionProjectSelectorOptionsDerive } from "../../session/ui/sessionProjectSelectorOptionsDerive.js"
@@ -40,11 +41,11 @@ const demoProjects = [
 export function demoSessionResourceSelectorStateCreate(
   variant: () => DemoSessionScreenVariant,
 ): SessionResourceSelectorView {
-  const activeSkillNames = createSignalObject<readonly string[]>(["code-style", "commits"])
+  const activeSkillNames = signalObjectCreate<readonly string[]>(["code-style", "commits"])
   const selectedPresetName = createSignalObject<string>("all")
   const selectedProjectId = createSignalObject<string | null>("demo-project-codeline")
   const inspectorOpen = createSignalObject(false)
-  const tools = createSignalObject<
+  const tools = signalObjectCreate<
     Readonly<Record<string, { bash: boolean; webfetch: boolean; read: boolean; write: boolean; edit: boolean }>>
   >({
     "demo-primary": { bash: true, webfetch: false, read: true, write: true, edit: true },
@@ -52,7 +53,6 @@ export function demoSessionResourceSelectorStateCreate(
   })
 
   const activeSkills = () => demoSkills.filter(({ name }) => activeSkillNames.get().includes(name))
-  const namesSet = (names: readonly string[]) => activeSkillNames.set([...new Set(names)])
 
   return {
     activeSkills,
@@ -93,10 +93,8 @@ export function demoSessionResourceSelectorStateCreate(
       const descendants = demoSkills
         .filter(({ bundlePath }) => bundlePath === folderPath || bundlePath.startsWith(`${folderPath}/`))
         .map(({ name }) => name)
-      namesSet(
-        enabled
-          ? [...activeSkillNames.get(), ...descendants]
-          : activeSkillNames.get().filter((name) => !descendants.includes(name)),
+      activeSkillNames.set((current) =>
+        enabled ? [...new Set([...current, ...descendants])] : current.filter((name) => !descendants.includes(name)),
       )
     },
     groups: () => demoGroups,
@@ -133,11 +131,11 @@ export function demoSessionResourceSelectorStateCreate(
     selectedProjectId: selectedProjectId.get,
     skillBundles: () => [],
     skillToggle: (name, enabled) =>
-      namesSet(
-        enabled ? [...activeSkillNames.get(), name] : activeSkillNames.get().filter((current) => current !== name),
+      activeSkillNames.set((current) =>
+        enabled ? [...new Set([...current, name])] : current.filter((item) => item !== name),
       ),
     status: () => (variant() === "error" ? "error" : "ready"),
     toolToggle: (agentId, tool, enabled) =>
-      tools.set({ ...tools.get(), [agentId]: { ...tools.get()[agentId]!, [tool]: enabled } }),
+      tools.set((current) => ({ ...current, [agentId]: { ...current[agentId]!, [tool]: enabled } })),
   }
 }
