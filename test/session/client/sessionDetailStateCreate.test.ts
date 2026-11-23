@@ -1,7 +1,7 @@
 import { flush, runWithOwner } from "solid-js"
 import { expect, mock, test } from "bun:test"
 import * as solidRuntime from "solid-js"
-import { createRoot, createSignal } from "solid-js"
+import { createRenderEffect, createRoot, createSignal } from "solid-js"
 import type { SessionBoundedSnapshot } from "../../../src/session/api/sessionBoundedSnapshotSchema.js"
 import type { SessionDetailSseFrame } from "../../../src/session/api/sessionDetailSseFrameSchema.js"
 import type { StreamEventSourceError } from "../../../src/stream/client/streamEventSourceError.js"
@@ -347,6 +347,40 @@ test("defers selected source recovery until the replacement snapshot is installe
   expect(sources[1]?.url).toBe("/api/sessions/session-1/events?after=detail-session-1-20")
   root.dispose()
   flush()
+})
+
+test("selecting another snapshot never renders the previous stream's entries", () => {
+  const [snapshot, snapshotSet] = createSignal(snapshotCreate("session-1", 5))
+  const source = new FakeEventSource()
+  const frames: Array<{ session: string; entrySessions: string[] }> = []
+  const dispose = createRoot((dispose) => {
+    const state = sessionDetailStateCreate({
+      eventSourceFactory: () => source,
+      resnapshot: () => undefined,
+      snapshot,
+    })
+    createRenderEffect(
+      () => ({ session: snapshot().session.id, entrySessions: state.entries().map(({ sessionId }) => sessionId) }),
+      (frame) => {
+        frames.push(frame)
+      },
+    )
+    return dispose
+  })
+  try {
+    flush()
+    source.emit(entryFrame({ changePosition: 6 }))
+    flush()
+    expect(frames.at(-1)).toEqual({ session: "session-1", entrySessions: ["session-1"] })
+    frames.length = 0
+
+    snapshotSet(snapshotCreate("session-2", 8))
+    flush()
+
+    expect(frames).toEqual([{ session: "session-2", entrySessions: [] }])
+  } finally {
+    dispose()
+  }
 })
 
 test("ignores late entry, terminal, and reset frames from a superseded selected session", () => {

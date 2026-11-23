@@ -1,4 +1,4 @@
-import { createEffect, onCleanup, untrack } from "solid-js"
+import { createEffect, createMemo, onCleanup } from "solid-js"
 import type { StreamEventSourceError } from "../../stream/client/streamEventSourceError.js"
 import type { StreamEventSourceEvent } from "../../stream/client/streamEventSourceEvent.js"
 import { signalObjectCreate } from "../../ui/signalObjectCreate.js"
@@ -64,7 +64,38 @@ export function sessionDetailStateCreate(options: SessionDetailStateOptions) {
       ? maximumEntriesCandidate
       : sessionDetailMaximumEntries
 
-  const revision = signalObjectCreate(0)
+  const snapshot = createMemo(() => (options.enabled?.() === false ? undefined : options.snapshot()))
+  const selectedId = createMemo(() => snapshot()?.session.id)
+  const selection = createMemo(() => {
+    const id = selectedId()
+    return id === undefined ? undefined : { id }
+  })
+  const request = createMemo(() => {
+    const currentSnapshot = snapshot()
+    const currentSelection = selection()
+    if (currentSnapshot !== undefined && currentSelection !== undefined) {
+      return { snapshot: currentSnapshot, selection: currentSelection }
+    }
+    return undefined
+  })
+  type Request = NonNullable<ReturnType<typeof request>>
+  const published = signalObjectCreate<
+    | {
+        request: Request
+        entries: readonly SessionDetailEntryEvent[]
+        bytes: number
+        minimumReplacementPosition: number
+      }
+    | undefined
+  >(undefined)
+  const visible = createMemo(() => {
+    const active = request()
+    const value = published.get()
+    if (active === undefined || value === undefined || value.request.selection !== active.selection) return undefined
+    return value.request === active || active.snapshot.throughPosition < value.minimumReplacementPosition
+      ? value
+      : undefined
+  })
   const status = signalObjectCreate<"idle" | "connecting" | "open" | "reconnecting" | "resnapshotting">("idle")
   const entriesById = new Map<string, SessionDetailEntryEvent>()
   const entryBytesById = new Map<string, number>()
@@ -79,17 +110,22 @@ export function sessionDetailStateCreate(options: SessionDetailStateOptions) {
   let lastChangePosition = 0
   let resnapshotRequested = false
   let replacementMinimumPosition = 0
-  let installedSnapshot: SessionBoundedSnapshot | undefined
+  let installedRequest: Request | undefined
 
-  const changed = (): void => {
-    revision.set((previous) => previous + 1)
+  const publish = (): void => {
+    if (installedRequest === undefined) return
+    published.set({
+      request: installedRequest,
+      entries: sessionDetailEntriesOrder(entriesById),
+      bytes: retainedBytes,
+      minimumReplacementPosition: replacementMinimumPosition,
+    })
   }
   const entriesClear = (): void => {
     entriesById.clear()
     entryBytesById.clear()
     terminalChangePositionByEntryId.clear()
     retainedBytes = 0
-    changed()
   }
   const snapshotTerminalStatesInstall = (snapshot: SessionBoundedSnapshot | undefined): void => {
     if (snapshot === undefined) return
@@ -131,6 +167,7 @@ export function sessionDetailStateCreate(options: SessionDetailStateOptions) {
     minimumPosition = lastChangePosition,
   ): void => {
     replacementMinimumPosition = Math.max(replacementMinimumPosition, minimumPosition)
+    publish()
     if (resnapshotRequested) return
     resnapshotRequested = true
     generation += 1
@@ -158,11 +195,12 @@ export function sessionDetailStateCreate(options: SessionDetailStateOptions) {
     retainedBytes = nextBytes
     lastChangePosition = event.changePosition
     currentCursor = event.id
-    changed()
     if (sessionDetailTerminalKind(event) !== undefined) {
       terminalChangePositionByEntryId.set(event.entryId, event.changePosition)
       resnapshot("terminal", event.changePosition)
+      return
     }
+    publish()
   }
   const eventHandle = (
     activeGeneration: number,
@@ -197,7 +235,7 @@ export function sessionDetailStateCreate(options: SessionDetailStateOptions) {
   }
   const sourceOpen = (): void => {
     const url = urlCreate()
-    if (options.enabled?.() === false || url === undefined || resnapshotRequested || source !== undefined) return
+    if (url === undefined || resnapshotRequested || source !== undefined) return
     let created: SessionDetailSource
     try {
       created = options.eventSourceFactory(url, { withCredentials: true })
@@ -239,38 +277,33 @@ export function sessionDetailStateCreate(options: SessionDetailStateOptions) {
     }
   }
 
-  createEffect(
-    () => (options.enabled?.() === false ? undefined : options.snapshot()),
-    (snapshot) => {
-      const snapshotChanged = snapshot !== installedSnapshot
-      const selectionChanged = snapshot?.session.id !== currentSessionId
-      if (!snapshotChanged && !selectionChanged) return
-      installedSnapshot = snapshot
+  createEffect(request, (active) => {
+    if (active === installedRequest) return
+    const nextSnapshot = active?.snapshot
+    if (
+      resnapshotRequested &&
+      active?.selection === installedRequest?.selection &&
+      nextSnapshot !== undefined &&
+      nextSnapshot.throughPosition < replacementMinimumPosition
+    ) {
+      status.set("resnapshotting")
+      return
+    }
 
-      if (
-        resnapshotRequested &&
-        !selectionChanged &&
-        snapshot !== undefined &&
-        snapshot.throughPosition < replacementMinimumPosition
-      ) {
-        status.set("resnapshotting")
-        return
-      }
-
-      generation += 1
-      sourceClose()
-      entriesClear()
-      resnapshotRequested = false
-      replacementMinimumPosition = 0
-      currentCursor = snapshot?.detailCursor
-      currentSessionId = snapshot?.session.id
-      throughPosition = snapshot?.throughPosition ?? 0
-      lastChangePosition = throughPosition
-      snapshotTerminalStatesInstall(snapshot)
-      status.set(snapshot === undefined ? "idle" : "connecting")
-      if (snapshot !== undefined) untrack(sourceOpen)
-    },
-  )
+    installedRequest = active
+    generation += 1
+    sourceClose()
+    entriesClear()
+    resnapshotRequested = false
+    replacementMinimumPosition = 0
+    currentCursor = nextSnapshot?.detailCursor
+    currentSessionId = nextSnapshot?.session.id
+    throughPosition = nextSnapshot?.throughPosition ?? 0
+    lastChangePosition = throughPosition
+    snapshotTerminalStatesInstall(nextSnapshot)
+    status.set(nextSnapshot === undefined ? "idle" : "connecting")
+    if (nextSnapshot !== undefined) sourceOpen()
+  })
 
   onCleanup(() => {
     generation += 1
@@ -291,15 +324,10 @@ export function sessionDetailStateCreate(options: SessionDetailStateOptions) {
     sourceOpen()
   }
 
+  const noEntries: readonly SessionDetailEntryEvent[] = []
   return {
-    bytes: () => {
-      revision.get()
-      return retainedBytes
-    },
-    entries: () => {
-      revision.get()
-      return sessionDetailEntriesOrder(entriesById)
-    },
+    bytes: () => visible()?.bytes ?? 0,
+    entries: () => visible()?.entries ?? noEntries,
     reconnect,
     status: status.get,
     url: urlCreate,
