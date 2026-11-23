@@ -9,7 +9,7 @@ import type { HasTitle } from "#ui/utils/HasTitle.js"
 import type { MayHaveChildren } from "#ui/utils/MayHaveChildren.js"
 import { isDisabled } from "#ui/utils/MayHaveDisabledAccessor.js"
 import { isLoading, type MayHaveIsLoading } from "#ui/utils/MayHaveIsLoading.js"
-import { type ComponentProps } from "@solidjs/web";
+import { type ComponentProps } from "@solidjs/web"
 
 export interface ButtonIconOnlyProps
   extends Omit<ComponentProps<"button">, "title">,
@@ -23,10 +23,32 @@ export interface ButtonIconOnlyProps
 
 /** Rounded icon-only button; pass a single icon and no children. */
 export const ButtonIconOnly: Component<ButtonIconOnlyProps> = (p) => {
-  const rest = omit(p, "variant", "size", "class", "isLoading", "title", "icon", "iconRight", "iconClass", "type", "disabled", "children")
+  const rest = omit(
+    p,
+    "variant",
+    "size",
+    "class",
+    "isLoading",
+    "title",
+    "icon",
+    "iconRight",
+    "iconClass",
+    "type",
+    "disabled",
+    "children",
+  )
   return (
     <button
-      class={buttonCvaIconOnly(p.variant, isLoading(p), isDisabled(p), classesButtonClickAnimation, p.class)}
+      class={[
+        buttonCvaIconOnly(
+          p.variant,
+          isLoading(p),
+          isDisabled(p),
+          classesButtonClickAnimation,
+          typeof p.class === "string" ? p.class : undefined,
+        ),
+        typeof p.class === "string" ? undefined : p.class,
+      ]}
       title={p.title}
       type={p.type ?? "button"}
       {...rest}

@@ -6,7 +6,7 @@ import { buttonIconCva } from "#ui/interactive/button/buttonIconCva.js"
 import { classesButtonClickAnimation } from "#ui/interactive/button/classesButtonClickAnimation.js"
 import { Icon } from "#ui/static/icon/Icon.jsx"
 import { classMerge } from "#ui/utils/classMerge.js"
-import { type ComponentProps } from "@solidjs/web";
+import { type ComponentProps } from "@solidjs/web"
 
 export interface ButtonIconProps extends ComponentProps<"button">, ButtonCvaProps {
   // icon
@@ -23,7 +23,22 @@ export interface ButtonIconProps extends ComponentProps<"button">, ButtonCvaProp
 
 /** Button with icon, loading, and validation states. */
 export const ButtonIcon: Component<ButtonIconProps> = (p) => {
-  const rest = omit(p, "icon", "iconRight", "iconClass", "isLoading", "validationMessage", "validationVariant", "validationIcon", "variant", "size", "class", "disabled", "onClick", "children")
+  const rest = omit(
+    p,
+    "icon",
+    "iconRight",
+    "iconClass",
+    "isLoading",
+    "validationMessage",
+    "validationVariant",
+    "validationIcon",
+    "variant",
+    "size",
+    "class",
+    "disabled",
+    "onClick",
+    "children",
+  )
   const onClick2 = (e: any) => {
     if (p.disabled) return
     if (p.isLoading) return
@@ -43,7 +58,7 @@ export const ButtonIcon: Component<ButtonIconProps> = (p) => {
       size={p.size}
       onClick={onClick2}
       disabled={p.disabled}
-      aria-disabled={p.isLoading || !!p.validationMessage}
+      aria-disabled={p.isLoading || !!p.validationMessage ? "true" : "false"}
       {...rest}
     >
       {(p.isLoading || p.validationMessage || p.icon) && (

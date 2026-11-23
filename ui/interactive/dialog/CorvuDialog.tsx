@@ -11,16 +11,10 @@ import { classesDialogContentMerge, classesDialogOverlayMerge } from "#ui/intera
 import { Icon } from "#ui/static/icon/Icon.jsx"
 import { classMerge } from "#ui/utils/classMerge.js"
 import type { MayHaveChildren } from "#ui/utils/MayHaveChildren.js"
-import type { MayHaveClass } from "#ui/utils/MayHaveClass.js"
 import type { MayHaveInnerClass } from "#ui/utils/MayHaveInnerClass.js"
-import { type ComponentProps, type JSX } from "@solidjs/web";
+import { type ComponentProps, type JSX } from "@solidjs/web"
 
-export interface CorvuDialogProps
-  extends ComponentProps<"button">,
-    ButtonCvaProps,
-    MayHaveClass,
-    MayHaveInnerClass,
-    MayHaveChildren {
+export interface CorvuDialogProps extends ComponentProps<"button">, ButtonCvaProps, MayHaveInnerClass, MayHaveChildren {
   icon?: string
   iconRight?: string
   iconClass?: string
@@ -43,13 +37,16 @@ export function CorvuDialog(p: CorvuDialogProps) {
   return (
     <Dialog open={p.open} onOpenChange={p.onOpenChange}>
       <Dialog.Trigger
-        class={buttonCva2(
-          p.variant,
-          p.size,
-          classesButtonClickAnimation,
-          (p.disabled || p.isDisabled?.()) && classesDisabledDirectly,
-          p.class,
-        )}
+        class={[
+          buttonCva2(
+            p.variant,
+            p.size,
+            classesButtonClickAnimation,
+            (p.disabled || p.isDisabled?.()) && classesDisabledDirectly,
+            typeof p.class === "string" ? p.class : undefined,
+          ),
+          typeof p.class === "string" ? undefined : p.class,
+        ]}
       >
         {p.icon && <Icon path={p.icon} class={buttonIconCva(p.variant, p.buttonChildren && "mr-2", p.iconClass)} />}
         {p.buttonChildren}

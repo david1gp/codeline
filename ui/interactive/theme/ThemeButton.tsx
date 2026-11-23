@@ -23,7 +23,7 @@ export function ThemeButton(p: ThemeButtonProps) {
   onSettled(() => {
     themeInit()
     window.addEventListener("keydown", handleGlobalKeyDown)
-    onCleanup(() => window.removeEventListener("keydown", handleGlobalKeyDown))
+    return () => window.removeEventListener("keydown", handleGlobalKeyDown)
   })
 
   return (

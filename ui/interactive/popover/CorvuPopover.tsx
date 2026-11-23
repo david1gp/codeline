@@ -7,14 +7,12 @@ import { classesButtonClickAnimation } from "#ui/interactive/button/classesButto
 import { classesPopoverContentMerge } from "#ui/interactive/popover/classesPopoverContent.js"
 import { Icon } from "#ui/static/icon/Icon.jsx"
 import type { MayHaveChildren } from "#ui/utils/MayHaveChildren.js"
-import type { MayHaveClass } from "#ui/utils/MayHaveClass.js"
 import type { MayHaveInnerClass } from "#ui/utils/MayHaveInnerClass.js"
-import { type ComponentProps, type JSX } from "@solidjs/web";
+import { type ComponentProps, type JSX } from "@solidjs/web"
 
 export interface CorvuPopoverProps
   extends ComponentProps<"button">,
     ButtonCvaProps,
-    MayHaveClass,
     MayHaveInnerClass,
     MayHaveChildren {
   icon?: string
@@ -41,13 +39,16 @@ export function CorvuPopover(p: CorvuPopoverProps) {
       onOpenChange={p.onOpenChange}
     >
       <Popover.Trigger
-        class={buttonCva2(
-          p.variant,
-          p.size,
-          classesButtonClickAnimation,
-          (p.disabled || p.isDisabled?.()) && classesDisabledDirectly,
-          p.class,
-        )}
+        class={[
+          buttonCva2(
+            p.variant,
+            p.size,
+            classesButtonClickAnimation,
+            (p.disabled || p.isDisabled?.()) && classesDisabledDirectly,
+            typeof p.class === "string" ? p.class : undefined,
+          ),
+          typeof p.class === "string" ? undefined : p.class,
+        ]}
       >
         {p.icon && <Icon path={p.icon} class={buttonIconCva(p.variant, p.buttonChildren && "mr-2", p.iconClass)} />}
         {p.buttonChildren}

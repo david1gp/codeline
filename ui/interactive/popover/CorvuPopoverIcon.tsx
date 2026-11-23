@@ -1,4 +1,4 @@
-import Popover from "@corvu-next/popover"
+import Popover, { type TriggerProps } from "@corvu-next/popover"
 import { type Component, omit } from "solid-js"
 import { classesDisabledDirectly } from "#ui/classes/classesDisabledDirectly.js"
 import { type ButtonCvaProps, buttonCvaIconOnly } from "#ui/interactive/button/buttonCva.js"
@@ -9,27 +9,40 @@ import { Icon } from "#ui/static/icon/Icon.jsx"
 import type { HasIcon } from "#ui/utils/HasIcon.js"
 import type { HasTitle } from "#ui/utils/HasTitle.js"
 import type { MayHaveChildren } from "#ui/utils/MayHaveChildren.js"
-import type { MayHaveClass } from "#ui/utils/MayHaveClass.js"
 import type { MayHaveInnerClass } from "#ui/utils/MayHaveInnerClass.js"
 import { isLoading, type MayHaveIsLoading } from "#ui/utils/MayHaveIsLoading.js"
-import { type ComponentProps } from "@solidjs/web";
+import { type ComponentProps } from "@solidjs/web"
 
 export interface CorvuPopoverIconProps
-  extends Omit<ComponentProps<"button">, "title">,
+  extends Omit<ComponentProps<"button">, "title" | "ref" | "type">,
     ButtonCvaProps,
     HasIcon,
     HasTitle,
-    MayHaveClass,
     MayHaveInnerClass,
     MayHaveChildren,
-    MayHaveIsLoading {
+    MayHaveIsLoading,
+    Pick<TriggerProps, "ref" | "type"> {
   open?: boolean
   onOpenChange?: (open: boolean) => void
 }
 
 /** Popover anchored to an icon-only trigger button. */
 export const CorvuPopoverIcon: Component<CorvuPopoverIconProps> = (p) => {
-  const rest = omit(p, "variant", "size", "class", "isLoading", "disabled", "title", "icon", "iconClass", "innerClass", "children", "open", "onOpenChange")
+  const rest = omit(
+    p,
+    "variant",
+    "size",
+    "class",
+    "isLoading",
+    "disabled",
+    "title",
+    "icon",
+    "iconClass",
+    "innerClass",
+    "children",
+    "open",
+    "onOpenChange",
+  )
 
   return (
     <Popover
@@ -42,7 +55,16 @@ export const CorvuPopoverIcon: Component<CorvuPopoverIconProps> = (p) => {
       onOpenChange={p.onOpenChange}
     >
       <Popover.Trigger
-        class={buttonCvaIconOnly(p.variant, isLoading(p), p.disabled, classesButtonClickAnimation, p.class)}
+        class={[
+          buttonCvaIconOnly(
+            p.variant,
+            isLoading(p),
+            Boolean(p.disabled),
+            classesButtonClickAnimation,
+            typeof p.class === "string" ? p.class : undefined,
+          ),
+          typeof p.class === "string" ? undefined : p.class,
+        ]}
         title={p.title}
         {...rest}
       >

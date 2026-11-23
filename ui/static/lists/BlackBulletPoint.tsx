@@ -1,6 +1,6 @@
 import { omit } from "solid-js"
 import { classMerge } from "#ui/utils/classMerge.js"
-import { type ComponentProps } from "@solidjs/web";
+import { type ComponentProps } from "@solidjs/web"
 
 export interface BlackBulletPointProps extends ComponentProps<"span"> {}
 
@@ -16,7 +16,7 @@ export function BlackBulletPoint(p: BlackBulletPointProps) {
         p.class,
       )}
       style={{ "font-size": "0.5rem" }}
-      aria-hidden={true}
+      aria-hidden="true"
       {...rest}
     >
       ●

@@ -100,7 +100,7 @@ function TabOption(p: TabOptionProps): JSXElement {
     <button
       type="button"
       role="tab"
-      aria-selected={isSelected(p)}
+      aria-selected={isSelected(p) ? "true" : "false"}
       id={makeTriggerId(p.baseId, p.value)}
       aria-controls={makeContentId(p.baseId, p.value)}
       data-state={isSelected(p) ? "active" : "inactive"}
@@ -130,7 +130,7 @@ function TabContent(p: TabOptionProps): JSXElement {
       data-state={isSelected(p) ? "active" : "inactive"}
       aria-labelledby={makeTriggerId(p.baseId, p.value)}
       hidden={!isSelected(p)}
-      tabIndex={0}
+      tabindex={0}
       class={classArr("")}
     >
       {p.valueChildren(p.value)}

@@ -4,7 +4,7 @@ import type { SignalObject } from "#ui/utils/createSignalObject.js"
 import type { MayHaveChildren } from "#ui/utils/MayHaveChildren.js"
 import type { MayHaveClass } from "#ui/utils/MayHaveClass.js"
 import { isDisabled, type MayHaveDisabledAccessor } from "#ui/utils/MayHaveDisabledAccessor.js"
-import { type ComponentProps } from "@solidjs/web";
+import { type ComponentProps } from "@solidjs/web"
 
 /**
  * https://github.com/radix-ui/primitives/blob/main/packages/react/toggle/src/Toggle.tsx
@@ -32,7 +32,7 @@ export function ToggleButton(p: ToggleButtonProps) {
     <ButtonIcon
       type="button"
       title={p.title}
-      aria-pressed={p.pressedSignal.get()}
+      aria-pressed={p.pressedSignal.get() ? "true" : "false"}
       data-state={p.pressedSignal.get() ? "on" : "off"}
       data-disabled={isDisabled(p)}
       onClick={(e) => {

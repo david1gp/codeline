@@ -107,7 +107,7 @@ export function CookieBanner(p: CookieBannerProps) {
 
     const event = config().preferencesEvent
     window.addEventListener(event, openPreferences)
-    onCleanup(() => window.removeEventListener(event, openPreferences))
+    return () => window.removeEventListener(event, openPreferences)
   })
 
   const close = () => {

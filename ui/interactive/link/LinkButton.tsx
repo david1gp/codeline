@@ -7,15 +7,31 @@ import { Icon } from "#ui/static/icon/Icon.jsx"
 
 /** Shared styled button-anchor; base for both link variants. */
 function ButtonAnchor(p: ButtonAnchorProps) {
-  const rest = omit(p, "class", "variant", "size", "newTab", "isLoading", "icon", "iconRight", "iconClass", "children", "target", "rel")
+  const rest = omit(
+    p,
+    "class",
+    "variant",
+    "size",
+    "newTab",
+    "isLoading",
+    "icon",
+    "iconRight",
+    "iconClass",
+    "children",
+    "target",
+    "rel",
+  )
   return (
     <a
-      class={buttonCva2(
-        p.variant,
-        p.size,
-        "break-all", // line breaks for long links
-        p.class,
-      )}
+      class={[
+        buttonCva2(
+          p.variant,
+          p.size,
+          "break-all", // line breaks for long links
+          typeof p.class === "string" ? p.class : undefined,
+        ),
+        typeof p.class === "string" ? undefined : p.class,
+      ]}
       target={p.newTab ? "_blank" : p.target}
       rel={p.newTab ? "noopener noreferrer" : p.rel}
       {...rest}

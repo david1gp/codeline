@@ -1,4 +1,4 @@
-import { Key } from "@solid-primitives/keyed"
+import { createMemo, For } from "solid-js"
 import { classesDisabledDirectly } from "#ui/classes/classesDisabledDirectly.js"
 import type { SelectSingleNativeTexts } from "#ui/input/select/SelectSingleNativeTexts.js"
 import { selectSingleNativeTextDefault } from "#ui/input/select/SelectSingleNativeTexts.js"
@@ -26,7 +26,7 @@ export interface SelectSingleNativeProps
 
 /** Native dropdown selecting a single signal-bound value. */
 export function SelectSingleNative(p: SelectSingleNativeProps) {
-  const texts = p.texts ?? selectSingleNativeTextDefault
+  const texts = createMemo(() => p.texts ?? selectSingleNativeTextDefault)
 
   return (
     <select
@@ -45,9 +45,9 @@ export function SelectSingleNative(p: SelectSingleNativeProps) {
       onChange={(e) => onChange(e, p)}
       disabled={p.disabled}
     >
-      <Key each={p.getOptions()} by={(item) => item} fallback={<NoItems texts={texts} />}>
-        {(getItem) => <SelectItem itemValue={getItem()} valueText={p.valueText} />}
-      </Key>
+      <For each={p.getOptions()} fallback={<NoItems texts={texts()} />}>
+        {(item) => <SelectItem itemValue={item} valueText={p.valueText} />}
+      </For>
     </select>
   )
 }

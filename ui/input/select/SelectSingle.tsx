@@ -19,7 +19,7 @@ import type { MayHaveClass } from "#ui/utils/MayHaveClass.js"
 import type { MayHaveDisabled } from "#ui/utils/MayHaveDisabled.js"
 import type { MayHaveId } from "#ui/utils/MayHaveId.js"
 import type { MayHaveInnerClass } from "#ui/utils/MayHaveInnerClass.js"
-import { type JSX } from "@solidjs/web";
+import { type JSX } from "@solidjs/web"
 
 export interface SelectSingleProps
   extends HasValueSignalString,
@@ -180,7 +180,7 @@ function ListOption(p: ListOptionProps) {
       as={ButtonIcon}
       role="option"
       aria-label={label()}
-      aria-selected={isSelected()}
+      aria-selected={isSelected() ? "true" : "false"}
       iconRight={isSelected() ? mdiCheck : undefined}
       onKeyDown={(event) => handleOptionKeyDown(event, p.option, p.valueSignal, p.closePopover)}
       onClick={() => p.valueSignal.set(p.option)}

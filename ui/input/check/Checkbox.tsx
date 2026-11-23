@@ -7,7 +7,7 @@ import { classMerge } from "#ui/utils/classMerge.js"
 import type { MayHaveChildren } from "#ui/utils/MayHaveChildren.js"
 import type { MayHaveClass } from "#ui/utils/MayHaveClass.js"
 import type { MayHaveDisabled } from "#ui/utils/MayHaveDisabled.js"
-import { type ComponentProps } from "@solidjs/web";
+import { type ComponentProps } from "@solidjs/web"
 
 interface CheckboxProps extends MayHaveClass, MayHaveChildren, MayHaveDisabled, ComponentProps<"checkbox"> {
   id?: string
@@ -44,7 +44,7 @@ export function Checkbox(p: CheckboxProps) {
           p.disabled && classesDisabledDirectly, // disabled state
         )}
         role="checkbox"
-        aria-checked={p.checked}
+        aria-checked={p.checked ? "true" : "false"}
         aria-labelledby={p.id ? `${p.id}-label` : undefined}
         tabindex={0}
         onKeyDown={(e) => {

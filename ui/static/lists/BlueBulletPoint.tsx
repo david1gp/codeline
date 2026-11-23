@@ -1,7 +1,7 @@
 import { omit } from "solid-js"
 import { classesTextLink } from "#ui/classes/classesTextLink.js"
 import { classMerge } from "#ui/utils/classMerge.js"
-import { type ComponentProps } from "@solidjs/web";
+import { type ComponentProps } from "@solidjs/web"
 
 export interface BlueBulletPointProps extends ComponentProps<"span"> {}
 
@@ -17,7 +17,7 @@ export function BlueBulletPoint(p: BlueBulletPointProps) {
         p.class,
       )}
       style={{ "font-size": "0.5rem" }}
-      aria-hidden={true}
+      aria-hidden="true"
       {...rest}
     >
       ●

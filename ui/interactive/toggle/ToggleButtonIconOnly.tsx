@@ -10,7 +10,7 @@ import type { HasTitle } from "#ui/utils/HasTitle.js"
 import type { MayHaveChildren } from "#ui/utils/MayHaveChildren.js"
 import { isDisabled } from "#ui/utils/MayHaveDisabledAccessor.js"
 import { isLoading, type MayHaveIsLoading } from "#ui/utils/MayHaveIsLoading.js"
-import { type ComponentProps } from "@solidjs/web";
+import { type ComponentProps } from "@solidjs/web"
 
 export interface ToggleButtonIconOnlyProps
   extends Omit<ComponentProps<"button">, "title" | "onClick">,
@@ -26,13 +26,28 @@ export interface ToggleButtonIconOnlyProps
 
 /** Icon-only button toggling a pressed signal. */
 export const ToggleButtonIconOnly: Component<ToggleButtonIconOnlyProps> = (p) => {
-  const rest = omit(p, "variant", "size", "class", "isLoading", "title", "icon", "iconClass", "type", "disabled", "pressedSignal", "onPressedChange", "onClick", "children")
+  const rest = omit(
+    p,
+    "variant",
+    "size",
+    "class",
+    "isLoading",
+    "title",
+    "icon",
+    "iconClass",
+    "type",
+    "disabled",
+    "pressedSignal",
+    "onPressedChange",
+    "onClick",
+    "children",
+  )
   return (
     <button
       class={buttonCvaIconOnly(p.variant, isLoading(p), isDisabled(p), classesButtonClickAnimation, p.class)}
       title={p.title}
       type={p.type ?? "button"}
-      aria-pressed={p.pressedSignal.get()}
+      aria-pressed={p.pressedSignal.get() ? "true" : "false"}
       data-state={p.pressedSignal.get() ? "on" : "off"}
       data-disabled={isDisabled(p)}
       onClick={(e) => {

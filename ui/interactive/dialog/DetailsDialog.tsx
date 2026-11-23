@@ -48,7 +48,9 @@ const summaryClasses = ["flex items-center justify-between gap-4", "p-6", "curso
 export function DetailsDialog(p: DetailsDialogProps) {
   const texts = p.texts ?? corvuDialogTextDefault
   const [enhanced, setEnhanced] = createSignal(false)
-  onSettled(() => setEnhanced(true))
+  onSettled(() => {
+    setEnhanced(true)
+  })
 
   const face = () => (
     <>
