@@ -1,5 +1,5 @@
 import type { IDBPDatabase } from "idb"
-import { createEffect, createMemo, onCleanup, untrack } from "solid-js"
+import { createEffect, createMemo, createSignal, onCleanup } from "solid-js"
 import { httpQueryStateCreate } from "../../ui/httpQueryStateCreate.js"
 import { signalObjectCreate } from "../../ui/signalObjectCreate.js"
 import type { SessionBoundedHistoryPage } from "../api/sessionBoundedHistoryPageSchema.js"
@@ -28,7 +28,13 @@ type SessionBoundedHistoryStateOptions = {
   userId?: () => string | null
 }
 
-type OlderHistoryStatus = "error" | "idle" | "loading"
+type OlderHistoryState = {
+  steps: readonly SessionHistoryStateStep[]
+  cursor: string | null
+  status: "error" | "idle" | "loading"
+  errorMessage?: string
+  resnapshotRequired?: boolean
+}
 
 /**
  * The public semantic-step schema still calls this field `sequence`. Within
@@ -141,27 +147,29 @@ export function sessionBoundedHistoryStateCreate(options: SessionBoundedHistoryS
         signal,
       }),
   })
+  const cacheRequest = createMemo(() => {
+    const sessionId = options.sessionId()
+    const userId = options.userId?.()
+    return sessionId === null || !userId ? undefined : { sessionId, userId }
+  })
   const cacheEntry = signalObjectCreate<
-    { key: string; snapshot?: SessionBoundedSnapshot; status: "error" | "ready" } | undefined
+    | {
+        request: NonNullable<ReturnType<typeof cacheRequest>>
+        snapshot?: SessionBoundedSnapshot
+        status: "error" | "ready"
+      }
+    | undefined
   >(undefined)
   const currentCacheEntry = createMemo(() => {
     const entry = cacheEntry.get()
-    return entry?.key === selectedSessionKey() ? entry : undefined
+    return entry?.request === cacheRequest() ? entry : undefined
   })
   const cacheReadStatus = createMemo(() =>
-    options.sessionId() === null || !options.userId?.() ? "ready" : (currentCacheEntry()?.status ?? "loading"),
+    cacheRequest() === undefined ? "ready" : (currentCacheEntry()?.status ?? "loading"),
   )
-  const olderSteps = signalObjectCreate<readonly SessionHistoryStateStep[]>([])
-  const nextCursor = signalObjectCreate<string | null>(null)
-  const olderStatus = signalObjectCreate<OlderHistoryStatus>("idle")
-  const olderErrorMessage = signalObjectCreate<string | undefined>(undefined)
-  const resnapshotRequired = signalObjectCreate(false)
-  const snapshotVersion = signalObjectCreate(0)
   const loadedCursors = new Set<string>()
-  let installedSnapshot: SessionBoundedSnapshot | undefined
   let pageController: AbortController | undefined
   let generation = 0
-  let cacheGeneration = 0
   let databaseOpen: ReturnType<typeof sessionCacheDatabaseOpen> | undefined
   let snapshotPersistence: Promise<void> | undefined
   let authoritativeRefresh: Promise<void> | undefined
@@ -182,80 +190,72 @@ export function sessionBoundedHistoryStateCreate(options: SessionBoundedHistoryS
     return snapshot?.session.id === sessionId ? snapshot : undefined
   }
 
-  const selectedSnapshot = () => {
+  const selectedSnapshot = createMemo(() => {
     const snapshot = onlineSnapshot() ?? currentCacheEntry()?.snapshot
     const sessionId = options.sessionId()
     return snapshot?.session.id === sessionId ? snapshot : undefined
-  }
+  })
 
-  const pagesReset = (): void => {
+  const olderHistoryInitial = (snapshot: SessionBoundedSnapshot | undefined): OlderHistoryState => ({
+    steps: [],
+    cursor: snapshot?.olderCursor ?? null,
+    status: "idle",
+  })
+  // Pagination is editable only within one snapshot. A replacement resets it in the same frame.
+  const [olderHistory, setOlderHistory] = createSignal(() => olderHistoryInitial(selectedSnapshot()))
+  const snapshotVersion = createMemo<number>((previous) => (previous ?? 0) + (selectedSnapshot() === undefined ? 0 : 1))
+  const cancelOlderRead = () => {
     generation += 1
     pageController?.abort()
     pageController = undefined
     loadedCursors.clear()
-    olderSteps.set([])
-    nextCursor.set(selectedSnapshot()?.olderCursor ?? null)
   }
+  createEffect(selectedSnapshot, cancelOlderRead)
 
-  createEffect(selectedSnapshot, (snapshot) => {
-    if (snapshot === installedSnapshot) return
-    installedSnapshot = snapshot
-    untrack(pagesReset)
-    olderStatus.set("idle")
-    olderErrorMessage.set(undefined)
-    resnapshotRequired.set(false)
-    if (snapshot !== undefined) snapshotVersion.set((previous) => previous + 1)
+  createEffect(cacheRequest, (request) => {
+    if (request === undefined) return
+    let active = true
+    void (async () => {
+      const database = await databaseResolve()
+      if (!active) return
+      if (database === undefined) {
+        cacheEntry.set({ request, status: "error" })
+        return
+      }
+      const read = await sessionCacheSnapshotRead(database, request)
+      if (!active) return
+      cacheEntry.set(read.success ? { request, snapshot: read.data, status: "ready" } : { request, status: "error" })
+    })()
+    return () => {
+      active = false
+    }
   })
 
   createEffect(
-    () => [options.sessionId(), options.userId?.() ?? null] as const,
-    ([sessionId, userId]) => {
-      const activeGeneration = ++cacheGeneration
-      if (sessionId === null || userId === null) return
-      const key = `${userId}\u0000${sessionId}`
-      void (async () => {
-        const database = await databaseResolve()
-        if (activeGeneration !== cacheGeneration || database === undefined) {
-          if (activeGeneration === cacheGeneration) cacheEntry.set({ key, status: "error" })
-          return
-        }
-        const read = await sessionCacheSnapshotRead(database, { sessionId, userId })
-        if (activeGeneration !== cacheGeneration) return
-        cacheEntry.set(read.success ? { key, snapshot: read.data, status: "ready" } : { key, status: "error" })
-      })()
+    () => {
+      const request = cacheRequest()
+      const snapshot = onlineSnapshot()
+      if (request === undefined || snapshot === undefined) return undefined
+      return { request, snapshot, storedAt: options.now?.() ?? Date.now() }
     },
-  )
-
-  createEffect(
-    () => [onlineSnapshot(), options.userId?.() ?? null] as const,
-    ([snapshot, userId]) => {
-      if (snapshot === undefined || userId === null) return
-      const activeGeneration = cacheGeneration
-      const sessionId = snapshot.session.id
-      const persistence = (async () => {
+    (input) => {
+      if (input === undefined) return
+      const { request, snapshot, storedAt } = input
+      let active = true
+      snapshotPersistence = (async () => {
         const database = await databaseResolve()
         if (database === undefined) return
-        const replaced = await sessionCacheSnapshotReplace(database, {
-          snapshot,
-          storedAt: options.now?.() ?? Date.now(),
-          userId,
-        })
-        if (
-          !replaced.success ||
-          activeGeneration !== cacheGeneration ||
-          options.userId?.() !== userId ||
-          options.sessionId() !== sessionId
-        )
-          return
-        cacheEntry.set({ key: `${userId}\u0000${sessionId}`, snapshot, status: "ready" })
+        const replaced = await sessionCacheSnapshotReplace(database, { snapshot, storedAt, userId: request.userId })
+        if (active && replaced.success) cacheEntry.set({ request, snapshot, status: "ready" })
       })()
-      snapshotPersistence = persistence
+      return () => {
+        active = false
+      }
     },
   )
 
   onCleanup(() => {
     disposed = true
-    cacheGeneration += 1
     authoritativeRefreshTrailing = undefined
     pageController?.abort()
     if (options.database === undefined) void databaseOpen?.then((opened) => opened.success && opened.data.close())
@@ -267,16 +267,13 @@ export function sessionBoundedHistoryStateCreate(options: SessionBoundedHistoryS
       if (authoritativeRefreshTrailing === undefined) authoritativeRefreshTrailing = "pending"
       return authoritativeRefresh
     }
-    pagesReset()
-    if (message === undefined) {
-      olderStatus.set("idle")
-      olderErrorMessage.set(undefined)
-      resnapshotRequired.set(false)
-    } else {
-      olderStatus.set("error")
-      olderErrorMessage.set(message)
-      resnapshotRequired.set(true)
-    }
+    cancelOlderRead()
+    const initial = olderHistoryInitial(selectedSnapshot())
+    setOlderHistory(
+      message === undefined
+        ? initial
+        : { ...initial, status: "error", errorMessage: message, resnapshotRequired: true },
+    )
     const refresh = (async () => {
       await query.refresh()
       if (disposed) return
@@ -302,7 +299,7 @@ export function sessionBoundedHistoryStateCreate(options: SessionBoundedHistoryS
 
   const olderPageApply = (page: Pick<SessionBoundedHistoryPage, "nextCursor" | "semanticSteps">): boolean => {
     const nextOlderSteps = sessionHistoryStateStepsReplace(
-      olderSteps.get(),
+      olderHistory().steps,
       sessionHistoryStateStepsCreate(page.semanticSteps),
     )
     const visibleSteps = sessionHistoryStateStepsUnion(
@@ -313,16 +310,15 @@ export function sessionBoundedHistoryStateCreate(options: SessionBoundedHistoryS
       authoritativeResnapshot("The bounded history retention limit was reached. It is being reloaded.")
       return false
     }
-    olderSteps.set(nextOlderSteps)
-    nextCursor.set(page.nextCursor)
+    setOlderHistory((previous) => ({ ...previous, steps: nextOlderSteps, cursor: page.nextCursor }))
     return true
   }
 
   const loadOlder = async (): Promise<void> => {
     const snapshot = selectedSnapshot()
     const sessionId = options.sessionId()
-    const cursor = nextCursor.get()
-    if (snapshot === undefined || sessionId === null || cursor === null || olderStatus.get() === "loading") return
+    const { cursor, status } = olderHistory()
+    if (snapshot === undefined || sessionId === null || cursor === null || status === "loading") return
     if (loadedCursors.has(cursor)) {
       authoritativeResnapshot("The history cursor repeated. The conversation is being reloaded.")
       return
@@ -332,8 +328,7 @@ export function sessionBoundedHistoryStateCreate(options: SessionBoundedHistoryS
     const controller = new AbortController()
     pageController?.abort()
     pageController = controller
-    olderStatus.set("loading")
-    olderErrorMessage.set(undefined)
+    setOlderHistory((previous) => ({ ...previous, status: "loading", errorMessage: undefined }))
 
     const userId = options.userId?.() ?? null
     let cachedPage: SessionBoundedHistoryPage | undefined
@@ -350,7 +345,7 @@ export function sessionBoundedHistoryStateCreate(options: SessionBoundedHistoryS
           cachedPage = read.data
           if (!olderPageApply(read.data)) return
           loadedCursors.add(cursor)
-          olderStatus.set("idle")
+          setOlderHistory((previous) => ({ ...previous, status: "idle" }))
         }
       }
     }
@@ -358,8 +353,11 @@ export function sessionBoundedHistoryStateCreate(options: SessionBoundedHistoryS
     if (!remoteEnabled()) {
       pageController = undefined
       if (cachedPage === undefined) {
-        olderStatus.set("error")
-        olderErrorMessage.set("Older history is not available in the offline cache.")
+        setOlderHistory((previous) => ({
+          ...previous,
+          status: "error",
+          errorMessage: "Older history is not available in the offline cache.",
+        }))
       }
       return
     }
@@ -372,15 +370,14 @@ export function sessionBoundedHistoryStateCreate(options: SessionBoundedHistoryS
     pageController = undefined
     if (!result.success) {
       if (cachedPage !== undefined) {
-        olderStatus.set("idle")
+        setOlderHistory((previous) => ({ ...previous, status: "idle" }))
         return
       }
       if (result.statusCode === 400 || result.code === "invalid_response") {
         authoritativeResnapshot("Older history no longer matches this conversation. It is being reloaded.")
         return
       }
-      olderStatus.set("error")
-      olderErrorMessage.set(result.errorMessage)
+      setOlderHistory((previous) => ({ ...previous, status: "error", errorMessage: result.errorMessage }))
       return
     }
     if (result.data.throughPosition !== snapshot.throughPosition) {
@@ -390,8 +387,7 @@ export function sessionBoundedHistoryStateCreate(options: SessionBoundedHistoryS
 
     if (!olderPageApply(result.data)) return
     loadedCursors.add(cursor)
-    olderStatus.set("idle")
-    olderErrorMessage.set(undefined)
+    setOlderHistory((previous) => ({ ...previous, status: "idle", errorMessage: undefined }))
     if (userId !== null) {
       await snapshotPersistence
       const database = await databaseResolve()
@@ -409,7 +405,7 @@ export function sessionBoundedHistoryStateCreate(options: SessionBoundedHistoryS
 
   const semanticSteps = (): readonly SessionSemanticStep[] => {
     const recent = sessionHistoryStateStepsCreate(selectedSnapshot()?.semanticSteps ?? [])
-    return sessionHistoryStateStepsUnion(recent, olderSteps.get()).map((step) => step.value)
+    return sessionHistoryStateStepsUnion(recent, olderHistory().steps).map((step) => step.value)
   }
 
   const cacheStatus = (): SessionCacheStatus => {
@@ -424,21 +420,21 @@ export function sessionBoundedHistoryStateCreate(options: SessionBoundedHistoryS
   return {
     cacheStatus,
     errorMessage: query.errorMessage,
-    hasMore: () => nextCursor.get() !== null,
+    hasMore: () => olderHistory().cursor !== null,
     isError: query.isError,
     isLoading: query.isLoading,
-    isOlderError: () => olderStatus.get() === "error",
-    isOlderLoading: () => olderStatus.get() === "loading",
+    isOlderError: () => olderHistory().status === "error",
+    isOlderLoading: () => olderHistory().status === "loading",
     isRefreshing: () => query.isLoading() && selectedSnapshot() !== undefined,
     hasCachedSnapshot: () => currentCacheEntry()?.snapshot !== undefined,
     hasOnlineSnapshot: () => onlineSnapshot() !== undefined,
     latestAnswer: () => selectedSnapshot()?.latestAnswer ?? null,
     loadOlder,
-    olderErrorMessage: olderErrorMessage.get,
+    olderErrorMessage: () => olderHistory().errorMessage,
     refresh: () => authoritativeResnapshot(),
     retry: query.retry,
     retryOlder: () => {
-      if (resnapshotRequired.get()) {
+      if (olderHistory().resnapshotRequired) {
         query.retry()
         return
       }
@@ -446,7 +442,7 @@ export function sessionBoundedHistoryStateCreate(options: SessionBoundedHistoryS
     },
     semanticSteps,
     snapshot: selectedSnapshot,
-    snapshotVersion: snapshotVersion.get,
+    snapshotVersion,
     state: () => selectedSnapshot()?.state,
     throughPosition: () => selectedSnapshot()?.throughPosition,
   }

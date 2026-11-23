@@ -1,7 +1,7 @@
 import { flush } from "solid-js"
 import { expect, mock, test } from "bun:test"
 import * as solidRuntime from "solid-js"
-import { createRoot, createSignal } from "solid-js"
+import { createRenderEffect, createRoot, createSignal } from "solid-js"
 
 const { sessionBoundedHistoryStateCreate } = await import(
   "../../../src/session/client/sessionBoundedHistoryStateCreate.js"
@@ -397,6 +397,59 @@ test("a history watermark mismatch discards pages and falls back to an authorita
   expect(root.state.isOlderError()).toBe(false)
   root.dispose()
   flush()
+})
+
+test("switching conversations never renders another snapshot's older pages or cursor", async () => {
+  const [sessionId, selectSession] = createSignal("session-1")
+  const frames: Array<{ session: string | undefined; steps: string[]; hasMore: boolean }> = []
+  const root = createRoot((dispose) => {
+    const state = sessionBoundedHistoryStateCreate({
+      sessionId,
+      fetch: async (input) => {
+        const url = String(input)
+        if (url.includes("bounded-history")) {
+          return Response.json({
+            hasMore: true,
+            nextCursor: "next-page",
+            semanticSteps: [messageStepCreate("older", 1)],
+            throughPosition: 10,
+          })
+        }
+        const id = url.split("/")[3] ?? "invalid-session"
+        return Response.json(snapshotCreate([messageStepCreate(id, 2)], { sessionId: id }))
+      },
+    })
+    createRenderEffect(
+      () => ({
+        session: state.snapshot()?.session.id,
+        steps: state.semanticSteps().map(({ id }) => id),
+        hasMore: state.hasMore(),
+      }),
+      (frame) => {
+        frames.push(frame)
+      },
+    )
+    return { dispose, state }
+  })
+  try {
+    await settle()
+    flush()
+    await root.state.loadOlder()
+    flush()
+    expect(frames.at(-1)).toEqual({ session: "session-1", steps: ["older", "session-1"], hasMore: true })
+    frames.length = 0
+
+    selectSession("session-2")
+    flush()
+    await settle()
+    flush()
+
+    expect(frames).toContainEqual({ session: undefined, steps: [], hasMore: false })
+    expect(frames).toContainEqual({ session: "session-2", steps: ["session-2"], hasMore: true })
+    expect(frames.every((frame) => !frame.steps.includes("older") && frame.hasMore === !!frame.session)).toBe(true)
+  } finally {
+    root.dispose()
+  }
 })
 
 test("changing selection clears the previous bounded snapshot before the next read completes", async () => {

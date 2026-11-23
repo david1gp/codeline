@@ -226,6 +226,44 @@ test("ignores a stale online revalidation after switching accounts", async () =>
   flush()
 })
 
+test("switching away and back waits for a fresh cache read of the same session", async () => {
+  const database = await databaseCreate()
+  await sessionCacheSnapshotReplace(database, {
+    snapshot: snapshotCreate("a", [1], { title: "First visit" }),
+    storedAt: 1,
+    userId: "user-a",
+  })
+  const [sessionId, selectSession] = createSignal("a")
+  const root = createRoot((dispose) => ({
+    dispose,
+    state: sessionBoundedHistoryStateCreate({
+      database,
+      isOnline: () => false,
+      sessionId,
+      userId: () => "user-a",
+    }),
+  }))
+  try {
+    await taskWait(() => root.state.snapshot()?.session.title === "First visit")
+    await sessionCacheSnapshotReplace(database, {
+      snapshot: snapshotCreate("a", [2], { title: "Updated while navigating" }),
+      storedAt: 2,
+      userId: "user-a",
+    })
+
+    selectSession("b")
+    flush()
+    selectSession("a")
+    flush()
+
+    expect(root.state.snapshot()).toBeUndefined()
+    await taskWait(() => root.state.snapshot()?.session.title === "Updated while navigating")
+  } finally {
+    root.dispose()
+    database.close()
+  }
+})
+
 test("retains offline records across sign-out and isolates the same session id when accounts switch", async () => {
   const database = await databaseCreate()
   const accountA = snapshotCreate("session-1", [1], { title: "Account A" })
