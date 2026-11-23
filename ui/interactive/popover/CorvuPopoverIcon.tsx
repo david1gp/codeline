@@ -1,5 +1,6 @@
 import Popover, { type TriggerProps } from "@corvu-next/popover"
 import { type Component, omit } from "solid-js"
+import { applyRef } from "@solidjs/web"
 import { classesDisabledDirectly } from "#ui/classes/classesDisabledDirectly.js"
 import { type ButtonCvaProps, buttonCvaIconOnly } from "#ui/interactive/button/buttonCva.js"
 import { buttonIconCva } from "#ui/interactive/button/buttonIconCva.js"
@@ -42,7 +43,10 @@ export const CorvuPopoverIcon: Component<CorvuPopoverIconProps> = (p) => {
     "children",
     "open",
     "onOpenChange",
+    "ref",
   )
+  let trigger: HTMLButtonElement | undefined
+  const triggerElement = () => trigger
 
   return (
     <Popover
@@ -53,8 +57,14 @@ export const CorvuPopoverIcon: Component<CorvuPopoverIconProps> = (p) => {
       }}
       open={p.open}
       onOpenChange={p.onOpenChange}
+      finalFocusEl={triggerElement()}
     >
       <Popover.Trigger
+        ref={(element) => {
+          trigger = element
+          const ref = p.ref
+          if (typeof ref === "function" || Array.isArray(ref)) applyRef(ref, element)
+        }}
         class={[
           buttonCvaIconOnly(
             p.variant,

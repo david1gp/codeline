@@ -29,6 +29,7 @@ export function workspacePageStateCreate(options: WorkspacePageStateOptions = {}
   let initialFocus: HTMLElement | undefined
   let trigger: HTMLElement | undefined
   let previousBodyOverflow: string | undefined
+  let focusGeneration = 0
 
   const drawerReferencesRelease = () => {
     drawer = undefined
@@ -45,7 +46,12 @@ export function workspacePageStateCreate(options: WorkspacePageStateOptions = {}
     isSessionDrawerOpen.set(false)
     bodyScrollRelease()
     drawerReferencesRelease()
-    focusTarget?.focus()
+    if (focusTarget === undefined) return
+    // Let Solid remove the conversation's inert attribute before restoring focus.
+    const generation = ++focusGeneration
+    schedule(() => {
+      if (focusGeneration === generation) focusTarget.focus()
+    })
   }
   const keydownHandle = (event: KeyboardEvent) => {
     if (!isSessionDrawerOpen.get()) return
@@ -112,6 +118,7 @@ export function workspacePageStateCreate(options: WorkspacePageStateOptions = {}
     mediaQuery.removeEventListener("change", desktopClose)
     viewportEventTarget.removeEventListener("resize", desktopClose)
     viewportEventTarget.removeEventListener("orientationchange", desktopClose)
+    focusGeneration++
     isSessionDrawerOpen.set(false)
     bodyScrollRelease()
     drawerReferencesRelease()
@@ -132,6 +139,7 @@ export function workspacePageStateCreate(options: WorkspacePageStateOptions = {}
     sessionDrawerOpen: (element?: HTMLElement) => {
       if (mediaQuery.matches) return false
       if (isSessionDrawerOpen.get()) return true
+      focusGeneration++
       trigger = element
       previousBodyOverflow = documentState.body.style.overflow
       documentState.body.style.overflow = "hidden"

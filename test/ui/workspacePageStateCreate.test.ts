@@ -64,6 +64,8 @@ test("workspace session drawer shares close behavior and restores trigger focus 
     runWithOwner(null, flush)
     expect(state.isSessionDrawerOpen()).toBe(false)
     expect(dependencies.documentState.body.style.overflow).toBe("auto")
+    expect(firstTriggerFocusCount).toBe(0)
+    runWithOwner(null, () => dependencies.scheduled.shift()?.())
     expect(firstTriggerFocusCount).toBe(1)
 
     runWithOwner(null, () =>
@@ -73,6 +75,7 @@ test("workspace session drawer shares close behavior and restores trigger focus 
     runWithOwner(null, () => state.sessionDrawerClose())
     runWithOwner(null, flush)
     runWithOwner(null, flush)
+    runWithOwner(null, () => dependencies.scheduled.shift()?.())
     expect(firstTriggerFocusCount).toBe(1)
     expect(secondTriggerFocusCount).toBe(1)
     return rootDispose
