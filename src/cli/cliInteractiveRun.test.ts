@@ -88,6 +88,15 @@ const tick = async () => {
   await Bun.sleep(30)
 }
 
+async function terminalWait(ready: () => boolean): Promise<void> {
+  const deadline = Date.now() + 1_000
+  do {
+    if (ready()) return
+    await Bun.sleep(5)
+  } while (Date.now() < deadline)
+  throw new Error("The interactive terminal did not reach the expected state.")
+}
+
 describe("interactive command lifecycle", () => {
   test("default and chat commands use selected theme, session/project options, stream turns and preserve rejected input", async () => {
     const fixture = await fixtureCreate()
@@ -125,17 +134,17 @@ describe("interactive command lifecycle", () => {
       }) as typeof cliConversationCreate
       fixture.context.conversationCreate = conversationCreate
       const running = fixture.launch(["--project", "flag-project"])
-      await tick()
+      await terminalWait(() => fixture.terminal.starts === 1)
       fixture.terminal.input("First")
       fixture.terminal.input("\r")
-      await tick()
+      await terminalWait(() => prompts.length === 1)
       fixture.terminal.input("Second")
       fixture.terminal.input("\r")
       expect(prompts).toEqual(["First"])
       release()
-      await tick()
+      await terminalWait(() => fixture.terminal.output.includes("Streaming reply"))
       fixture.terminal.input("\r")
-      await tick()
+      await terminalWait(() => prompts.length === 2)
       expect(prompts).toEqual(["First", "Second"])
       release()
       await tick()

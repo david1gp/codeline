@@ -30,6 +30,16 @@ const { sessionSemanticStepRowStateCreate } = await import(
 const databaseNames: string[] = []
 const settle = () => new Promise((resolve) => setTimeout(resolve, 20))
 
+async function taskWait(ready: () => boolean | Promise<boolean>): Promise<void> {
+  const deadline = Date.now() + 1_000
+  do {
+    flush()
+    if (await ready()) return
+    await Bun.sleep(5)
+  } while (Date.now() < deadline)
+  throw new Error("The bounded history fixture did not settle.")
+}
+
 afterEach(async () => {
   for (const name of databaseNames.splice(0)) await deleteDB(name)
 })
@@ -143,23 +153,24 @@ test("renders a cached bounded snapshot while online revalidation is pending and
     }),
   }))
 
-  await settle()
-  flush()
-  expect(root.state.snapshot()?.session.title).toBe("Cached")
-  expect(root.state.semanticSteps().map((step) => step.id)).toEqual(["entry-1"])
-  expect(root.state.cacheStatus()).toBe("revalidating")
+  try {
+    await taskWait(() => root.state.snapshot()?.session.title === "Cached")
+    expect(root.state.semanticSteps().map((step) => step.id)).toEqual(["entry-1"])
+    expect(root.state.cacheStatus()).toBe("revalidating")
 
-  releaseFetch?.()
-  await settle()
-  flush()
-  expect(root.state.snapshot()?.session.title).toBe("Online")
-  expect(await sessionCacheSnapshotRead(database, { sessionId: "session-1", userId: "user-a" })).toEqual({
-    success: true,
-    data: revalidated,
-  })
-  root.dispose()
-  database.close()
-  flush()
+    releaseFetch?.()
+    await taskWait(() => root.state.snapshot()?.session.title === "Online")
+    const read = () => sessionCacheSnapshotRead(database, { sessionId: "session-1", userId: "user-a" })
+    await taskWait(async () => {
+      const loaded = await read()
+      return loaded.success && loaded.data?.session.title === "Online"
+    })
+    expect(await read()).toEqual({ success: true, data: revalidated })
+  } finally {
+    releaseFetch?.()
+    root.dispose()
+    database.close()
+  }
 })
 
 test("ignores a stale online revalidation after switching accounts", async () => {
