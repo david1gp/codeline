@@ -5,7 +5,7 @@ import type { simulateAppStateCreate } from "./simulateAppStateCreate.js"
 
 export function SimulateShell(props: { state: ReturnType<typeof simulateAppStateCreate> }) {
   return (
-    <div class="grid min-h-0 grid-rows-[auto_minmax(0,1fr)_auto]">
+    <div class="grid min-h-0 min-w-0 grid-cols-[minmax(0,1fr)] grid-rows-[auto_minmax(0,1fr)_auto]">
       <header class="flex min-h-11 items-center gap-3 border-line-subtle border-b bg-surface px-4 py-2 text-xs">
         <span class="shrink-0 font-mono text-[10px] font-bold tracking-[0.12em] text-accent uppercase">Simulation</span>
         <nav class="flex min-w-0 flex-1 gap-1 overflow-x-auto" aria-label="Simulation scenarios">
