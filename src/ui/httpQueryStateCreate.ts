@@ -44,27 +44,27 @@ export function httpQueryStateCreate<T>(options: HttpQueryStateOptions<T>) {
   const version = signalObjectCreate(0)
   const activeKey = createMemo(() => ((options.enabled?.() ?? true) ? options.key() : undefined))
   const resultKey = signalObjectCreate<string | undefined>(undefined)
-  const currentStatus = () => {
+  const currentStatus = createMemo(() => {
     const key = activeKey()
     if (key === undefined) return "idle"
     return resultKey.get() === key ? status.get() : "unknown"
-  }
-  const currentData = () => {
+  })
+  const currentData = createMemo(() => {
     const key = activeKey()
     if (key === undefined) return undefined
     return resultKey.get() === key ? data.get() : options.cache?.get<T>(key)?.data
-  }
+  })
   let controller: AbortController | undefined
   let loadedKey: string | undefined
   let activeLoad: Promise<void> | undefined
   let pendingRefresh: { promise: Promise<void>; resolve: () => void } | undefined
 
   createEffect(
-    () => [options.key(), options.enabled?.() ?? true, version.get()] as const,
-    ([key, enabled]) => {
+    () => [activeKey(), version.get()] as const,
+    ([key]) => {
       controller?.abort()
       controller = undefined
-      resultKey.set(enabled ? key : undefined)
+      resultKey.set(key)
 
       if (key !== loadedKey) {
         const cached = key === undefined ? undefined : options.cache?.get<T>(key)
@@ -75,7 +75,7 @@ export function httpQueryStateCreate<T>(options: HttpQueryStateOptions<T>) {
       const requestedRefresh = pendingRefresh
       pendingRefresh = undefined
 
-      if (!enabled || key === undefined) {
+      if (key === undefined) {
         // A disabled or keyless query has no read in flight, so it reports idle
         // instead of loading and callers never render an indefinite spinner.
         status.set("idle")

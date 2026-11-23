@@ -437,7 +437,7 @@ export function sessionTargetSelectorStateCreate(options: SessionTargetSelectorS
       const primaryAgents = list.filter((agent) => agent.parentAgentId === null && agent.role === "primary")
       agents.set(primaryAgents)
       if (primaryAgents.length === 0) {
-        const localPrimaries = selectableAgents()
+        const localPrimaries = untrack(selectableAgents)
         if (localPrimaries.length > 0) {
           untrack(() => selectedAgentIdSet(localPrimaries[0]?.id ?? null))
           agentCreateMode.set(false)
@@ -485,11 +485,11 @@ export function sessionTargetSelectorStateCreate(options: SessionTargetSelectorS
     },
     (available) => {
       if (available === undefined || available.length === 0) return
-      if (agentCreateMode.get()) {
+      if (untrack(agentCreateMode.get)) {
         agentCreateMode.set(false)
         agentStatus.set("ready")
       }
-      if (!available.some(({ id }) => id === selectedAgentId.get())) {
+      if (!available.some(({ id }) => id === untrack(selectedAgentId.get))) {
         untrack(() => selectedAgentIdSet(available[0]?.id ?? null))
       }
     },

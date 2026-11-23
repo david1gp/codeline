@@ -68,10 +68,11 @@ function stateCreate(options: {
   pendingInstructionOverrides?: () => Readonly<Record<string, string>>
   pendingSkillSelection?: () => typeof skillSelection | undefined
 }) {
+  const accountId = `example-account-${crypto.randomUUID()}`
   let state: ReturnType<typeof sessionTargetSelectorStateCreate> | undefined
   const dispose = createRoot((rootDispose) => {
     state = sessionTargetSelectorStateCreate({
-      accountId: () => `example-account-${Math.random()}`,
+      accountId: () => accountId,
       activeProjectId: () => options.activeProjectId ?? null,
       activeProjectPath: () => "/workspace/codeline",
       fetch: async (input, init) => {

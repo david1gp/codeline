@@ -41,7 +41,7 @@ test("the project selector keeps the controlled dialog mounted outside the dismi
 })
 
 test("the popover hands focus to the controlled dialog without an asynchronous open race", () => {
-  expect(popoverStateSource).toContain("triggerElement?.focus()")
+  expect(popoverStateSource).toContain("triggerElement.get()?.focus()")
   expect(popoverStateSource).toContain("options.onNewProject()")
   expect(popoverStateSource).toContain("event.preventDefault()")
   expect(stateSource).toContain("newProjectStart: () => newProjectOpen.set(true)")
@@ -50,10 +50,10 @@ test("the popover hands focus to the controlled dialog without an asynchronous o
 })
 
 test("a confirmed new project is selected once the shared registry lists it", () => {
-  expect(stateSource).toContain("pendingProjectId.set(project.id)")
+  expect(stateSource).toContain("pendingProjectId = project.id")
   const normalizedState = stateSource.replace(/\s+/g, "")
-  expect(normalizedState).toContain("!resources().projects().some((project)=>project.id===projectId)")
-  expect(stateSource).toContain("resources().projectSelect(projectId)")
+  expect(normalizedState).toContain("!projects.some((project)=>project.id===pendingProjectId)")
+  expect(stateSource).toContain("state.projectSelect(id)")
 })
 
 test("the project selector keeps shared keyboard and selection ownership", () => {

@@ -41,6 +41,7 @@
     "start": "bun run ./dist/server/index.js",
     "deploy": "bash ./ops/deploy.sh",
     "test": "bun test --conditions=browser --max-concurrency=1 --isolate --dots --bail=1 --path-ignore-patterns='**/providerRuntimeChatIntegration.test.ts' ./src ./test",
+    "test:reactivity-dev": "bun test --conditions=browser --conditions=development --max-concurrency=1 --isolate --dots --bail=1 --path-ignore-patterns='**/providerRuntimeChatIntegration.test.ts' ./src ./test",
     "test:integration": "bun test --max-concurrency=1 --dots --bail=1 ./test/providers/runtime/providerRuntimeChatIntegration.test.ts",
     "test:e2e": "bun scripts/e2eSuitesMain.ts production",
     "test:e2e:dev": "bun scripts/e2eSuitesMain.ts dev",

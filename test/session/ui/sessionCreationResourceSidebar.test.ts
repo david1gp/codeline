@@ -54,11 +54,11 @@ test("the creation sidebar wires an accessible session context resize handle to 
   expect(normalized).toContain('aria-valuemax="520"')
   expect(normalized).toContain("aria-valuenow={state.width()}")
   expect(normalized).toContain('onKeyDown={(event) => shell().resizeKeyDown("session-context", event)}')
-  expect(normalized).toContain("onPointerCancel={shell().resizeCancel}")
+  expect(normalized).toContain("onPointerCancel={(event) => shell().resizeCancel(event)}")
   expect(normalized).toContain('onPointerDown={(event) => shell().resizeStart("session-context", event)}')
-  expect(normalized).toContain("onLostPointerCapture={shell().resizeEnd}")
-  expect(normalized).toContain("onPointerMove={shell().resizeMove}")
-  expect(normalized).toContain("onPointerUp={shell().resizeEnd}")
+  expect(normalized).toContain("onLostPointerCapture={(event) => shell().resizeEnd(event)}")
+  expect(normalized).toContain("onPointerMove={(event) => shell().resizeMove(event)}")
+  expect(normalized).toContain("onPointerUp={(event) => shell().resizeEnd(event)}")
 })
 
 test("the creation sidebar applies the CSS width variable with a 320px fallback and exact stacked breakpoint", () => {
