@@ -1,6 +1,6 @@
 import { createResultError, type Result } from "@adaptive-ds/result"
 import type { Accessor } from "solid-js"
-import { createEffect, createMemo, onCleanup, untrack } from "solid-js"
+import { createEffect, createMemo, createSignal, onCleanup, untrack } from "solid-js"
 import * as v from "valibot"
 import { type AgentDetailResponse, agentDetailResponseSchema } from "../../agents/api/agentDetailResponseSchema.js"
 import type { AgentListResponse } from "../../agents/api/agentListResponseSchema.js"
@@ -203,8 +203,6 @@ export function sessionTargetSelectorStateCreate(options: SessionTargetSelectorS
   const sessionCreateStatus = signalObjectCreate<"idle" | "creating" | "error">("idle")
   const sessionCreateErrorMessage = signalObjectCreate<string | undefined>(undefined)
   const agentDetail = signalObjectCreate<AgentDetail | null>(null)
-  const agentDraft = signalObjectCreate<AgentDraft>(agentDraftEmpty())
-  const agentCreateMode = signalObjectCreate(false)
   const configurationErrorMessage = signalObjectCreate<string | null>(null)
   const models = signalObjectCreate<v.InferOutput<typeof providerApiModelsResponseSchema>["models"]>([])
   const modelsStatus = signalObjectCreate<"idle" | "loading" | "success" | "error">("idle")
@@ -360,6 +358,17 @@ export function sessionTargetSelectorStateCreate(options: SessionTargetSelectorS
   const agents = createMemo<SessionTargetAgent[]>(() =>
     (agentListQuery.data()?.agents ?? []).filter((agent) => agent.parentAgentId === null && agent.role === "primary"),
   )
+  // An empty loaded list defaults to creation; explicit choices stay editable.
+  const [agentCreateModeGet, agentCreateModeSet] = createSignal(
+    () => agentListQuery.data() !== undefined && agents().length === 0 && selectableAgents().length === 0,
+  )
+  const agentCreateMode = { get: agentCreateModeGet, set: agentCreateModeSet }
+  const [agentDraftGet, agentDraftSet] = createSignal(() => {
+    agentCreateMode.get()
+    return agentDraftEmpty()
+  })
+  const agentDraft = { get: agentDraftGet, set: agentDraftSet }
+
   const selectedAgentId = {
     get: createMemo(() => {
       const persisted = sessionDetailQuery.data()?.session.primaryAgentId
@@ -471,20 +480,6 @@ export function sessionTargetSelectorStateCreate(options: SessionTargetSelectorS
       }
 
       configurationErrorMessage.set(isError ? (error ?? "Execution agents could not be loaded.") : null)
-      const isEmpty = untrack(() => agents().length === 0 && selectableAgents().length === 0)
-      agentCreateMode.set(isEmpty)
-      if (isEmpty) agentDraft.set(agentDraftEmpty())
-    },
-  )
-
-  createEffect(
-    () => {
-      if (options.selectedSessionId() !== null || activeProjectId() === null || projectAgents() === undefined) return
-      return selectableAgents()
-    },
-    (available) => {
-      if (available === undefined || available.length === 0) return
-      if (untrack(agentCreateMode.get)) agentCreateMode.set(false)
     },
   )
 

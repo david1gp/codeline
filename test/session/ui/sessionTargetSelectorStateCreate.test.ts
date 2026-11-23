@@ -1,7 +1,7 @@
 import { flush, runWithOwner } from "solid-js"
 import { expect, mock, test } from "bun:test"
 import * as solidRuntime from "solid-js"
-import { createRoot, createSignal } from "solid-js"
+import { createRenderEffect, createRoot, createSignal } from "solid-js"
 import type { SessionProjectTarget } from "../../../src/session/ui/sessionProjectTarget.js"
 
 const { sessionTargetSelectorStateCreate } = await import("../../../src/session/ui/sessionTargetSelectorStateCreate.js")
@@ -169,6 +169,40 @@ const globalPresets = {
     },
   ],
 }
+
+test("the no-agent workspace and create form become available in the same frame", async () => {
+  const frames: Array<{ status: string; creating: boolean }> = []
+  const root = createRoot((dispose) => {
+    const state = sessionTargetSelectorStateCreate({
+      accountId: accountIdCreate(),
+      fetch: async (input, init) =>
+        String(input) === "/api/servers/example-server-local/agents"
+          ? response(representation({ agents: [] }))
+          : fetchDefaultCreate([])(input, init),
+      selectedSessionId: () => null,
+      sessionSelect: () => undefined,
+    })
+    createRenderEffect(
+      () => {
+        const configuration = state.configurationReadiness()
+        return { status: configuration.status, creating: configuration.isCreatingAgent }
+      },
+      (frame) => {
+        frames.push(frame)
+      },
+    )
+    return { dispose, state }
+  })
+  try {
+    flush()
+    await effectsSettle()
+    flush()
+    expect(frames.at(-1)).toEqual({ status: "no-agent", creating: true })
+    expect(frames).not.toContainEqual({ status: "no-agent", creating: false })
+  } finally {
+    root.dispose()
+  }
+})
 
 test("global preset prefills the execution agent and model, and a model override is sent on creation", async () => {
   const requests: Record<string, unknown>[] = []
