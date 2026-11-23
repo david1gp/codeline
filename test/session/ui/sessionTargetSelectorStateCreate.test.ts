@@ -1635,14 +1635,15 @@ test("a create that settles after disposal neither navigates nor updates state",
   expect(state?.sessionCreateStatus()).toBe("creating")
 })
 
-test("navigating to a session loads its persisted target without mutating the session", async () => {
+test("an existing session uses its persisted target without overwriting new-session choices", async () => {
   const requests: string[] = []
+  const [selectedSessionId, setSelectedSessionId] = createSignal<string | null>(null)
   let state: ReturnType<typeof sessionTargetSelectorStateCreate> | undefined
   const dispose = createRoot((rootDispose) => {
     state = sessionTargetSelectorStateCreate({
       accountId: accountIdCreate(),
       fetch: fetchDefaultCreate(requests),
-      selectedSessionId: () => "example-session-remote-1",
+      selectedSessionId,
       sessionSelect: () => undefined,
     })
     return rootDispose
@@ -1651,10 +1652,26 @@ test("navigating to a session loads its persisted target without mutating the se
   await effectsSettle()
 
   flush()
+  expect(state?.selectedServerId()).toBe("example-server-local")
+  state?.agentSelect("example-agent-local-review")
+  flush()
+  expect(state?.selectedAgentId()).toBe("example-agent-local-review")
+
+  setSelectedSessionId("example-session-remote-1")
+  flush()
+  await effectsSettle()
+  flush()
   expect(state?.selectedServerId()).toBe("example-server-remote")
   expect(state?.selectedAgentId()).toBe("example-agent-remote")
   expect(requests.filter((request) => request.startsWith("POST"))).toEqual([])
   expect(requests).toContain("GET /api/sessions/example-session-remote-1")
+
+  setSelectedSessionId(null)
+  flush()
+  await effectsSettle()
+  flush()
+  expect(state?.selectedServerId()).toBe("example-server-local")
+  expect(state?.selectedAgentId()).toBe("example-agent-local-review")
   dispose()
 })
 

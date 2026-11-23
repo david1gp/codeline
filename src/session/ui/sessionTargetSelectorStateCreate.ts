@@ -198,8 +198,8 @@ export function sessionTargetSelectorStateCreate(options: SessionTargetSelectorS
       })),
     ]
   }
-  const selectedServerId = signalObjectCreate<string | null>(null)
-  const selectedAgentId = signalObjectCreate<string | null>(null)
+  const requestedServerId = signalObjectCreate<string | null>(null)
+  const requestedAgent = signalObjectCreate<{ serverId: string | null; id: string | null } | null>(null)
   const sessionCreateStatus = signalObjectCreate<"idle" | "creating" | "error">("idle")
   const sessionCreateErrorMessage = signalObjectCreate<string | undefined>(undefined)
   const agentDetail = signalObjectCreate<AgentDetail | null>(null)
@@ -281,12 +281,12 @@ export function sessionTargetSelectorStateCreate(options: SessionTargetSelectorS
   }
   const selectedServerIdSet = (serverId: string | null) => {
     const changed = selectedServerId.get() !== serverId
-    selectedServerId.set(serverId)
+    requestedServerId.set(serverId)
     if (changed) sessionCreateTargetInvalidate()
   }
   const selectedAgentIdSet = (agentId: string | null) => {
     const changed = selectedAgentId.get() !== agentId
-    selectedAgentId.set(agentId)
+    requestedAgent.set({ serverId: selectedServerId.get(), id: agentId })
     if (changed) sessionCreateTargetInvalidate()
   }
   const alternativeAgentSelect = (agentId: string) => {
@@ -312,12 +312,36 @@ export function sessionTargetSelectorStateCreate(options: SessionTargetSelectorS
   // retained representation stays rendered while a revalidation or a failure is reported separately.
   const accountCache = httpQueryAccountCacheCreate(() => options.accountId?.() ?? null)
 
+  // Existing sessions read their own execution target, without overwriting the new-session choices.
+  const sessionDetailQuery = httpQueryStateCreate<SessionDetailResponse>({
+    cache: accountCache.cache,
+    key: () => {
+      const sessionId = options.selectedSessionId()
+      return sessionId === null ? undefined : accountCache.keyCreate(`/api/sessions/${encodeURIComponent(sessionId)}`)
+    },
+    load: async (_key, signal) =>
+      httpQueryRepresentationResolve(
+        await sessionDetailFetch(untrack(options.selectedSessionId) ?? "", { fetch: fetchImplementation, signal }),
+      ),
+  })
+
   const serverQuery = httpQueryStateCreate<ServerListResponse>({
     cache: accountCache.cache,
     key: () => accountCache.keyCreate("/api/servers"),
     load: async (_key, signal) =>
       httpQueryRepresentationResolve(await serverListFetch({ fetch: fetchImplementation, signal })),
   })
+
+  const selectedServerId = {
+    get: createMemo(() => {
+      const persisted = sessionDetailQuery.data()?.session.serverId
+      if (persisted !== undefined) return persisted
+      const requested = requestedServerId.get()
+      const servers = serverQuery.data()?.servers
+      if (servers === undefined || servers.some(({ id }) => id === requested)) return requested
+      return servers[0]?.id ?? null
+    }),
+  }
 
   const agentListQuery = httpQueryStateCreate<AgentListResponse>({
     cache: accountCache.cache,
@@ -333,6 +357,31 @@ export function sessionTargetSelectorStateCreate(options: SessionTargetSelectorS
     },
   })
 
+  const agents = createMemo<SessionTargetAgent[]>(() =>
+    (agentListQuery.data()?.agents ?? []).filter((agent) => agent.parentAgentId === null && agent.role === "primary"),
+  )
+  const selectedAgentId = {
+    get: createMemo(() => {
+      const persisted = sessionDetailQuery.data()?.session.primaryAgentId
+      if (persisted !== undefined) return persisted
+      const serverId = selectedServerId.get()
+      if (serverId === null) return null
+      const available = activeProjectId() !== null ? selectableAgents() : agents()
+      const presetAgentId = selectedPreset()?.executionAgentId
+      if (available.some(({ id }) => id === presetAgentId)) return presetAgentId ?? null
+      const requested = requestedAgent.get()
+      if (
+        requested?.serverId === serverId &&
+        (agentListQuery.data() === undefined ||
+          agents().some(({ id }) => id === requested.id) ||
+          available.some(({ id }) => id === requested.id) ||
+          agentDetail.get()?.id === requested.id)
+      )
+        return requested.id
+      const saved = savedSelections[serverId]
+      return available.find(({ id }) => id === saved)?.id ?? available[0]?.id ?? null
+    }),
+  }
   const agentDetailQuery = httpQueryStateCreate<AgentDetailResponse>({
     cache: accountCache.cache,
     key: () => {
@@ -361,9 +410,6 @@ export function sessionTargetSelectorStateCreate(options: SessionTargetSelectorS
   })
 
   const servers = createMemo<SessionTargetServer[]>(() => serverQuery.data()?.servers ?? [])
-  const agents = createMemo<SessionTargetAgent[]>(() =>
-    (agentListQuery.data()?.agents ?? []).filter((agent) => agent.parentAgentId === null && agent.role === "primary"),
-  )
   const serverStatus = createMemo<SessionTargetSelectorStatus>(() => {
     const list = serverQuery.data()?.servers
     if (list === undefined) return serverQuery.isError() ? "error" : "loading"
@@ -396,16 +442,6 @@ export function sessionTargetSelectorStateCreate(options: SessionTargetSelectorS
 
       // A retained list stays selectable while its revalidation fails; the stale data status reports it.
       configurationErrorMessage.set(isError ? (error ?? "Servers could not be loaded.") : null)
-      if (list.length === 0) {
-        untrack(() => selectedServerIdSet(null))
-        return
-      }
-      untrack(() => {
-        const current = selectedServerId.get()
-        if (current === null || !list.some((server) => server.id === current)) {
-          selectedServerIdSet(list[0]?.id ?? null)
-        }
-      })
     },
   )
 
@@ -423,10 +459,7 @@ export function sessionTargetSelectorStateCreate(options: SessionTargetSelectorS
     },
     (input) => {
       const { serverId } = input
-      if (serverId === null) {
-        untrack(() => selectedAgentIdSet(null))
-        return
-      }
+      if (serverId === null) return
 
       const { list, isError, error } = input
       if (list === undefined) {
@@ -438,43 +471,9 @@ export function sessionTargetSelectorStateCreate(options: SessionTargetSelectorS
       }
 
       configurationErrorMessage.set(isError ? (error ?? "Execution agents could not be loaded.") : null)
-      const primaryAgents = list.filter((agent) => agent.parentAgentId === null && agent.role === "primary")
-      if (primaryAgents.length === 0) {
-        const localPrimaries = untrack(selectableAgents)
-        if (localPrimaries.length > 0) {
-          untrack(() => selectedAgentIdSet(localPrimaries[0]?.id ?? null))
-          agentCreateMode.set(false)
-          return
-        }
-        untrack(() => selectedAgentIdSet(null))
-        agentCreateMode.set(true)
-        agentDraft.set(agentDraftEmpty())
-        return
-      }
-      untrack(() => {
-        const current = selectedAgentId.get()
-        const saved = savedSelections[serverId]
-        if (
-          current === null ||
-          ![...primaryAgents, ...(projectAgents()?.agents ?? [])].some((agent) => agent.id === current)
-        ) {
-          selectedAgentIdSet(
-            (saved !== undefined && primaryAgents.some((agent) => agent.id === saved) ? saved : primaryAgents[0]?.id) ??
-              null,
-          )
-        }
-        agentCreateMode.set(false)
-      })
-    },
-  )
-
-  createEffect(
-    () => [selectedPreset(), selectableAgents()] as const,
-    ([preset, available]) => {
-      if (preset === null || available.length === 0 || untrack(selectedAgentId.get) === preset.executionAgentId) return
-      if (available.some((agent) => agent.id === preset.executionAgentId)) {
-        untrack(() => selectedAgentIdSet(preset.executionAgentId))
-      }
+      const isEmpty = untrack(() => agents().length === 0 && selectableAgents().length === 0)
+      agentCreateMode.set(isEmpty)
+      if (isEmpty) agentDraft.set(agentDraftEmpty())
     },
   )
 
@@ -485,12 +484,7 @@ export function sessionTargetSelectorStateCreate(options: SessionTargetSelectorS
     },
     (available) => {
       if (available === undefined || available.length === 0) return
-      if (untrack(agentCreateMode.get)) {
-        agentCreateMode.set(false)
-      }
-      if (!available.some(({ id }) => id === untrack(selectedAgentId.get))) {
-        untrack(() => selectedAgentIdSet(available[0]?.id ?? null))
-      }
+      if (untrack(agentCreateMode.get)) agentCreateMode.set(false)
     },
   )
 
@@ -534,31 +528,10 @@ export function sessionTargetSelectorStateCreate(options: SessionTargetSelectorS
     },
   )
 
-  // The persisted target of an opened session is read through the typed session client and the
-  // shared account-scoped revision/ETag cache, so a retained shell restores the selection at once.
-  const sessionDetailQuery = httpQueryStateCreate<SessionDetailResponse>({
-    cache: accountCache.cache,
-    key: () => {
-      const sessionId = options.selectedSessionId()
-      return sessionId === null ? undefined : accountCache.keyCreate(`/api/sessions/${encodeURIComponent(sessionId)}`)
-    },
-    load: async (_key, signal) =>
-      httpQueryRepresentationResolve(
-        await sessionDetailFetch(untrack(() => options.selectedSessionId()) ?? "", {
-          fetch: fetchImplementation,
-          signal,
-        }),
-      ),
-  })
-
-  createEffect(sessionDetailQuery.data, (detail) => {
-    // A failed or pending read leaves the pending selection usable instead of clearing it.
-    if (detail === undefined || isDisposed) return
-    untrack(() => {
-      selectedServerIdSet(detail.session.serverId)
-      selectedAgentIdSet(detail.session.primaryAgentId)
-    })
-  })
+  createEffect(
+    () => `${selectedServerId.get() ?? ""}/${selectedAgentId.get() ?? ""}`,
+    () => untrack(sessionCreateTargetInvalidate),
+  )
 
   const pendingTarget = () => {
     const result = v.safeParse(agentExecutionTargetSchema, {
@@ -1110,11 +1083,11 @@ export function sessionTargetSelectorStateCreate(options: SessionTargetSelectorS
       modelOverride.set(model)
       sessionCreateTargetInvalidate()
     },
-    selectedAgentId: selectedAgentId.get,
+    selectedAgentId: () => selectedAgentId.get(),
     selectedAgentName: () =>
       selectableAgents().find((agent) => agent.id === selectedAgentId.get())?.name ?? "Local execution agent",
     selectedSessionId: options.selectedSessionId,
-    selectedServerId: selectedServerId.get,
+    selectedServerId: () => selectedServerId.get(),
     servers: () => servers(),
     serverSelect: (serverId: string) => {
       if (!servers().some((server) => server.id === serverId)) return
