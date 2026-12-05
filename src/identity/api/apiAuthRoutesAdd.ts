@@ -477,6 +477,7 @@ async function oidcCallbackHandle(
   const clientAuthentication = oidcClientAuthenticationResolve(
     provider.data.tokenEndpointAuthMethodsSupported,
     selectedProvider.clientSecret,
+    selectedProvider.name,
   )
   if (clientAuthentication === undefined) return oidcCallbackFailure(context, 503, "client_authentication")
 
@@ -683,9 +684,13 @@ function oidcCallbackStageLog(stage: OidcCallbackStage): void {
 function oidcClientAuthenticationResolve(
   supportedMethods: readonly string[] | undefined,
   clientSecret: string | undefined,
+  providerName: OidcProviderName,
 ): oauth.ClientAuth | undefined {
   const methods = new Set((supportedMethods ?? ["client_secret_basic"]).map((method) => method.toLowerCase()))
   const secret = clientSecret
+  // Authworks does not form-decode OAuth Basic credentials; use its advertised POST method instead.
+  if (secret !== undefined && providerName === "authworks" && methods.has("client_secret_post"))
+    return oauth.ClientSecretPost(secret)
   if (secret !== undefined && methods.has("client_secret_basic")) return oauth.ClientSecretBasic(secret)
   if (secret !== undefined && methods.has("client_secret_post")) return oauth.ClientSecretPost(secret)
   if (secret !== undefined && methods.has("client_secret_jwt")) return oauth.ClientSecretJwt(secret)

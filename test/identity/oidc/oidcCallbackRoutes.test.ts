@@ -66,6 +66,7 @@ const authworksMetadata: OidcProviderMetadata = {
   issuer: multiProviderConfiguration.oidcProviders.authworks.issuer,
   jwksUri: "https://authworks.codeline.test/jwks",
   tokenEndpoint: "https://authworks.codeline.test/token",
+  tokenEndpointAuthMethodsSupported: ["client_secret_basic", "client_secret_post"],
 }
 const keyPair = await crypto.subtle.generateKey(
   { hash: "SHA-256", modulusLength: 2048, name: "RSASSA-PKCS1-v1_5", publicExponent: new Uint8Array([1, 0, 1]) },
@@ -123,6 +124,7 @@ test("OIDC callback uses the exact configured path, validates the mocked token a
 test("OIDC callback selects credentials from the consumed issuer and ignores callback provider input", async () => {
   let discoveredIssuer = ""
   let tokenRequestAuthorization = ""
+  let tokenRequestBody = ""
   let storedProfile: Record<string, unknown> | undefined
   const app = callbackApp({
     configuration: multiProviderConfiguration,
@@ -142,7 +144,9 @@ test("OIDC callback selects credentials from the consumed issuer and ignores cal
     },
     providerFetch: async (input, init) => {
       if (String(input) === authworksMetadata.tokenEndpoint) {
-        tokenRequestAuthorization = new Request(input, init).headers.get("authorization") ?? ""
+        const request = new Request(input, init)
+        tokenRequestAuthorization = request.headers.get("authorization") ?? ""
+        tokenRequestBody = await request.text()
         return tokenResponse(
           await signedIdToken(
             {},
@@ -165,9 +169,10 @@ test("OIDC callback selects credentials from the consumed issuer and ignores cal
 
   expect(response.status).toBe(302)
   expect(discoveredIssuer).toBe(`${multiProviderConfiguration.oidcProviders.authworks.issuer}/`)
-  expect(Buffer.from(tokenRequestAuthorization.replace("Basic ", ""), "base64").toString()).toBe(
-    "authworks%2Dclient%2Did:authworks%2Dclient%2Dsecret",
-  )
+  expect(tokenRequestAuthorization).toBe("")
+  const tokenParameters = new URLSearchParams(tokenRequestBody)
+  expect(tokenParameters.get("client_id")).toBe(multiProviderConfiguration.oidcProviders.authworks.clientId)
+  expect(tokenParameters.get("client_secret")).toBe(multiProviderConfiguration.oidcProviders.authworks.clientSecret)
   expect(storedProfile).toMatchObject({
     issuer: `${multiProviderConfiguration.oidcProviders.authworks.issuer}/`,
     organizationExternalId: multiProviderConfiguration.oidcOrganizationId,
