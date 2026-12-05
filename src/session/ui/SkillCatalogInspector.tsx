@@ -49,7 +49,7 @@ export function SkillCatalogInspector(props: { state: SessionResourceSelectorVie
                   <p class="m-0">
                     {bundle.source} · {bundle.bundlePath} · {bundle.size} bytes
                   </p>
-                  <p class="m-0 font-mono text-[10px] break-all">{bundle.digest}</p>
+                  <p class="m-0 font-mono text-xs break-all">{bundle.digest}</p>
                   <Show when={bundle.resources.length > 0}>
                     <p class="m-0 mt-1 font-semibold text-strong">Resources</p>
                     <ul class="m-0 grid list-none gap-1 p-0">
@@ -64,7 +64,7 @@ export function SkillCatalogInspector(props: { state: SessionResourceSelectorVie
                   </Show>
                   <details class="mt-1">
                     <summary class="cursor-pointer text-accent">Show SKILL.md content</summary>
-                    <pre class="mt-1 max-h-64 overflow-auto rounded-md bg-muted p-2 text-[11px] whitespace-pre-wrap">
+                    <pre class="mt-1 max-h-64 overflow-auto rounded-md bg-muted p-2 text-xs whitespace-pre-wrap">
                       {bundle.content}
                     </pre>
                   </details>
@@ -149,7 +149,7 @@ export function SkillCatalogInspector(props: { state: SessionResourceSelectorVie
                 <span>
                   {snapshot.source} · scope {snapshot.scope} · {snapshot.size} bytes
                 </span>
-                <span class="font-mono text-[10px] break-all">{snapshot.digest}</span>
+                <span class="font-mono text-xs break-all">{snapshot.digest}</span>
               </p>
             )}
           </For>

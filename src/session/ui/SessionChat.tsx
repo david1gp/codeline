@@ -46,7 +46,7 @@ export function SessionChat(props: {
               {(queued, index) => (
                 <li class="flex min-w-0 items-center gap-2">
                   <div class="min-w-0 flex-1 truncate rounded-xl border border-line bg-surface px-3 py-2 text-sm leading-relaxed text-faint">
-                    <span class="mr-2 text-[11px] text-placeholder">Queued {index() + 1}</span>
+                    <span class="mr-2 text-xs text-placeholder">Queued {index() + 1}</span>
                     {queued.content.slice(0, 160)}
                   </div>
                   <button
@@ -79,13 +79,13 @@ export function SessionChat(props: {
               {(message) => (
                 <li class={["flex min-w-0 flex-col", { "items-end": message.role === "user" }]}>
                   <Show when={message.role !== "user"}>
-                    <span class="mb-1 text-[11px] text-faint">Assistant</span>
+                    <span class="mb-1 text-xs text-faint">Assistant</span>
                   </Show>
                   <Show when={(message.activities?.length ?? 0) > 0}>
                     <ul class="my-1 grid list-none gap-1 p-0" aria-label="Response activity">
                       <For each={message.activities ?? []}>
                         {(activity) => (
-                          <li class="text-[11px] text-faint">
+                          <li class="text-xs text-faint">
                             <span class="text-accent">{activity.kind}</span>
                             <span> · {activity.label}</span>
                             <Show when={activity.status}>{(status) => <span> · {status()}</span>}</Show>
@@ -126,7 +126,7 @@ export function SessionChat(props: {
           <ul class="m-0 grid list-none gap-1 p-0" aria-label="Run failures">
             <For each={props.state.failures()}>
               {(failure) => (
-                <li class="text-[11px] text-danger" role="alert">
+                <li class="text-xs text-danger" role="alert">
                   {failure.code} · {failure.message}
                 </li>
               )}
@@ -182,7 +182,7 @@ export function SessionChat(props: {
               onKeyDown={(event) => props.state.keyDownHandle(event)}
             />
             <button
-              class="flex shrink-0 cursor-pointer items-center gap-1.5 self-end rounded-lg border-none bg-accent px-3.5 py-1.5 text-[13px] font-semibold text-accent-contrast disabled:cursor-not-allowed disabled:bg-disabled-surface disabled:text-disabled"
+              class="flex shrink-0 cursor-pointer items-center gap-1.5 self-end rounded-lg border-none bg-accent px-3.5 py-1.5 text-sm font-semibold text-accent-contrast disabled:cursor-not-allowed disabled:bg-disabled-surface disabled:text-disabled"
               type="submit"
               disabled={!props.state.canSubmit()}
             >
@@ -190,7 +190,7 @@ export function SessionChat(props: {
             </button>
             <Show when={props.state.isBusy()}>
               <button
-                class="flex shrink-0 cursor-pointer items-center gap-1.5 self-end rounded-lg border border-accent-border bg-accent-soft px-3.5 py-1.5 text-[13px] font-semibold text-accent disabled:cursor-not-allowed"
+                class="flex shrink-0 cursor-pointer items-center gap-1.5 self-end rounded-lg border border-accent-border bg-accent-soft px-3.5 py-1.5 text-sm font-semibold text-accent disabled:cursor-not-allowed"
                 type="button"
                 title={
                   props.state.isStopping()
@@ -204,7 +204,7 @@ export function SessionChat(props: {
             </Show>
           </div>
 
-          <div class="flex flex-wrap items-center gap-2 text-[11px] text-faint">
+          <div class="flex flex-wrap items-center gap-2 text-xs text-faint">
             <Show when={props.sessionTarget}>
               {(sessionTarget) => <SessionTargetSelector state={sessionTarget()} />}
             </Show>

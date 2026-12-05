@@ -20,7 +20,7 @@ export function SessionSemanticHistory(props: { state: SelectedSessionView }) {
               <span class="size-2 rounded-full bg-accent" aria-hidden="true" />
               <p
                 id="latest-agent-answer-heading"
-                class="m-0 text-[11px] font-semibold tracking-[0.12em] text-faint uppercase"
+                class="m-0 text-xs font-semibold tracking-[0.12em] text-faint uppercase"
               >
                 Response
               </p>
@@ -39,8 +39,8 @@ export function SessionSemanticHistory(props: { state: SelectedSessionView }) {
             aria-label="Waiting for input"
             role="status"
           >
-            <p class="m-0 text-[11px] font-semibold tracking-[0.12em] uppercase">Waiting for input</p>
-            <p class="mt-1 mb-0 whitespace-pre-wrap break-words text-[13px]">{input.prompt}</p>
+            <p class="m-0 text-xs font-semibold tracking-[0.12em] uppercase">Waiting for input</p>
+            <p class="mt-1 mb-0 whitespace-pre-wrap break-words text-sm">{input.prompt}</p>
           </section>
         )}
       </Show>
@@ -50,13 +50,10 @@ export function SessionSemanticHistory(props: { state: SelectedSessionView }) {
         aria-labelledby="recent-session-steps-heading"
       >
         <div class="mb-3 flex items-center justify-between gap-2 border-line-subtle border-b pb-3">
-          <p
-            id="recent-session-steps-heading"
-            class="m-0 text-[11px] font-semibold tracking-[0.14em] text-faint uppercase"
-          >
+          <p id="recent-session-steps-heading" class="m-0 text-xs font-semibold tracking-[0.14em] text-faint uppercase">
             Activity
           </p>
-          <span class="rounded-full bg-surface-sunken px-2 py-1 text-[10px] font-medium text-faint">
+          <span class="rounded-full bg-surface-sunken px-2 py-1 text-xs font-medium text-faint">
             {props.state.semanticSteps().length} steps
           </span>
         </div>
@@ -80,14 +77,14 @@ export function SessionSemanticHistory(props: { state: SelectedSessionView }) {
                     Load older activity
                   </Button>
                   <Show when={props.state.isOlderHistoryLoading()}>
-                    <span class="text-[12px] text-faint" role="status">
+                    <span class="text-xs text-faint" role="status">
                       Loading older activity...
                     </span>
                   </Show>
                 </>
               }
             >
-              <div class="flex items-center gap-2 text-[12px] text-danger" role="alert">
+              <div class="flex items-center gap-2 text-xs text-danger" role="alert">
                 <span>Older activity could not be loaded.</span>
                 <Button variant="outline" onClick={props.state.retryOlderHistory}>
                   Retry
@@ -100,7 +97,7 @@ export function SessionSemanticHistory(props: { state: SelectedSessionView }) {
         <Show
           when={props.state.semanticSteps().length > 0}
           fallback={
-            <p class="m-0 py-5 text-center text-[13px] text-faint" role="status">
+            <p class="m-0 py-5 text-center text-sm text-faint" role="status">
               No recent activity yet.
             </p>
           }

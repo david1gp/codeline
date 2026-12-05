@@ -18,7 +18,7 @@ export function ApplicationRoot(props: { children?: JSX.Element }) {
       <Switch>
         <Match when={session.status() === "loading"}>
           <main class="grid min-h-screen place-items-center px-6 py-12" aria-busy="true">
-            <p class="text-[13px] text-[var(--muted-foreground)]" role="status">
+            <p class="text-sm text-[var(--muted-foreground)]" role="status">
               {isPending(session.status) ? "Opening your workspace…" : "Checking your session…"}
             </p>
           </main>
@@ -31,11 +31,11 @@ export function ApplicationRoot(props: { children?: JSX.Element }) {
           <main class="grid min-h-screen place-items-center px-6 py-12">
             <div class="max-w-sm text-center" role="alert">
               <h1 class="font-semibold text-[var(--foreground)] text-lg">Session check failed</h1>
-              <p class="mt-2 text-[13px] text-[var(--muted-foreground)]">
+              <p class="mt-2 text-sm text-[var(--muted-foreground)]">
                 Codeline could not confirm your session. Check your connection and try again.
               </p>
               <button
-                class="mt-6 rounded-lg border border-[var(--border)] px-4 py-2 text-[13px]"
+                class="mt-6 rounded-lg border border-[var(--border)] px-4 py-2 text-sm"
                 type="button"
                 onClick={session.retry}
               >

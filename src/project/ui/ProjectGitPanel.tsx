@@ -11,7 +11,7 @@ export function ProjectGitPanel(props: { state: ProjectGitPanelView }) {
           <h2 id="project-git-heading" class="m-0 text-sm font-semibold text-strong">
             Project Git
           </h2>
-          <p class="m-0 mt-1 text-[11px] text-faint">Local branches in this project repository only.</p>
+          <p class="m-0 mt-1 text-xs text-faint">Local branches in this project repository only.</p>
         </div>
         <Show when={state.status()?.branch} fallback={<span class="text-xs text-faint">Detached HEAD</span>}>
           {(branch) => <code class="rounded bg-surface-raised px-2 py-1 text-xs text-accent">{branch()}</code>}
@@ -60,7 +60,7 @@ export function ProjectGitPanel(props: { state: ProjectGitPanelView }) {
                   <For each={state.status()?.files}>
                     {(file) => (
                       <li class="flex min-w-0 items-center gap-2">
-                        <span class="w-16 shrink-0 text-[10px] uppercase text-danger">{file.status}</span>
+                        <span class="w-16 shrink-0 text-xs uppercase text-danger">{file.status}</span>
                         <code class="min-w-0 truncate text-subtle" title={file.path}>
                           {file.path}
                         </code>
@@ -73,7 +73,7 @@ export function ProjectGitPanel(props: { state: ProjectGitPanelView }) {
 
             <div class="min-w-0">
               <h3 class="m-0 text-xs font-semibold uppercase tracking-wide text-faint">Local branches</h3>
-              <p class="my-2 text-[11px] text-faint" id="branch-switch-constraint">
+              <p class="my-2 text-xs text-faint" id="branch-switch-constraint">
                 Switching is available only when the working tree is clean. Rename and delete do not discard file
                 changes.
               </p>
@@ -89,10 +89,10 @@ export function ProjectGitPanel(props: { state: ProjectGitPanelView }) {
                               {branch.name}
                             </code>
                             <Show when={branch.isCurrent}>
-                              <span class="text-[10px] uppercase text-success">Current</span>
+                              <span class="text-xs uppercase text-success">Current</span>
                             </Show>
                             <button
-                              class="rounded border border-line px-2 py-1 text-[11px] text-accent disabled:cursor-not-allowed disabled:opacity-40"
+                              class="rounded border border-line px-2 py-1 text-xs text-accent disabled:cursor-not-allowed disabled:opacity-40"
                               type="button"
                               disabled={
                                 branch.isCurrent ||
@@ -105,14 +105,14 @@ export function ProjectGitPanel(props: { state: ProjectGitPanelView }) {
                               Switch
                             </button>
                             <button
-                              class="px-1 text-[11px] text-subtle hover:text-accent"
+                              class="px-1 text-xs text-subtle hover:text-accent"
                               type="button"
                               onClick={() => state.renameOpen(branch.name)}
                             >
                               Rename
                             </button>
                             <button
-                              class="px-1 text-[11px] text-danger disabled:opacity-40"
+                              class="px-1 text-xs text-danger disabled:opacity-40"
                               type="button"
                               disabled={branch.isCurrent}
                               onClick={() => state.branchDelete(branch.name)}
@@ -134,10 +134,10 @@ export function ProjectGitPanel(props: { state: ProjectGitPanelView }) {
                             required
                             autofocus
                           />
-                          <button class="text-[11px] text-accent" type="submit">
+                          <button class="text-xs text-accent" type="submit">
                             Save
                           </button>
-                          <button class="text-[11px] text-faint" type="button" onClick={state.renameCancel}>
+                          <button class="text-xs text-faint" type="button" onClick={state.renameCancel}>
                             Cancel
                           </button>
                         </form>

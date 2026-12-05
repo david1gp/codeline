@@ -48,7 +48,7 @@
   align-items: center;
   gap: 5px;
   padding: 0 16px;
-  font-size: 14px;
+  font-size: var(--text-sm);
   font-weight: 600;
   letter-spacing: -0.025em;
 }
@@ -61,7 +61,7 @@
   border-radius: 6px;
   background: var(--foreground);
   color: var(--background);
-  font-size: 12px;
+  font-size: var(--text-xs);
 }
 
 .sessions-workspace-brand-suffix {
@@ -82,7 +82,7 @@
   background: var(--t3-canvas);
   padding: 0 10px;
   text-align: left;
-  font-size: 13px;
+  font-size: var(--text-sm);
   cursor: pointer;
 }
 .sessions-workspace-sidebar-actions button:hover {
@@ -91,7 +91,7 @@
 .sessions-workspace-sidebar-label {
   padding: 15px 16px 4px;
   color: var(--t3-muted);
-  font-size: 11px;
+  font-size: var(--text-xs);
   font-weight: 600;
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -102,7 +102,7 @@
   gap: 8px;
   padding: 14px 14px 8px;
   color: var(--t3-muted);
-  font-size: 11px;
+  font-size: var(--text-xs);
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.04em;
@@ -112,7 +112,7 @@
   align-items: center;
   gap: 7px;
   color: var(--foreground);
-  font-size: 11px;
+  font-size: var(--text-xs);
   font-weight: 400;
   text-transform: none;
   letter-spacing: normal;
@@ -164,7 +164,7 @@
   cursor: pointer;
   padding: 5px 2px;
   color: var(--foreground);
-  font-size: 12px;
+  font-size: var(--text-xs);
 }
 .sessions-workspace-thread-title {
   min-width: 0;
@@ -177,7 +177,7 @@
   text-overflow: ellipsis;
   white-space: nowrap;
   color: var(--t3-muted);
-  font-size: 10px;
+  font-size: var(--text-xs);
 }
 .sessions-workspace-drag {
   flex: none;
@@ -203,7 +203,7 @@
   padding: 9px 7px;
   text-align: left;
   color: var(--foreground);
-  font-size: 12px;
+  font-size: var(--text-xs);
   cursor: pointer;
 }
 .sessions-workspace-group-row {
@@ -230,7 +230,7 @@
 .sessions-workspace-list-message {
   padding: 12px 6px;
   color: var(--t3-muted);
-  font-size: 12px;
+  font-size: var(--text-xs);
 }
 .sessions-workspace-load-more {
   display: block;
@@ -238,7 +238,7 @@
   border: 0;
   background: transparent;
   color: var(--accent);
-  font-size: 12px;
+  font-size: var(--text-xs);
   cursor: pointer;
 }
 .sessions-workspace-close {
@@ -246,7 +246,7 @@
   border: 0;
   background: transparent;
   color: var(--t3-muted);
-  font-size: 12px;
+  font-size: var(--text-xs);
   cursor: pointer;
 }
 .sessions-workspace :is(button, input):focus-visible {
@@ -280,7 +280,7 @@
   gap: 12px;
   border-bottom: 1px solid var(--t3-line);
   padding: 0 20px;
-  font-size: 13px;
+  font-size: var(--text-sm);
 }
 .sessions-workspace-topbar-title {
   min-width: 0;
@@ -300,7 +300,7 @@
   background: transparent;
   padding: 7px 9px;
   color: var(--t3-muted);
-  font-size: 12px;
+  font-size: var(--text-xs);
   cursor: pointer;
 }
 .sessions-workspace-files-button:hover,

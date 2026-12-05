@@ -6,9 +6,9 @@ import { applicationIcon } from "../../ui/applicationIcon.js"
 import { sessionCreationContextPopoverStateCreate } from "./sessionCreationContextPopoverStateCreate.js"
 import type { SessionResourceSelectorView } from "./sessionResourceSelectorView.js"
 
-const labelClass = "m-0 text-[11px] font-semibold tracking-[0.08em] text-faint uppercase"
-const metaClass = "m-0 text-[11px] text-faint"
-const pathClass = "m-0 break-all font-mono text-[11px] text-faint"
+const labelClass = "m-0 text-xs font-semibold tracking-[0.08em] text-faint uppercase"
+const metaClass = "m-0 text-xs text-faint"
+const pathClass = "m-0 break-all font-mono text-xs text-faint"
 const editorClass = "!min-h-[120px] !rounded-md !border-line !bg-surface !px-2 !py-1.5 !font-mono !text-xs"
 
 export function SessionCreationContextPopover(props: { idPrefix?: string; state: SessionResourceSelectorView }) {

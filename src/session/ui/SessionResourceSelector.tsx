@@ -8,7 +8,7 @@ import { SkillCatalogInspector } from "./SkillCatalogInspector.js"
 import type { SessionResourceSelectorView } from "./sessionResourceSelectorView.js"
 
 const panelClass = "grid gap-3 rounded-xl border border-line bg-surface-raised p-4"
-const captionClass = "m-0 text-[11px] font-semibold tracking-[0.14em] text-accent uppercase"
+const captionClass = "m-0 text-xs font-semibold tracking-[0.14em] text-accent uppercase"
 
 export function SessionResourceSelector(props: { idPrefix?: string; state: SessionResourceSelectorView }) {
   const prefix = () => props.idPrefix ?? "session-resources"
@@ -82,7 +82,7 @@ export function SessionResourceSelector(props: { idPrefix?: string; state: Sessi
                   name
                 }
               />
-              <span class="text-[11px] font-normal">
+              <span class="text-xs font-normal">
                 {props.state.presetName() === "all"
                   ? "All discovered skills are included."
                   : props.state.presetSource() === "override"
@@ -95,7 +95,7 @@ export function SessionResourceSelector(props: { idPrefix?: string; state: Sessi
               <div class="flex items-baseline justify-between gap-2">
                 <p class="m-0 text-xs font-semibold text-faint">Skill folders</p>
                 <Show when={props.state.presetName() === "all"}>
-                  <span class="text-[11px] text-faint">All discovered skills are included.</span>
+                  <span class="text-xs text-faint">All discovered skills are included.</span>
                 </Show>
               </div>
               <Show
@@ -166,7 +166,7 @@ export function SessionResourceSelector(props: { idPrefix?: string; state: Sessi
                   </For>
                 </ul>
               </Show>
-              <p class="m-0 text-[11px] text-faint" role="status">
+              <p class="m-0 text-xs text-faint" role="status">
                 {props.state.activeSkills().length} active skills · about{" "}
                 {props.state.descriptionCatalog().estimatedTokens} tokens of catalog context (estimate)
               </p>

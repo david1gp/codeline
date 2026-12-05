@@ -12,7 +12,7 @@ export function DemoCatalogShell(props: { state: ReturnType<typeof demoAppStateC
     <main class="h-dvh overflow-hidden bg-surface-sunken text-foreground [font-family:Inter,ui-sans-serif,system-ui,sans-serif]">
       <header class="flex h-12 items-center gap-3 border-line border-b bg-surface px-4 min-[761px]:hidden">
         <a class="flex items-center gap-2 text-sm font-semibold no-underline" href={urlDemo()}>
-          <span class="grid size-6 place-items-center rounded-md bg-accent font-mono text-[11px] text-accent-contrast">
+          <span class="grid size-6 place-items-center rounded-md bg-accent font-mono text-xs text-accent-contrast">
             C/
           </span>
           Demo catalog
@@ -42,7 +42,7 @@ export function DemoCatalogShell(props: { state: ReturnType<typeof demoAppStateC
             class="flex h-14 items-center gap-2 border-line border-b px-4 text-sm font-semibold no-underline"
             href={urlDemo()}
           >
-            <span class="grid size-7 place-items-center rounded-md bg-accent font-mono text-[11px] text-accent-contrast">
+            <span class="grid size-7 place-items-center rounded-md bg-accent font-mono text-xs text-accent-contrast">
               C/
             </span>
             Demo catalog
@@ -52,7 +52,7 @@ export function DemoCatalogShell(props: { state: ReturnType<typeof demoAppStateC
               {(section) => (
                 <section class="mb-5">
                   <a
-                    class="mb-1 block px-2 font-mono text-[10px] tracking-[0.1em] text-faint uppercase no-underline"
+                    class="mb-1 block px-2 font-mono text-xs tracking-[0.1em] text-faint uppercase no-underline"
                     href={urlDemoSection(section.slug)}
                   >
                     {section.label} · {section.items.length}
@@ -79,7 +79,7 @@ export function DemoCatalogShell(props: { state: ReturnType<typeof demoAppStateC
               )}
             </For>
           </nav>
-          <p class="m-0 border-line border-t px-4 py-3 font-mono text-[9px] tracking-[0.08em] text-faint uppercase">
+          <p class="m-0 border-line border-t px-4 py-3 font-mono text-xs tracking-[0.08em] text-faint uppercase">
             Fixtures only · no providers
           </p>
         </aside>
@@ -119,7 +119,7 @@ export function DemoCatalogShell(props: { state: ReturnType<typeof demoAppStateC
                     </a>
                     <span class="text-placeholder">/</span>
                     <strong class="text-xs">{configuration().label}</strong>
-                    <span class="ml-auto font-mono text-[9px] tracking-[0.08em] text-faint uppercase">
+                    <span class="ml-auto font-mono text-xs tracking-[0.08em] text-faint uppercase">
                       Local fixture editor
                     </span>
                   </div>
@@ -144,7 +144,7 @@ export function DemoCatalogShell(props: { state: ReturnType<typeof demoAppStateC
                           <button
                             type="button"
                             class={[
-                              "rounded-md border border-line px-2 py-1 font-mono text-[10px] text-faint uppercase",
+                              "rounded-md border border-line px-2 py-1 font-mono text-xs text-faint uppercase",
                               {
                                 "border-accent bg-accent-soft text-accent": props.state.variant() === variant,
                               },
@@ -173,7 +173,7 @@ export function DemoCatalogShell(props: { state: ReturnType<typeof demoAppStateC
                     </a>
                     <span class="text-placeholder">/</span>
                     <strong class="text-xs">{scenario().label}</strong>
-                    <span class="ml-auto font-mono text-[9px] tracking-[0.08em] text-faint uppercase">
+                    <span class="ml-auto font-mono text-xs tracking-[0.08em] text-faint uppercase">
                       Screen scenario
                     </span>
                   </div>

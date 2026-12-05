@@ -96,7 +96,7 @@ export function App(props: {
                     aria-controls={item.controls}
                     aria-expanded={item.expanded === undefined ? undefined : item.expanded() ? "true" : "false"}
                     class={[
-                      "flex items-center gap-2 rounded-md px-[11px] text-[13px] no-underline transition-colors duration-150 hover:bg-[var(--surface-hover)] hover:text-[var(--foreground)]",
+                      "flex items-center gap-2 rounded-md px-[11px] text-sm no-underline transition-colors duration-150 hover:bg-[var(--surface-hover)] hover:text-[var(--foreground)]",
                       {
                         "bg-[var(--surface-hover)] text-[var(--foreground)]": item.isActive(),
                         "text-[var(--muted-foreground)]": !item.isActive(),

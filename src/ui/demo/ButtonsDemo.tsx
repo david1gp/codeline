@@ -67,7 +67,7 @@ export function ButtonsDemo() {
         <Button variant="none" class="p-0 text-accent">
           Retry
         </Button>
-        <Button variant="none" class="px-2 py-1 text-[11px] text-accent">
+        <Button variant="none" class="px-2 py-1 text-xs text-accent">
           Load more
         </Button>
         <Button variant="none" class="rounded-md border border-line px-2 py-1 text-xs text-subtle">
@@ -84,18 +84,18 @@ export function ButtonsDemo() {
         </Button>
         <Button
           variant="none"
-          class={["rounded px-2! py-1! text-[10px] text-faint", { "bg-line text-strong": true }]}
+          class={["rounded px-2! py-1! text-xs text-faint", { "bg-line text-strong": true }]}
           aria-pressed="true"
         >
           Preview
         </Button>
         <Button
           variant="none"
-          class="min-h-11 rounded-lg border border-danger-border px-2 py-0 text-[10px] font-semibold text-danger"
+          class="min-h-11 rounded-lg border border-danger-border px-2 py-0 text-xs font-semibold text-danger"
         >
           Retry loading agents
         </Button>
-        <Button variant="ghost" class="h-8 rounded-lg px-2.5 py-0 text-[11px] text-faint">
+        <Button variant="ghost" class="h-8 rounded-lg px-2.5 py-0 text-xs text-faint">
           ＋ Context
         </Button>
         <Button

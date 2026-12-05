@@ -74,7 +74,7 @@ export function SelectedSession(props: {
           </Match>
           <Match when={props.state.isSessionError()}>
             <div
-              class="flex flex-1 flex-col items-center justify-center gap-2 px-4 text-center text-[13px] text-danger"
+              class="flex flex-1 flex-col items-center justify-center gap-2 px-4 text-center text-sm text-danger"
               role="alert"
             >
               <p class="m-0">Selected conversation is unavailable.</p>
@@ -88,7 +88,7 @@ export function SelectedSession(props: {
             </div>
           </Match>
           <Match when={props.state.isSessionLoading() && !props.state.session()}>
-            <div class="flex flex-1 items-center justify-center text-[13px] text-faint" role="status">
+            <div class="flex flex-1 items-center justify-center text-sm text-faint" role="status">
               Loading conversation...
             </div>
           </Match>
@@ -153,7 +153,7 @@ export function SelectedSession(props: {
                   </Show>
 
                   <Show when={props.state.isMessagesRefreshing()}>
-                    <span class="mt-3 block py-2 text-[13px] text-faint" role="status">
+                    <span class="mt-3 block py-2 text-sm text-faint" role="status">
                       Updating messages...
                     </span>
                   </Show>

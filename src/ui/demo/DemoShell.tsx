@@ -33,9 +33,9 @@ export function DemoShell(props: {
           <div class="border-line border-b p-3">
             <div class="flex items-center justify-between gap-3">
               <strong class="font-mono text-sm tracking-[-0.02em]">Sessions</strong>
-              <span class="rounded-md border border-line bg-surface px-2 py-1 text-[10px] text-faint">+ New</span>
+              <span class="rounded-md border border-line bg-surface px-2 py-1 text-xs text-faint">+ New</span>
             </div>
-            <div class="mt-3 truncate rounded-md border border-line bg-surface px-2.5 py-2 font-mono text-[10px] text-faint">
+            <div class="mt-3 truncate rounded-md border border-line bg-surface px-2.5 py-2 font-mono text-xs text-faint">
               ~/adaptive/codeline
             </div>
           </div>
@@ -59,12 +59,12 @@ export function DemoShell(props: {
                     ]}
                   />
                   <span class="min-w-0 flex-1 truncate text-xs font-medium">{session.label}</span>
-                  <span class="font-mono text-[9px] text-faint">{session.meta}</span>
+                  <span class="font-mono text-xs text-faint">{session.meta}</span>
                 </div>
               )}
             </For>
           </section>
-          <div class="flex justify-between border-line border-t px-3 py-2 font-mono text-[10px] text-faint max-[720px]:hidden">
+          <div class="flex justify-between border-line border-t px-3 py-2 font-mono text-xs text-faint max-[720px]:hidden">
             <span>Models</span>
             <span>Skills</span>
             <span>Config</span>
@@ -90,7 +90,7 @@ export function DemoShell(props: {
                 fallback={
                   <div class="flex min-h-[300px] flex-col items-center justify-center text-center">
                     <span class="mb-3 font-mono text-4xl font-bold text-accent">C/</span>
-                    <p class="mb-2 font-mono text-[10px] tracking-[0.14em] text-accent uppercase">
+                    <p class="mb-2 font-mono text-xs tracking-[0.14em] text-accent uppercase">
                       {props.fixture.eyebrow}
                     </p>
                     <h2 class="m-0 max-w-lg text-2xl font-semibold tracking-[-0.035em]">{props.fixture.heading}</h2>
@@ -100,18 +100,18 @@ export function DemoShell(props: {
                   </div>
                 }
               >
-                <p class="mb-7 font-mono text-[10px] tracking-[0.1em] text-faint uppercase">{props.fixture.eyebrow}</p>
+                <p class="mb-7 font-mono text-xs tracking-[0.1em] text-faint uppercase">{props.fixture.eyebrow}</p>
                 <Show when={props.fixture.history}>
                   {(history) => (
-                    <div class="mb-6 flex items-center gap-3 text-[11px] text-faint">
+                    <div class="mb-6 flex items-center gap-3 text-xs text-faint">
                       <span class="h-px flex-1 bg-line" />
                       <button
                         type="button"
-                        class="rounded-full border border-line bg-surface px-3 py-1.5 text-[11px] text-faint"
+                        class="rounded-full border border-line bg-surface px-3 py-1.5 text-xs text-faint"
                       >
                         ↑ {history().label}
                       </button>
-                      <span class="font-mono text-[9px]">{history().hiddenCount} hidden</span>
+                      <span class="font-mono text-xs">{history().hiddenCount} hidden</span>
                       <span class="h-px flex-1 bg-line" />
                     </div>
                   )}
@@ -146,7 +146,7 @@ export function DemoShell(props: {
             <Show when={props.fixture.composer.retry}>
               <div
                 role="status"
-                class="mx-auto mb-2 max-w-[760px] rounded-md border border-warning-border bg-warning-soft px-3 py-2 font-mono text-[10px] text-warning"
+                class="mx-auto mb-2 max-w-[760px] rounded-md border border-warning-border bg-warning-soft px-3 py-2 font-mono text-xs text-warning"
               >
                 {props.fixture.composer.retry}
               </div>
@@ -156,8 +156,8 @@ export function DemoShell(props: {
                 <div class="mx-auto mb-2 max-w-[760px] overflow-hidden rounded-md border border-line bg-surface-sunken">
                   <For each={queued()}>
                     {(item) => (
-                      <div class="flex min-w-0 items-center gap-2 border-line-subtle border-b px-3 py-1.5 text-[11px] last:border-b-0">
-                        <span class="shrink-0 rounded-full border border-accent-border px-2 py-0.5 font-mono text-[9px] text-accent">
+                      <div class="flex min-w-0 items-center gap-2 border-line-subtle border-b px-3 py-1.5 text-xs last:border-b-0">
+                        <span class="shrink-0 rounded-full border border-accent-border px-2 py-0.5 font-mono text-xs text-accent">
                           {item.kind}
                         </span>
                         <span class="truncate text-faint">{item.text}</span>
@@ -170,7 +170,7 @@ export function DemoShell(props: {
             </Show>
             <div class="mx-auto max-w-[760px] rounded-xl border border-line-strong bg-surface p-3 shadow-[0_8px_30px_var(--shadow-color)]">
               <span class="text-sm text-faint">{props.fixture.composer.placeholder}</span>
-              <div class="mt-5 flex items-center gap-2 font-mono text-[10px] text-faint">
+              <div class="mt-5 flex items-center gap-2 font-mono text-xs text-faint">
                 <span class="rounded-md bg-surface-hover px-2 py-1">deterministic</span>
                 <span class="min-w-0 truncate max-[720px]:hidden">{props.fixture.composer.status}</span>
                 <span
@@ -199,7 +199,7 @@ export function DemoShell(props: {
               <>
                 <div class="flex h-[42px] items-center justify-between border-line border-b px-3 text-xs">
                   <strong>Files</strong>
-                  <span class="font-mono text-[10px] text-faint">main</span>
+                  <span class="font-mono text-xs text-faint">main</span>
                 </div>
                 <div class="border-line border-b p-2">
                   <For each={props.fixture.files}>
@@ -211,12 +211,12 @@ export function DemoShell(props: {
                         ]}
                         style={{ "padding-left": `${8 + file.depth * 14}px` }}
                       >
-                        <span class="font-mono text-[10px] text-faint">{file.kind === "directory" ? "v" : "."}</span>
+                        <span class="font-mono text-xs text-faint">{file.kind === "directory" ? "v" : "."}</span>
                         <span class="min-w-0 flex-1 truncate">{file.label}</span>
                         <Show when={file.status}>
                           <span
                             class={[
-                              "font-mono text-[10px]",
+                              "font-mono text-xs",
                               {
                                 "text-success": file.status === "added",
                                 "text-warning": file.status === "modified",
@@ -230,12 +230,12 @@ export function DemoShell(props: {
                     )}
                   </For>
                 </div>
-                <div class="min-h-0 flex-1 overflow-auto bg-code-preview p-4 font-mono text-[11px] leading-6 text-code-preview-foreground">
+                <div class="min-h-0 flex-1 overflow-auto bg-code-preview p-4 font-mono text-xs leading-6 text-code-preview-foreground">
                   <Show
                     when={props.fixture.activeFile}
                     fallback={<p class="m-0 text-code-preview-muted">Select a populated scenario to preview a file.</p>}
                   >
-                    <div class="mb-3 flex items-center justify-between text-[10px] text-code-preview-muted">
+                    <div class="mb-3 flex items-center justify-between text-xs text-code-preview-muted">
                       <span>{props.fixture.activeFile}</span>
                       <span>TSX</span>
                     </div>

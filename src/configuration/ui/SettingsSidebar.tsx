@@ -29,7 +29,7 @@ export function SettingsSidebar(props: { activeSection: SettingsSection }) {
         <For each={groups}>
           {(group) => (
             <section class="min-w-fit">
-              <h2 class="m-0 px-2 py-1 font-mono text-[10px] tracking-[0.1em] text-faint uppercase">{group.label}</h2>
+              <h2 class="m-0 px-2 py-1 font-mono text-xs tracking-[0.1em] text-faint uppercase">{group.label}</h2>
               <nav class="grid gap-1 max-[760px]:flex" aria-label={`${group.label} settings`}>
                 <For each={group.items}>
                   {(item) => (

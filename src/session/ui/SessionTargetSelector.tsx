@@ -4,7 +4,7 @@ import type { SessionTargetSelectorState } from "./sessionTargetSelectorStateCre
 
 const selectClass =
   "h-8 max-w-[220px] min-w-0 cursor-pointer appearance-none truncate rounded-[9px] border-none bg-transparent px-2 text-xs text-faint hover:bg-surface-hover hover:text-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed"
-const retryClass = "min-h-11 rounded-lg border border-danger-border px-2 py-0 text-[10px] font-semibold text-danger"
+const retryClass = "min-h-11 rounded-lg border border-danger-border px-2 py-0 text-xs font-semibold text-danger"
 const groupClass = "flex items-center gap-[9px]"
 
 export function SessionTargetSelector(props: { state: SessionTargetSelectorState }) {

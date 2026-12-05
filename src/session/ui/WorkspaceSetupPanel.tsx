@@ -13,7 +13,7 @@ export function WorkspaceSetupPanel(props: { configuration: SessionTargetConfigu
         aria-labelledby="workspace-setup-heading"
       >
         <div class="absolute inset-x-0 top-0 h-1 bg-accent" aria-hidden="true" />
-        <p class="m-0 font-mono text-[10px] font-semibold tracking-[0.14em] text-accent uppercase">Workspace setup</p>
+        <p class="m-0 font-mono text-xs font-semibold tracking-[0.14em] text-accent uppercase">Workspace setup</p>
 
         <Switch>
           <Match when={props.configuration.status === "loading"}>

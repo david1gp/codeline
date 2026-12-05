@@ -3,7 +3,7 @@ import { Badge } from "#ui/static/badge/Badge.jsx"
 import { SessionStreamEntryList } from "./SessionStreamEntryList.js"
 import type { SelectedSessionView } from "./selectedSessionView.js"
 
-const badgeCompactClass = "shrink-0 border-line-subtle px-1.5 py-0 text-[10px]"
+const badgeCompactClass = "shrink-0 border-line-subtle px-1.5 py-0 text-xs"
 
 /**
  * Alternative session presentation: every finalized message followed by the
@@ -14,11 +14,11 @@ export function SessionStreamView(props: { state: SelectedSessionView }) {
   return (
     <div class="grid gap-5">
       <section aria-label="Execution stream">
-        <p class="m-0 mb-2 text-[11px] font-semibold tracking-[0.14em] text-faint uppercase">Stream</p>
+        <p class="m-0 mb-2 text-xs font-semibold tracking-[0.14em] text-faint uppercase">Stream</p>
         <Show
           when={props.state.streamGroups().length > 0}
           fallback={
-            <p class="m-0 text-[13px] text-faint" role="status">
+            <p class="m-0 text-sm text-faint" role="status">
               {props.state.isStreamLoading() ? "Loading stream events..." : "No stream events recorded yet."}
             </p>
           }
@@ -28,7 +28,7 @@ export function SessionStreamView(props: { state: SelectedSessionView }) {
               {(group) => (
                 <li class="min-w-0 rounded-xl border border-line-subtle bg-surface px-3 py-2">
                   <div class="flex flex-wrap items-center gap-2">
-                    <span class="text-[12px] font-semibold">{group.label}</span>
+                    <span class="text-xs font-semibold">{group.label}</span>
                     <Show when={group.status}>
                       {(status) => (
                         <Badge class={badgeCompactClass} variant="outline">
@@ -36,7 +36,7 @@ export function SessionStreamView(props: { state: SelectedSessionView }) {
                         </Badge>
                       )}
                     </Show>
-                    <span class="ml-auto truncate font-mono text-[10px] text-placeholder">{group.streamId}</span>
+                    <span class="ml-auto truncate font-mono text-xs text-placeholder">{group.streamId}</span>
                   </div>
                   <div class="mt-2">
                     <SessionStreamEntryList entries={group.entries} onDelegation={props.state.subagentThread.open} />

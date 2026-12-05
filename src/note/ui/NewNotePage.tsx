@@ -13,7 +13,7 @@ export function NewNotePage(props: { state: NewNoteScreenView }) {
         <NoteBackLink />
         <header class="mb-6 flex items-end justify-between gap-4 border-line border-b pb-5">
           <div class="min-w-0">
-            <p class="mb-2 font-mono text-[10px] font-bold tracking-[0.14em] text-accent uppercase">Notes</p>
+            <p class="mb-2 font-mono text-xs font-bold tracking-[0.14em] text-accent uppercase">Notes</p>
             <h1 class="m-0 truncate text-3xl font-semibold tracking-[-0.04em]" id="new-note-heading">
               {state.title()}
             </h1>

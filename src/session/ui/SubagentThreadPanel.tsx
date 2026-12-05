@@ -26,21 +26,21 @@ export function SubagentThreadPanel(props: { state: SelectedSessionView }) {
         />
       </header>
 
-      <Show when={state.delegation()} keyed fallback={<p class="m-3 text-[13px] text-faint">No subagent selected.</p>}>
+      <Show when={state.delegation()} keyed fallback={<p class="m-3 text-sm text-faint">No subagent selected.</p>}>
         {(delegation) => (
           <div class="min-h-0 flex-1 overflow-y-auto p-3">
-            <p class="m-0 text-[11px] font-semibold tracking-[0.14em] text-faint uppercase">Task</p>
-            <p class="mt-1 mb-4 whitespace-pre-wrap break-words text-[13px] leading-relaxed">{delegation.task}</p>
+            <p class="m-0 text-xs font-semibold tracking-[0.14em] text-faint uppercase">Task</p>
+            <p class="mt-1 mb-4 whitespace-pre-wrap break-words text-sm leading-relaxed">{delegation.task}</p>
             <div class="mb-4">
               <ChildSessionConversation link={delegation} />
             </div>
             <section aria-label="Subagent execution stream">
-              <p class="m-0 mb-2 text-[11px] font-semibold tracking-[0.14em] text-faint uppercase">Stream</p>
+              <p class="m-0 mb-2 text-xs font-semibold tracking-[0.14em] text-faint uppercase">Stream</p>
               <Show
                 when={state.group()}
                 keyed
                 fallback={
-                  <p class="m-0 text-[13px] text-faint" role="status">
+                  <p class="m-0 text-sm text-faint" role="status">
                     No live child stream is available.
                   </p>
                 }
@@ -48,10 +48,8 @@ export function SubagentThreadPanel(props: { state: SelectedSessionView }) {
                 {(group) => (
                   <div class="rounded-xl border border-line-subtle bg-surface px-3 py-2">
                     <div class="flex flex-wrap items-center gap-2">
-                      <span class="text-[12px] font-semibold">{group.label}</span>
-                      <Show when={group.status}>
-                        {(status) => <span class="text-[11px] text-faint">{status()}</span>}
-                      </Show>
+                      <span class="text-xs font-semibold">{group.label}</span>
+                      <Show when={group.status}>{(status) => <span class="text-xs text-faint">{status()}</span>}</Show>
                     </div>
                     <div class="mt-2">
                       <SessionStreamEntryList entries={group.entries} onDelegation={props.state.subagentThread.open} />

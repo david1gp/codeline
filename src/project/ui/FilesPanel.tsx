@@ -15,7 +15,7 @@ export function FilesPanel(props: { close: () => void; state: FilesScreenView })
         </span>
         <div class="min-w-0 flex-1">
           <h2 class="m-0 truncate text-sm font-semibold tracking-[-0.01em]">Project files</h2>
-          <p class="m-0 mt-0.5 text-[10px] text-faint">Browse and preview workspace files</p>
+          <p class="m-0 mt-0.5 text-xs text-faint">Browse and preview workspace files</p>
         </div>
         <ButtonIconOnly
           class="size-8 shrink-0 text-faint hover:bg-surface-hover hover:text-accent"

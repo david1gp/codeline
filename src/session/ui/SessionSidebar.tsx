@@ -39,7 +39,7 @@ export function SessionSidebar(props: {
       </h2>
       <Show when={props.sessionTarget.sessionCreateStatus() === "error"}>
         <div class="shrink-0 px-2.5 py-1.5">
-          <p class="mt-2 mb-0 text-[11px] text-danger" role="alert">
+          <p class="mt-2 mb-0 text-xs text-danger" role="alert">
             The new session could not be created. Use New Session in the top navigation to retry.
           </p>
         </div>

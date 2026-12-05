@@ -29,7 +29,7 @@ export function FilesProjectSelector(props: { compact?: boolean; state: FilesScr
             {props.compact ? "Workspace" : "Project files"}
           </h1>
           <Show when={!props.compact}>
-            <p class="m-0 mt-1 text-[11px] text-[var(--muted-foreground)]">Choose a registered project to browse.</p>
+            <p class="m-0 mt-1 text-xs text-[var(--muted-foreground)]">Choose a registered project to browse.</p>
           </Show>
           <Show when={state.truncated()}>
             <p class="m-0 mt-2 text-xs text-danger" role="status">

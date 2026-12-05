@@ -5,7 +5,7 @@ export function SimulateInspector(props: { state: SimulateInspectorState }) {
   return (
     <section class="border-line-subtle border-t bg-surface px-4 py-2" aria-label="Simulation state inspector">
       <button
-        class="cursor-pointer rounded-md border border-line-subtle bg-transparent px-2.5 py-1.5 font-mono text-[10px] tracking-[0.12em] text-faint uppercase"
+        class="cursor-pointer rounded-md border border-line-subtle bg-transparent px-2.5 py-1.5 font-mono text-xs tracking-[0.12em] text-faint uppercase"
         type="button"
         aria-controls="simulation-inspector-panel"
         aria-expanded={props.state.isExpanded() ? "true" : "false"}
@@ -16,7 +16,7 @@ export function SimulateInspector(props: { state: SimulateInspectorState }) {
 
       <Show when={props.state.isExpanded()}>
         <div
-          class="mt-2 grid gap-4 font-mono text-[10px] text-faint min-[761px]:grid-cols-2"
+          class="mt-2 grid gap-4 font-mono text-xs text-faint min-[761px]:grid-cols-2"
           id="simulation-inspector-panel"
         >
           <dl class="m-0 grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1" aria-label="Frontend transport state">

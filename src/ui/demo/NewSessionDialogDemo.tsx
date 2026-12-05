@@ -24,7 +24,7 @@ export function NewSessionDialogDemo(props: { state: ReturnType<typeof demoNewSe
         />
 
         <div class="rounded-md border border-line-subtle bg-surface-sunken px-3 py-2" aria-live="polite">
-          <span class="block font-mono text-[10px] tracking-[0.08em] text-faint uppercase">Selected outcome</span>
+          <span class="block font-mono text-xs tracking-[0.08em] text-faint uppercase">Selected outcome</span>
           <strong class="mt-1 block text-sm text-strong">{props.state.selectedOutcome()}</strong>
         </div>
       </section>

@@ -27,8 +27,8 @@ export function SessionSemanticStepRow(props: {
       <Show
         when={props.step.kind === "run" || props.step.kind === "tool"}
         fallback={
-          <div class="flex min-w-0 items-start gap-2.5 rounded-lg px-2.5 py-2 text-[12px] hover:bg-surface-hover">
-            <Badge class="mt-0.5 shrink-0 border-line-subtle px-1.5 py-0 text-[10px] capitalize" variant="outline">
+          <div class="flex min-w-0 items-start gap-2.5 rounded-lg px-2.5 py-2 text-xs hover:bg-surface-hover">
+            <Badge class="mt-0.5 shrink-0 border-line-subtle px-1.5 py-0 text-xs capitalize" variant="outline">
               {props.step.kind === "message" ? props.step.role : props.step.kind}
             </Badge>
             <span class="min-w-0 whitespace-pre-wrap break-words leading-relaxed text-subtle">
@@ -43,21 +43,21 @@ export function SessionSemanticStepRow(props: {
             summaryClass="!min-h-10 !flex-row !gap-2 !px-2.5 !py-2 hover:!bg-surface-hover"
             summaryEl={
               <span class="flex min-w-0 flex-1 items-center gap-2 text-left">
-                <Badge class="shrink-0 border-line-subtle px-1.5 py-0 text-[10px] capitalize" variant="subtle">
+                <Badge class="shrink-0 border-line-subtle px-1.5 py-0 text-xs capitalize" variant="subtle">
                   {props.step.kind}
                 </Badge>
-                <span class="min-w-0 truncate text-[12px] text-subtle">{props.step.summary}</span>
+                <span class="min-w-0 truncate text-xs text-subtle">{props.step.summary}</span>
               </span>
             }
           >
             <div class="border-line-subtle border-t px-3 py-2">
               <Show when={state.isDetailLoading()}>
-                <p class="m-0 text-[12px] text-faint" role="status">
+                <p class="m-0 text-xs text-faint" role="status">
                   Loading full details...
                 </p>
               </Show>
               <Show when={state.isDetailError()}>
-                <div class="flex items-center gap-2 text-[12px] text-danger" role="alert">
+                <div class="flex items-center gap-2 text-xs text-danger" role="alert">
                   <span>Full details could not be loaded.</span>
                   <Button variant="outline" onClick={state.detailRetry}>
                     Retry
@@ -65,7 +65,7 @@ export function SessionSemanticStepRow(props: {
                 </div>
               </Show>
               <Show when={state.detail()} keyed>
-                {(detail) => <CodeBlock class="m-0 max-h-96 overflow-auto text-[11px]" data={detail} />}
+                {(detail) => <CodeBlock class="m-0 max-h-96 overflow-auto text-xs" data={detail} />}
               </Show>
             </div>
           </Details>

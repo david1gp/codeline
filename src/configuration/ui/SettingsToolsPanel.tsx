@@ -8,7 +8,7 @@ export function SettingsToolsPanel() {
   return (
     <section class="grid gap-5" aria-labelledby="settings-tools-title">
       <header>
-        <p class="m-0 font-mono text-[10px] tracking-[0.1em] text-accent uppercase">Configuration</p>
+        <p class="m-0 font-mono text-xs tracking-[0.1em] text-accent uppercase">Configuration</p>
         <h1 id="settings-tools-title" class="mt-1 mb-0 text-2xl font-semibold">
           Tools
         </h1>

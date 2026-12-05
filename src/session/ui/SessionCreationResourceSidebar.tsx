@@ -128,7 +128,7 @@ export function SessionCreationResourceSidebar(props: {
           <p class="m-0 text-xs font-semibold text-faint">Prompt and context</p>
           <SessionCreationContextPopover idPrefix={`${state.prefix()}-context`} state={props.state} />
         </div>
-        <p class="m-0 text-[11px] text-faint">Changes apply to the new session only.</p>
+        <p class="m-0 text-xs text-faint">Changes apply to the new session only.</p>
       </aside>
     </>
   )

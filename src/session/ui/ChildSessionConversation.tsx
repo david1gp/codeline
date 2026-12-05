@@ -17,12 +17,12 @@ export function ChildSessionConversation(props: { link: SessionChildConversation
         fallback={
           <>
             <Show when={state.childDetail.isLoading() && state.childDetail.data() === undefined}>
-              <p class="m-0 text-[13px] text-faint" role="status">
+              <p class="m-0 text-sm text-faint" role="status">
                 Loading child conversation...
               </p>
             </Show>
             <Show when={state.childDetail.isError() && state.childDetail.data() === undefined}>
-              <div class="flex items-center gap-2 text-[12px] text-danger" role="alert">
+              <div class="flex items-center gap-2 text-xs text-danger" role="alert">
                 <span>Child conversation could not be loaded.</span>
                 <Button variant="outline" onClick={state.childDetail.retry}>
                   Retry
@@ -35,7 +35,7 @@ export function ChildSessionConversation(props: { link: SessionChildConversation
                   <Show when={detail.kind === "finalized" ? detail.detail.transcript.assistantText : undefined} keyed>
                     {(answer) => (
                       <div>
-                        <p class="m-0 mb-2 text-[11px] font-semibold tracking-[0.14em] text-faint uppercase">
+                        <p class="m-0 mb-2 text-xs font-semibold tracking-[0.14em] text-faint uppercase">
                           Latest answer
                         </p>
                         <div class="rounded-xl border border-accent-border bg-accent-soft p-3">
@@ -44,7 +44,7 @@ export function ChildSessionConversation(props: { link: SessionChildConversation
                       </div>
                     )}
                   </Show>
-                  <CodeBlock class="m-0 max-h-96 overflow-auto text-[11px]" data={detail} />
+                  <CodeBlock class="m-0 max-h-96 overflow-auto text-xs" data={detail} />
                 </div>
               )}
             </Show>
@@ -54,12 +54,12 @@ export function ChildSessionConversation(props: { link: SessionChildConversation
         {(sessionId) => (
           <>
             <Show when={state.history.isLoading() && state.history.snapshot() === undefined}>
-              <p class="m-0 text-[13px] text-faint" role="status">
+              <p class="m-0 text-sm text-faint" role="status">
                 Loading child conversation...
               </p>
             </Show>
             <Show when={state.history.isError() && state.history.snapshot() === undefined}>
-              <div class="flex items-center gap-2 text-[12px] text-danger" role="alert">
+              <div class="flex items-center gap-2 text-xs text-danger" role="alert">
                 <span>Child conversation could not be loaded.</span>
                 <Button variant="outline" onClick={state.history.retry}>
                   Retry
@@ -69,7 +69,7 @@ export function ChildSessionConversation(props: { link: SessionChildConversation
             <Show when={state.history.latestAnswer()} keyed>
               {(answer) => (
                 <div>
-                  <p class="m-0 mb-2 text-[11px] font-semibold tracking-[0.14em] text-faint uppercase">Latest answer</p>
+                  <p class="m-0 mb-2 text-xs font-semibold tracking-[0.14em] text-faint uppercase">Latest answer</p>
                   <div class="rounded-xl border border-accent-border bg-accent-soft p-3">
                     <FinalizedMessage content={answer.content} role="assistant" state={state.copyState} />
                   </div>
@@ -79,8 +79,8 @@ export function ChildSessionConversation(props: { link: SessionChildConversation
             <Show when={state.history.state()?.input} keyed>
               {(input) => (
                 <div class="rounded-lg border border-warning-border bg-warning-soft px-3 py-2" role="status">
-                  <p class="m-0 text-[11px] font-semibold uppercase">Waiting for input</p>
-                  <p class="mt-1 mb-0 whitespace-pre-wrap break-words text-[12px]">{input.prompt}</p>
+                  <p class="m-0 text-xs font-semibold uppercase">Waiting for input</p>
+                  <p class="mt-1 mb-0 whitespace-pre-wrap break-words text-xs">{input.prompt}</p>
                 </div>
               )}
             </Show>
@@ -98,14 +98,14 @@ export function ChildSessionConversation(props: { link: SessionChildConversation
                       Load older activity
                     </Button>
                     <Show when={state.history.isOlderLoading()}>
-                      <span class="text-[12px] text-faint" role="status">
+                      <span class="text-xs text-faint" role="status">
                         Loading older activity...
                       </span>
                     </Show>
                   </div>
                 }
               >
-                <div class="flex items-center gap-2 text-[12px] text-danger" role="alert">
+                <div class="flex items-center gap-2 text-xs text-danger" role="alert">
                   <span>Older child activity could not be loaded.</span>
                   <Button variant="outline" onClick={state.history.retryOlder}>
                     Retry

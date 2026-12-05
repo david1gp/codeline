@@ -13,13 +13,13 @@ export function DemoWorkspacePanel(props: {
       <section class="border-line border-b" aria-label="Project file tree">
         <div class="flex h-9 items-center gap-1 border-line-subtle border-b px-2">
           <strong class="mr-auto text-xs">Project files</strong>
-          <button type="button" onClick={state.uploadOpen} class="rounded px-2 py-1 text-[10px] hover:bg-accent-soft">
+          <button type="button" onClick={state.uploadOpen} class="rounded px-2 py-1 text-xs hover:bg-accent-soft">
             ↑ Upload
           </button>
-          <button type="button" onClick={state.refresh} class="rounded px-2 py-1 text-[10px] hover:bg-accent-soft">
+          <button type="button" onClick={state.refresh} class="rounded px-2 py-1 text-xs hover:bg-accent-soft">
             ↻ Refresh
           </button>
-          <button type="button" onClick={state.collapseAll} class="rounded px-2 py-1 text-[10px] hover:bg-accent-soft">
+          <button type="button" onClick={state.collapseAll} class="rounded px-2 py-1 text-xs hover:bg-accent-soft">
             Collapse
           </button>
         </div>
@@ -40,7 +40,7 @@ export function DemoWorkspacePanel(props: {
                       : item.tabId && props.state.tabSelect(item.tabId)
                   }
                 >
-                  <span class="w-3 shrink-0 font-mono text-[10px] text-faint">
+                  <span class="w-3 shrink-0 font-mono text-xs text-faint">
                     {item.kind === "directory"
                       ? props.state.expandedDirectories().includes(item.id)
                         ? "▾"
@@ -51,7 +51,7 @@ export function DemoWorkspacePanel(props: {
                   <Show when={item.status}>
                     <span
                       class={[
-                        "rounded px-1 font-mono text-[9px] font-bold",
+                        "rounded px-1 font-mono text-xs font-bold",
                         {
                           "bg-danger-soft text-danger": item.status === "conflict",
                           "bg-success-soft text-success": item.status === "added" || item.status === "uploaded",
@@ -85,7 +85,7 @@ export function DemoWorkspacePanel(props: {
               type="button"
               onClick={() => props.state.tabSelect(tab.id)}
               class={[
-                "flex min-w-[112px] max-w-[170px] shrink-0 items-center gap-2 border-0 border-line border-r bg-transparent px-3 text-left text-[11px] text-faint",
+                "flex min-w-[112px] max-w-[170px] shrink-0 items-center gap-2 border-0 border-line border-r bg-transparent px-3 text-left text-xs text-faint",
                 { "bg-surface font-semibold text-strong": tab.id === props.state.activeTabId() },
               ]}
               aria-current={tab.id === props.state.activeTabId() ? "page" : undefined}
@@ -110,7 +110,7 @@ export function DemoWorkspacePanel(props: {
         class="grid min-h-[330px] grid-rows-[auto_minmax(0,1fr)_auto] bg-code-preview text-code-preview-foreground"
         aria-label="File viewer"
       >
-        <div class="flex min-h-10 flex-wrap items-center gap-2 border-code-preview-line border-b px-3 py-1.5 font-mono text-[9px] text-code-preview-muted">
+        <div class="flex min-h-10 flex-wrap items-center gap-2 border-code-preview-line border-b px-3 py-1.5 font-mono text-xs text-code-preview-muted">
           <span class="min-w-0 flex-1 truncate" title={state.tab()?.path}>
             {state.tab()?.path}
           </span>
@@ -171,7 +171,7 @@ export function DemoWorkspacePanel(props: {
         <div class="min-h-0 overflow-auto" tabindex="0">
           <Switch>
             <Match when={state.mode() === "diff" && state.tab()?.diff}>
-              <div class="grid min-w-[540px] grid-cols-2 divide-x divide-code-preview-line font-mono text-[10px] leading-6">
+              <div class="grid min-w-[540px] grid-cols-2 divide-x divide-code-preview-line font-mono text-xs leading-6">
                 <div>
                   <div class="sticky top-0 bg-code-preview-raised px-3 text-code-preview-muted">HEAD</div>
                   <For each={state.tab()?.diff?.left}>
@@ -219,7 +219,7 @@ export function DemoWorkspacePanel(props: {
             <Match when={state.mode() === "preview" && state.tab()?.kind === "markdown"}>
               <article class="min-h-full bg-surface p-5 text-strong">
                 <Show when={state.tab()?.frontmatter}>
-                  <dl class="mb-5 grid grid-cols-[70px_1fr] gap-x-3 gap-y-1 rounded-lg border border-line bg-surface-sunken p-3 font-mono text-[10px]">
+                  <dl class="mb-5 grid grid-cols-[70px_1fr] gap-x-3 gap-y-1 rounded-lg border border-line bg-surface-sunken p-3 font-mono text-xs">
                     <For each={state.tab()?.frontmatter}>
                       {(item) => (
                         <>
@@ -254,7 +254,7 @@ export function DemoWorkspacePanel(props: {
                       <>
                         <div
                           class={[
-                            "rounded-lg border px-3 py-3 text-center text-[10px] font-semibold shadow-sm",
+                            "rounded-lg border px-3 py-3 text-center text-xs font-semibold shadow-sm",
                             {
                               "border-accent-border bg-accent-soft": node.tone === "accent",
                               "border-success-border bg-success-soft": node.tone === "success",
@@ -274,7 +274,7 @@ export function DemoWorkspacePanel(props: {
               </div>
             </Match>
             <Match when={true}>
-              <div class="min-w-max py-2 font-mono text-[11px] leading-6">
+              <div class="min-w-max py-2 font-mono text-xs leading-6">
                 <For each={state.tab()?.source}>
                   {(line, index) => (
                     <button
@@ -305,7 +305,7 @@ export function DemoWorkspacePanel(props: {
         </div>
         <div
           role="status"
-          class="truncate border-code-preview-line border-t bg-code-preview-raised px-3 py-1.5 font-mono text-[9px] text-code-preview-muted"
+          class="truncate border-code-preview-line border-t bg-code-preview-raised px-3 py-1.5 font-mono text-xs text-code-preview-muted"
         >
           {state.notice()}
         </div>

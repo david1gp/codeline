@@ -12,7 +12,7 @@ export function GlobalResourceEditor(props: { kind: GlobalResourceKind }) {
     <section class="grid min-h-0 gap-5" aria-labelledby={`${props.kind}-configuration-title`}>
       <header class="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <p class="m-0 font-mono text-[10px] tracking-[0.1em] text-accent uppercase">Global source files</p>
+          <p class="m-0 font-mono text-xs tracking-[0.1em] text-accent uppercase">Global source files</p>
           <h1 id={`${props.kind}-configuration-title`} class="mt-1 mb-0 text-2xl font-semibold">
             {props.kind === "skills" ? "Skills" : "Commands"}
           </h1>
@@ -27,7 +27,7 @@ export function GlobalResourceEditor(props: { kind: GlobalResourceKind }) {
       </header>
       <div class="grid min-h-[430px] grid-cols-[minmax(190px,220px)_minmax(0,1fr)] overflow-hidden rounded-xl border border-line bg-surface-raised shadow-[0_8px_30px_var(--shadow-color)] max-[700px]:grid-cols-1">
         <div class="border-line border-r bg-surface-sunken p-2 max-[700px]:border-r-0 max-[700px]:border-b">
-          <p class="m-0 px-2 py-1.5 text-[10px] tracking-[0.08em] text-subtle uppercase">
+          <p class="m-0 px-2 py-1.5 text-xs tracking-[0.08em] text-subtle uppercase">
             {state.names().length} global {props.kind}
           </p>
           <Show when={state.listing()}>

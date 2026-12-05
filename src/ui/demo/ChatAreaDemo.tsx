@@ -10,14 +10,14 @@ export function ChatAreaDemo(props: { state: ReturnType<typeof demoChatAreaState
       aria-label="Chat area demo"
     >
       <header class="flex h-14 shrink-0 items-center gap-3 border-line border-b bg-surface/85 px-5 backdrop-blur-xl max-[640px]:px-4">
-        <span class="grid size-8 place-items-center rounded-lg border border-accent-border bg-accent-soft font-mono text-[10px] font-semibold text-accent">
+        <span class="grid size-8 place-items-center rounded-lg border border-accent-border bg-accent-soft font-mono text-xs font-semibold text-accent">
           CL
         </span>
         <div class="min-w-0">
           <h2 class="m-0 truncate text-sm font-semibold">Polish the active session</h2>
-          <p class="m-0 truncate text-[11px] text-faint">codeline · main · demo fixture</p>
+          <p class="m-0 truncate text-xs text-faint">codeline · main · demo fixture</p>
         </div>
-        <span class="ml-auto flex items-center gap-1.5 rounded-full border border-line bg-surface-raised px-2.5 py-1 font-mono text-[9px] tracking-[0.06em] text-faint uppercase">
+        <span class="ml-auto flex items-center gap-1.5 rounded-full border border-line bg-surface-raised px-2.5 py-1 font-mono text-xs tracking-[0.06em] text-faint uppercase">
           <span class="size-1.5 rounded-full bg-emerald-500" /> Ready
         </span>
       </header>
@@ -34,7 +34,7 @@ export function ChatAreaDemo(props: { state: ReturnType<typeof demoChatAreaState
           <For each={props.state.messages}>
             {(message) => (
               <li class={["grid gap-1.5", { "justify-items-end": message.role === "user" }]}>
-                <span class="px-1 font-mono text-[9px] tracking-[0.06em] text-faint uppercase">
+                <span class="px-1 font-mono text-xs tracking-[0.06em] text-faint uppercase">
                   {message.role === "user" ? "You" : message.role === "assistant" ? "Codeline" : message.detail}
                 </span>
                 <Show
@@ -42,7 +42,7 @@ export function ChatAreaDemo(props: { state: ReturnType<typeof demoChatAreaState
                   fallback={
                     <div
                       class={[
-                        "text-[13px] leading-6 text-foreground",
+                        "text-sm leading-6 text-foreground",
                         {
                           "max-w-[82%] rounded-2xl rounded-br-md border border-accent-border bg-accent-soft px-4 py-2.5 shadow-[0_8px_22px_var(--shadow-color)]":
                             message.role === "user",
@@ -55,14 +55,14 @@ export function ChatAreaDemo(props: { state: ReturnType<typeof demoChatAreaState
                   }
                 >
                   <div class="flex w-full items-start gap-3 rounded-xl border border-line-subtle bg-surface/70 px-3.5 py-3 text-xs leading-5 text-faint shadow-[0_6px_18px_var(--shadow-color)]">
-                    <span class="mt-1 grid size-5 shrink-0 place-items-center rounded-md bg-muted font-mono text-[9px] text-accent">
+                    <span class="mt-1 grid size-5 shrink-0 place-items-center rounded-md bg-muted font-mono text-xs text-accent">
                       ✓
                     </span>
                     <span>{message.text}</span>
                   </div>
                 </Show>
                 <Show when={message.role !== "activity"}>
-                  <span class="px-1 font-mono text-[9px] text-placeholder">{message.detail}</span>
+                  <span class="px-1 font-mono text-xs text-placeholder">{message.detail}</span>
                 </Show>
               </li>
             )}
@@ -118,21 +118,19 @@ export function ChatAreaDemo(props: { state: ReturnType<typeof demoChatAreaState
             >
               <Button
                 variant="ghost"
-                class="h-8 rounded-lg px-2.5 py-0 text-[11px] text-faint"
+                class="h-8 rounded-lg px-2.5 py-0 text-xs text-faint"
                 tabindex={props.state.collapsed() ? -1 : 0}
               >
                 ＋ Context
               </Button>
               <Button
                 variant="ghost"
-                class="h-8 rounded-lg px-2.5 py-0 text-[11px] text-faint"
+                class="h-8 rounded-lg px-2.5 py-0 text-xs text-faint"
                 tabindex={props.state.collapsed() ? -1 : 0}
               >
                 Auto
               </Button>
-              <span class="ml-auto hidden text-[10px] text-faint sm:inline">
-                Enter to send · Shift+Enter for newline
-              </span>
+              <span class="ml-auto hidden text-xs text-faint sm:inline">Enter to send · Shift+Enter for newline</span>
               <Button
                 type="submit"
                 variant="none"
@@ -147,7 +145,7 @@ export function ChatAreaDemo(props: { state: ReturnType<typeof demoChatAreaState
               </Button>
             </div>
           </form>
-          <div class="mt-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 px-2 text-[10px] text-faint">
+          <div class="mt-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 px-2 text-xs text-faint">
             <span aria-live="polite">{props.state.status()}</span>
             <span class="font-mono tracking-[0.04em]">Scroll up to collapse</span>
           </div>

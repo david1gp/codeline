@@ -4,9 +4,9 @@ import { Button } from "#ui/interactive/button/Button.jsx"
 import { sessionCapturedContextInspectorStateCreate } from "./sessionCapturedContextInspectorStateCreate.js"
 import type { SessionResourceSelectorView } from "./sessionResourceSelectorView.js"
 
-const labelClass = "m-0 text-[11px] font-semibold tracking-[0.08em] text-faint uppercase"
-const metaClass = "m-0 text-[11px] text-faint"
-const pathClass = "m-0 break-all font-mono text-[11px] text-faint"
+const labelClass = "m-0 text-xs font-semibold tracking-[0.08em] text-faint uppercase"
+const metaClass = "m-0 text-xs text-faint"
+const pathClass = "m-0 break-all font-mono text-xs text-faint"
 const rowClass = "grid gap-0.5 rounded-md border border-line-subtle bg-surface px-2.5 py-1.5"
 const promptClass =
   "!max-h-[200px] !min-h-[96px] !rounded-md !border-line !bg-surface !px-2 !py-1.5 !font-mono !text-xs"

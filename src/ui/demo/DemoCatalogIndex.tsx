@@ -4,7 +4,7 @@ import type { DemoCatalogSection } from "./demoCatalogSection.js"
 export function DemoCatalogIndex(props: { sections: readonly DemoCatalogSection[] }) {
   return (
     <div class="mx-auto w-full max-w-6xl px-6 py-10 max-[640px]:px-4 max-[640px]:py-6">
-      <p class="m-0 font-mono text-[11px] tracking-[0.12em] text-accent uppercase">Component catalog</p>
+      <p class="m-0 font-mono text-xs tracking-[0.12em] text-accent uppercase">Component catalog</p>
       <h1 class="mt-2 mb-3 text-3xl font-semibold tracking-[-0.04em]">Codeline interface inventory</h1>
       <p class="m-0 max-w-2xl text-sm leading-6 text-faint">
         Deterministic screen scenarios, reusable components, and local visual editors rendered without application
@@ -23,9 +23,7 @@ export function DemoCatalogIndex(props: { sections: readonly DemoCatalogSection[
                   <h2 class="m-0 text-lg font-semibold">{section.label}</h2>
                   <p class="mt-1 mb-0 text-xs leading-5 text-faint">{section.description}</p>
                 </div>
-                <span class="rounded-full bg-muted px-2 py-1 font-mono text-[10px] text-faint">
-                  {section.items.length}
-                </span>
+                <span class="rounded-full bg-muted px-2 py-1 font-mono text-xs text-faint">{section.items.length}</span>
               </div>
               <Show
                 when={section.items.length > 0}

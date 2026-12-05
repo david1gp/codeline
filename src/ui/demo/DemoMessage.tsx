@@ -9,7 +9,7 @@ export function DemoMessage(props: { message: DemoScenarioFixture["messages"][nu
     >
       <div
         class={[
-          "mb-2 flex items-center gap-2 font-mono text-[10px] font-semibold tracking-[0.08em] text-faint uppercase",
+          "mb-2 flex items-center gap-2 font-mono text-xs font-semibold tracking-[0.08em] text-faint uppercase",
           { "justify-end": props.message.author === "user" },
         ]}
       >
@@ -38,14 +38,14 @@ export function DemoMessage(props: { message: DemoScenarioFixture["messages"][nu
           >
             <pre
               tabindex="0"
-              class="m-0 overflow-x-auto border-line border-b px-3 py-2 font-mono text-[11px] leading-5 text-subtle"
+              class="m-0 overflow-x-auto border-line border-b px-3 py-2 font-mono text-xs leading-5 text-subtle"
             >
               <code>{props.message.body}</code>
             </pre>
             <pre
               tabindex="0"
               class={[
-                "m-0 overflow-x-auto px-3 py-2 font-mono text-[11px] leading-5",
+                "m-0 overflow-x-auto px-3 py-2 font-mono text-xs leading-5",
                 {
                   "bg-danger-soft text-danger": props.message.resultTone === "error",
                   "bg-success-soft text-success": props.message.resultTone !== "error",
@@ -58,10 +58,10 @@ export function DemoMessage(props: { message: DemoScenarioFixture["messages"][nu
         </Match>
         <Match when={props.message.kind === "code"}>
           <div class="overflow-hidden rounded-lg bg-code-preview text-code-preview-foreground">
-            <div class="border-code-preview-line border-b px-3 py-1.5 font-mono text-[10px] text-code-preview-muted">
+            <div class="border-code-preview-line border-b px-3 py-1.5 font-mono text-xs text-code-preview-muted">
               {props.message.label}
             </div>
-            <pre tabindex="0" class="m-0 overflow-x-auto p-3 font-mono text-[11px] leading-5">
+            <pre tabindex="0" class="m-0 overflow-x-auto p-3 font-mono text-xs leading-5">
               <code>{props.message.body}</code>
             </pre>
           </div>
@@ -101,7 +101,7 @@ export function DemoMessage(props: { message: DemoScenarioFixture["messages"][nu
 
       <div
         class={[
-          "mt-2 flex flex-wrap items-center gap-1.5 font-mono text-[10px] text-faint",
+          "mt-2 flex flex-wrap items-center gap-1.5 font-mono text-xs text-faint",
           { "justify-end": props.message.author === "user" },
         ]}
       >

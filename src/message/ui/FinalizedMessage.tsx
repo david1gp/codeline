@@ -15,7 +15,7 @@ export function FinalizedMessage(props: FinalizedMessageProps) {
       data-message-role={props.role}
     >
       <Show when={props.role === "assistant"}>
-        <div class="mb-1 text-[11px] text-faint">Assistant</div>
+        <div class="mb-1 text-xs text-faint">Assistant</div>
       </Show>
       <div
         class={[
@@ -30,12 +30,12 @@ export function FinalizedMessage(props: FinalizedMessageProps) {
         <MessageBody content={props.content} />
       </div>
       <div class="mt-1 flex min-h-6 items-center gap-2 opacity-0 transition-opacity focus-within:opacity-100 group-hover:opacity-100">
-        <span aria-live="polite" class="text-[11px] text-subtle" role="status">
+        <span aria-live="polite" class="text-xs text-subtle" role="status">
           {props.state.status() === "copied" ? "Copied" : props.state.status() === "error" ? "Copy failed" : ""}
         </span>
         <button
           aria-label={`Copy ${props.role} message`}
-          class="rounded-md px-1.5 py-0.5 text-[11px] text-faint hover:bg-surface-hover hover:text-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          class="rounded-md px-1.5 py-0.5 text-xs text-faint hover:bg-surface-hover hover:text-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           onClick={props.state.copy}
           type="button"
         >

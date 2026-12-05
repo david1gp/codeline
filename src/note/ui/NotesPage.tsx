@@ -12,7 +12,7 @@ export function NotesPage(props: { state: NotesScreenView }) {
     <main class="min-h-0 overflow-auto px-5 py-8 sm:px-8 lg:px-10" aria-labelledby="notes-heading">
       <header class="mx-auto mb-8 flex max-w-[96rem] items-end justify-between gap-5 border-line border-b pb-5">
         <div>
-          <p class="mb-2 font-mono text-[10px] font-bold tracking-[0.14em] text-accent uppercase">Workspace</p>
+          <p class="mb-2 font-mono text-xs font-bold tracking-[0.14em] text-accent uppercase">Workspace</p>
           <h1 class="m-0 text-3xl font-semibold tracking-[-0.04em]" id="notes-heading">
             Notes
           </h1>
@@ -72,7 +72,7 @@ export function NotesPage(props: { state: NotesScreenView }) {
                               <h3 class="m-0 overflow-hidden text-ellipsis whitespace-nowrap text-base font-semibold tracking-[-0.02em] text-strong">
                                 {summary.heading}
                               </h3>
-                              <p class="mt-3 mb-0 line-clamp-2 whitespace-pre-line text-[13px] leading-5 text-faint">
+                              <p class="mt-3 mb-0 line-clamp-2 whitespace-pre-line text-sm leading-5 text-faint">
                                 {summary.preview || "No additional text."}
                               </p>
                             </a>

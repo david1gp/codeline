@@ -9,7 +9,7 @@ export function SettingsGeneralPanel(props: { state: ReturnType<typeof settingsR
   return (
     <div class="grid gap-6">
       <header>
-        <p class="m-0 font-mono text-[10px] tracking-[0.1em] text-accent uppercase">Workspace</p>
+        <p class="m-0 font-mono text-xs tracking-[0.1em] text-accent uppercase">Workspace</p>
         <h1 id="settings-title" class="mt-1 mb-0 font-semibold text-2xl text-foreground">
           General
         </h1>

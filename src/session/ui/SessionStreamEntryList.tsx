@@ -4,7 +4,7 @@ import type { BadgeVariant } from "#ui/static/badge/badgeCva.jsx"
 import type { SessionChildConversationLink } from "./sessionChildConversationLink.js"
 import type { SessionStreamEntry } from "./sessionStreamGroupsDerive.js"
 
-const badgeCompactClass = "shrink-0 border-line-subtle px-1.5 py-0 text-[10px]"
+const badgeCompactClass = "shrink-0 border-line-subtle px-1.5 py-0 text-xs"
 
 const streamEntryVariant: Record<SessionStreamEntry["kind"], BadgeVariant> = {
   output: "contrast",
@@ -29,7 +29,7 @@ export function SessionStreamEntryList(props: {
             {(delegation) => (
               <li class="min-w-0">
                 <button
-                  class="flex w-full min-w-0 cursor-pointer flex-wrap items-baseline gap-1.5 rounded-lg border border-accent-border bg-accent-soft px-2 py-1 text-left text-[11px] text-faint hover:bg-surface-hover"
+                  class="flex w-full min-w-0 cursor-pointer flex-wrap items-baseline gap-1.5 rounded-lg border border-accent-border bg-accent-soft px-2 py-1 text-left text-xs text-faint hover:bg-surface-hover"
                   type="button"
                   aria-label={`Open subagent thread: ${entry.label}. Task: ${delegation().task}`}
                   data-child-agent-id={delegation().childAgentId}
@@ -71,7 +71,7 @@ export function SessionStreamEntryList(props: {
 
 function SessionStreamEntryRow(props: { entry: SessionStreamEntry }) {
   return (
-    <li class="flex min-w-0 flex-wrap items-baseline gap-1.5 text-[11px] text-faint">
+    <li class="flex min-w-0 flex-wrap items-baseline gap-1.5 text-xs text-faint">
       <Badge class={badgeCompactClass} variant={streamEntryVariant[props.entry.kind]}>
         {props.entry.kind}
       </Badge>

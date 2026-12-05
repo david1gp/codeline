@@ -10,7 +10,7 @@ export function ConfigurationEditor(props: { state: ReturnType<typeof configurat
     <section class="grid min-h-0 gap-5" aria-labelledby={`${props.state.section}-configuration-title`}>
       <header class="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <p class="m-0 font-mono text-[10px] tracking-[0.1em] text-accent uppercase">Visual configuration</p>
+          <p class="m-0 font-mono text-xs tracking-[0.1em] text-accent uppercase">Visual configuration</p>
           <h1 id={`${props.state.section}-configuration-title`} class="mt-1 mb-0 text-2xl font-semibold">
             {props.state.details.label}
           </h1>
@@ -22,7 +22,7 @@ export function ConfigurationEditor(props: { state: ReturnType<typeof configurat
       </header>
       <div class="grid min-h-[430px] grid-cols-[minmax(190px,220px)_minmax(0,1fr)] overflow-hidden rounded-xl border border-line bg-surface-raised shadow-[0_8px_30px_var(--shadow-color)] max-[700px]:grid-cols-1">
         <div class="border-line border-r bg-surface-sunken p-2 max-[700px]:border-r-0 max-[700px]:border-b">
-          <p class="m-0 px-2 py-1.5 text-[10px] tracking-[0.08em] text-subtle uppercase">
+          <p class="m-0 px-2 py-1.5 text-xs tracking-[0.08em] text-subtle uppercase">
             {props.state.entries().length} configured
           </p>
           <ul class="m-0 grid list-none gap-1 p-0">
@@ -41,7 +41,7 @@ export function ConfigurationEditor(props: { state: ReturnType<typeof configurat
                     onClick={() => props.state.entrySelect(entry.id)}
                   >
                     <span class="truncate font-medium text-sm">{entry.name}</span>
-                    <span class="truncate text-[11px] text-subtle">{entry.enabled ? "Enabled" : "Disabled"}</span>
+                    <span class="truncate text-xs text-subtle">{entry.enabled ? "Enabled" : "Disabled"}</span>
                   </button>
                 </li>
               )}

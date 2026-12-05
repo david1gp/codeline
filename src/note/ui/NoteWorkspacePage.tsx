@@ -17,7 +17,7 @@ export function NoteWorkspacePage(props: { state: NoteWorkspaceScreenView }) {
         aria-label="Note projects"
       >
         <div class="mb-4 flex items-center justify-between gap-3">
-          <p class="m-0 font-mono text-[10px] font-bold tracking-[0.14em] text-accent uppercase">Notes</p>
+          <p class="m-0 font-mono text-xs font-bold tracking-[0.14em] text-accent uppercase">Notes</p>
           <a class="text-sm text-accent no-underline hover:underline" href={urlNoteNew()}>
             New
           </a>

@@ -45,9 +45,9 @@ function SessionRows(props: {
                 >
                   {row.session.title}
                 </span>
-                <span class="mt-0.5 flex w-full min-w-0 items-center gap-1.5 text-[11px] text-faint">
+                <span class="mt-0.5 flex w-full min-w-0 items-center gap-1.5 text-xs text-faint">
                   <Show when={!props.hideProjectLabel}>
-                    <ProjectAvatar name={row.projectLabel} faviconUrl={row.faviconUrl} class="size-3 text-[8px]" />
+                    <ProjectAvatar name={row.projectLabel} faviconUrl={row.faviconUrl} class="size-3 text-xs" />
                     <span class="min-w-0 overflow-hidden text-ellipsis whitespace-nowrap">{row.projectLabel}</span>
                     <span aria-hidden="true">·</span>
                   </Show>

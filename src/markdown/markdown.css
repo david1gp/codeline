@@ -1,6 +1,6 @@
 .markdown-content {
   color: var(--markdown-content-color, var(--foreground));
-  font-size: 0.875rem;
+  font-size: var(--text-sm);
   line-height: 1.75;
   overflow-wrap: anywhere;
 }
@@ -39,15 +39,15 @@
 }
 
 .markdown-content h1 {
-  font-size: 1.5rem;
+  font-size: var(--text-2xl);
 }
 
 .markdown-content h2 {
-  font-size: 1.25rem;
+  font-size: var(--text-xl);
 }
 
 .markdown-content h3 {
-  font-size: 1.125rem;
+  font-size: var(--text-lg);
 }
 
 .markdown-content p {

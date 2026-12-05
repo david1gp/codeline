@@ -12,10 +12,10 @@ export function DemoSurfacePanel(props: { fixture: DemoSurfaceFixture }) {
         <header class="border-line border-b px-5 py-4">
           <div class="flex items-start justify-between gap-3">
             <div>
-              <p class="m-0 font-mono text-[9px] tracking-[0.12em] text-accent uppercase">Configuration fixture</p>
+              <p class="m-0 font-mono text-xs tracking-[0.12em] text-accent uppercase">Configuration fixture</p>
               <h2 class="mt-1 mb-0 text-lg tracking-[-0.025em]">{props.fixture.title}</h2>
             </div>
-            <span class="rounded-full bg-muted px-2 py-1 font-mono text-[9px] text-faint">local only</span>
+            <span class="rounded-full bg-muted px-2 py-1 font-mono text-xs text-faint">local only</span>
           </div>
           <p class="mt-2 mb-0 text-xs leading-5 text-faint">{props.fixture.subtitle}</p>
         </header>
@@ -35,9 +35,9 @@ export function DemoSurfacePanel(props: { fixture: DemoSurfaceFixture }) {
                       />
                       <div class="min-w-0">
                         <strong class="block truncate text-sm">{model.label}</strong>
-                        <span class="font-mono text-[10px] text-faint">{model.provider}</span>
+                        <span class="font-mono text-xs text-faint">{model.provider}</span>
                       </div>
-                      <div class="text-right font-mono text-[10px] text-faint">
+                      <div class="text-right font-mono text-xs text-faint">
                         <span class="block">{model.context} context</span>
                         <span>{model.reasoning} reasoning</span>
                       </div>
@@ -55,12 +55,12 @@ export function DemoSurfacePanel(props: { fixture: DemoSurfaceFixture }) {
                     <article class="rounded-lg border border-line p-3">
                       <div class="flex items-center gap-2">
                         <strong class="font-mono text-xs">/{skill.label}</strong>
-                        <span class="ml-auto rounded bg-muted px-1.5 py-0.5 font-mono text-[9px]">{skill.scope}</span>
+                        <span class="ml-auto rounded bg-muted px-1.5 py-0.5 font-mono text-xs">{skill.scope}</span>
                       </div>
                       <p class="mb-3 text-xs leading-5 text-faint">{skill.description}</p>
                       <span
                         class={[
-                          "font-mono text-[9px]",
+                          "font-mono text-xs",
                           {
                             "text-success": skill.status === "available",
                             "text-disabled": skill.status === "disabled",
@@ -82,7 +82,7 @@ export function DemoSurfacePanel(props: { fixture: DemoSurfaceFixture }) {
                   <For each={fixture().metrics}>
                     {(metric) => (
                       <div class="rounded-lg bg-muted p-3">
-                        <span class="block font-mono text-[9px] text-faint uppercase">{metric.label}</span>
+                        <span class="block font-mono text-xs text-faint uppercase">{metric.label}</span>
                         <strong class="mt-1 block text-sm">{metric.value}</strong>
                       </div>
                     )}
@@ -92,7 +92,7 @@ export function DemoSurfacePanel(props: { fixture: DemoSurfaceFixture }) {
                   <For each={fixture().usage}>
                     {(usage) => (
                       <div>
-                        <div class="mb-1 flex justify-between font-mono text-[10px]">
+                        <div class="mb-1 flex justify-between font-mono text-xs">
                           <span>{usage.label}</span>
                           <span class="text-faint">{usage.value}</span>
                         </div>
@@ -112,7 +112,7 @@ export function DemoSurfacePanel(props: { fixture: DemoSurfaceFixture }) {
                 <div class="mb-3 flex flex-wrap gap-2">
                   <For each={fixture().sources}>
                     {(source) => (
-                      <span class="rounded-md border border-line px-2 py-1 font-mono text-[9px]">
+                      <span class="rounded-md border border-line px-2 py-1 font-mono text-xs">
                         <strong>{source.label}</strong> · {source.status}
                       </span>
                     )}
@@ -120,7 +120,7 @@ export function DemoSurfacePanel(props: { fixture: DemoSurfaceFixture }) {
                 </div>
                 <pre
                   tabindex="0"
-                  class="m-0 overflow-x-auto rounded-lg bg-[var(--code-background)] p-4 font-mono text-[11px] leading-6 text-foreground"
+                  class="m-0 overflow-x-auto rounded-lg bg-[var(--code-background)] p-4 font-mono text-xs leading-6 text-foreground"
                 >
                   <For each={fixture().lines}>
                     {(line, index) => (
@@ -141,7 +141,7 @@ export function DemoSurfacePanel(props: { fixture: DemoSurfaceFixture }) {
                   <For each={fixture().widgets}>
                     {(widget) => (
                       <article class="rounded-lg border border-accent-border bg-accent-soft p-3">
-                        <div class="mb-2 flex justify-between font-mono text-[9px] text-faint uppercase">
+                        <div class="mb-2 flex justify-between font-mono text-xs text-faint uppercase">
                           <strong>{widget.label}</strong>
                           <span>{widget.placement}</span>
                         </div>
@@ -153,7 +153,7 @@ export function DemoSurfacePanel(props: { fixture: DemoSurfaceFixture }) {
                 <div class="mt-4 overflow-hidden rounded-md border border-line-strong bg-[var(--code-background)] text-foreground">
                   <For each={fixture().statuses}>
                     {(status) => (
-                      <div class="flex items-center gap-2 border-line-strong border-b px-3 py-2 font-mono text-[10px] last:border-b-0">
+                      <div class="flex items-center gap-2 border-line-strong border-b px-3 py-2 font-mono text-xs last:border-b-0">
                         <span
                           class={[
                             "size-1.5 rounded-full",
@@ -180,17 +180,17 @@ export function DemoSurfacePanel(props: { fixture: DemoSurfaceFixture }) {
                   <For each={fixture().files}>
                     {(file) => (
                       <div class="flex items-center gap-3 px-3 py-3 text-xs">
-                        <span class="rounded bg-success/10 px-1.5 py-0.5 font-mono text-[9px] text-success">
+                        <span class="rounded bg-success/10 px-1.5 py-0.5 font-mono text-xs text-success">
                           {file.status}
                         </span>
                         <code class="min-w-0 flex-1 truncate">{file.path}</code>
-                        <span class="font-mono text-[10px] text-success">+{file.additions}</span>
-                        <span class="font-mono text-[10px] text-danger">−{file.deletions}</span>
+                        <span class="font-mono text-xs text-success">+{file.additions}</span>
+                        <span class="font-mono text-xs text-danger">−{file.deletions}</span>
                       </div>
                     )}
                   </For>
                 </div>
-                <p class="mb-0 text-right font-mono text-[10px] text-faint">{fixture().totals}</p>
+                <p class="mb-0 text-right font-mono text-xs text-faint">{fixture().totals}</p>
               </div>
             )}
           </Match>
