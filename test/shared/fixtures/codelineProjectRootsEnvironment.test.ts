@@ -97,8 +97,8 @@ test("managed database commands wire the resolved roots into child workflows", (
 })
 
 test("managed preview layers optional checked-in defaults before the ignored environment file", () => {
-  const defaultsEnvironmentFile = "EnvironmentFile=-%h/adaptive/codeline/ops/dev/codeline-defaults.env"
-  const ignoredEnvironmentFile = "EnvironmentFile=%h/adaptive/codeline/.env"
+  const defaultsEnvironmentFile = "EnvironmentFile=-/adaptive/codeline/ops/dev/codeline-defaults.env"
+  const ignoredEnvironmentFile = "EnvironmentFile=/adaptive/codeline/.env"
 
   expect(serviceUnit).toContain(defaultsEnvironmentFile)
   expect(serviceUnit).toContain(ignoredEnvironmentFile)

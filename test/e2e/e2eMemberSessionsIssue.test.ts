@@ -11,7 +11,7 @@ import { e2eMemberSessionsPurge } from "../../e2e/e2eMemberSessionsPurge.js"
 import { e2eRunIdCreate } from "../../e2e/e2eRunIdCreate.js"
 import { e2eSessionCreate } from "../../e2e/e2eSessionCreate.js"
 
-const origin = "https://preview.codeline.work"
+const origin = "https://codeline-preview.david-siewert.com"
 const savedEnvironment = { ...process.env }
 const originalFetch = globalThis.fetch
 let directory: string
@@ -31,6 +31,7 @@ beforeAll(async () => {
     E2E_FIXTURE_CHECKPOINT_DIRECTORY: directory,
     E2E_RUN_ID: "e2eparent123",
     E2E_TARGET: "production",
+    E2E_LEGACY_LOCAL: "0",
     E2E_FIXTURE_API_TOKEN: "x".repeat(40),
     PUBLIC_ORIGIN: origin,
     OIDC_ORGANIZATION_ID: "fixture-org",

@@ -18,13 +18,15 @@ beforeAll(async () => {
     NODE_ENV: "test",
     E2E_FIXTURE_CHECKPOINT_DIRECTORY: directory,
     E2E_RUN_ID: "e2eparent123",
-    E2E_TARGET: "production",
+    E2E_TARGET: "dev",
+    E2E_DEV_ORIGIN: origin,
+    E2E_LEGACY_LOCAL: "0",
     E2E_FIXTURE_API_TOKEN: "x".repeat(40),
     PUBLIC_ORIGIN: origin,
   })
   await e2eCheckpointStoreCreate(directory).save({
     version: 2,
-    target: "production",
+    target: "dev",
     origin,
     runId: "e2eparent123",
     createdAt: new Date().toISOString(),
@@ -80,7 +82,7 @@ test("runner journal prune rejects unregistered runs and incomplete context befo
     await expect(e2eJournalEventsPrune(runId)).rejects.toThrow("E2E_RUN_ID, E2E_TARGET")
     expect(requests).toHaveLength(0)
   } finally {
-    process.env.E2E_TARGET = "production"
+    process.env.E2E_TARGET = "dev"
   }
 })
 

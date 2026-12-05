@@ -152,11 +152,18 @@ test("replays global summaries in order", async () => {
 
   liveSubscription.globalSummaryPublish(userId, globalFrame(2))
   const received: Array<ReturnType<typeof parseFrame>> = []
+  const decoder = new TextDecoder()
+  let pending = ""
   while (received.length < 2) {
     const next = await reader.read()
     expect(next.done).toBe(false)
     if (next.done || next.value === undefined) break
-    received.push(parseFrame(next.value))
+    pending += decoder.decode(next.value, { stream: true })
+    const frames = pending.split(/\r?\n\r?\n/)
+    pending = frames.pop() ?? ""
+    for (const frame of frames) {
+      if (/^data: /m.test(frame)) received.push(parseFrame(new TextEncoder().encode(frame)))
+    }
   }
   expect(received.map((frame) => frame.data.globalSequence)).toEqual([1, 2])
   expect(received.every((frame) => !Object.hasOwn(frame.data, "sequence"))).toBe(true)

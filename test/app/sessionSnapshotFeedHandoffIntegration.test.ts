@@ -186,16 +186,25 @@ test.skipIf(!databaseAvailable)(
     const reader = feedResponse.body?.getReader()
     expect(reader).toBeDefined()
     if (reader === undefined) return
-    const first = await Promise.race([
-      reader.read(),
-      new Promise<never>((_, reject) =>
-        setTimeout(() => reject(new Error("Timed out waiting for the replayed event.")), 1_000),
-      ),
-    ])
-    expect(first.done).toBe(false)
-    if (first.done || first.value === undefined) return
-
-    const text = new TextDecoder().decode(first.value)
+    const decoder = new TextDecoder()
+    let text = ""
+    let timeout: ReturnType<typeof setTimeout> | undefined
+    try {
+      await Promise.race([
+        (async () => {
+          while (!/^data: .+\r?\n\r?\n/m.test(text)) {
+            const chunk = await reader.read()
+            if (chunk.done) throw new Error("Feed closed before the replayed event.")
+            text += decoder.decode(chunk.value, { stream: true })
+          }
+        })(),
+        new Promise<never>((_, reject) => {
+          timeout = setTimeout(() => reject(new Error("Timed out waiting for the replayed event.")), 1_000)
+        }),
+      ])
+    } finally {
+      clearTimeout(timeout)
+    }
     const dataLines = [...text.matchAll(/^data: (.+)$/gm)].map((match) => match[1])
     expect(dataLines).toHaveLength(1)
     const frame = JSON.parse(dataLines[0] ?? "null") as {

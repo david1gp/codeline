@@ -28,9 +28,9 @@ test("the known managed consumer inventory remains explicit", () => {
 })
 
 test("the managed service uses the active adaptive checkout", () => {
-  expect(apiUnit).toContain("WorkingDirectory=%h/adaptive/codeline")
-  expect(apiUnit).toContain("EnvironmentFile=%h/adaptive/codeline/.env")
-  expect(apiUnit).toContain("ExecStartPost=%h/adaptive/codeline/ops/dev/codeline-dev.sh wait api")
+  expect(apiUnit).toContain("WorkingDirectory=/adaptive/codeline")
+  expect(apiUnit).toContain("EnvironmentFile=/adaptive/codeline/.env")
+  expect(apiUnit).toContain("ExecStartPost=/adaptive/codeline/ops/dev/codeline-dev.sh wait api")
   expect(apiUnit).not.toContain("%h/codeline")
   expect(installScript).toContain('stable_checkout="$HOME/adaptive/codeline"')
   expect(installScript).not.toContain('stable_checkout="$HOME/codeline"')
