@@ -36,7 +36,7 @@ export function ProjectGitPanel(props: { state: ProjectGitPanelView }) {
           <p class="text-xs text-faint">This project root is not a Git repository.</p>
         </Match>
         <Match when={true}>
-          <div class="grid min-w-0 gap-4 xl:grid-cols-2">
+          <div class="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-4 xl:grid-cols-2">
             <div class="min-w-0">
               <h3 class="m-0 text-xs font-semibold uppercase tracking-wide text-faint">Working tree</h3>
               <Show when={state.diffSummary()}>
@@ -128,7 +128,7 @@ export function ProjectGitPanel(props: { state: ProjectGitPanelView }) {
                           </label>
                           <input
                             id={`rename-${branch.name}`}
-                            class="min-w-0 flex-1 rounded border border-line-strong bg-surface px-2 py-1 text-xs text-strong"
+                            class="min-w-0 flex-1 basis-0 rounded border border-line-strong bg-surface px-2 py-1 text-xs text-strong"
                             name="newBranch"
                             value={branch.name}
                             required

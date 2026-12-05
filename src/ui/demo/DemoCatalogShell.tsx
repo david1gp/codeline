@@ -131,14 +131,14 @@ export function DemoCatalogShell(props: { state: ReturnType<typeof demoAppStateC
             </Match>
             <Match when={props.state.specimen()}>
               {(specimen) => (
-                <div class="grid h-full min-h-0 grid-rows-[auto_minmax(0,1fr)]">
+                <div class="grid h-full min-h-0 grid-cols-[minmax(0,1fr)] grid-rows-[auto_minmax(0,1fr)]">
                   <div class="flex min-h-12 flex-wrap items-center gap-3 border-line border-b bg-surface px-4 max-[760px]:min-h-11">
                     <a class="text-xs text-faint no-underline hover:text-foreground" href={urlDemo()}>
                       Catalog
                     </a>
                     <span class="text-placeholder">/</span>
                     <strong class="text-xs">{specimen().label}</strong>
-                    <nav class="ml-auto flex gap-1" aria-label="Specimen variants">
+                    <nav class="ml-auto flex min-w-0 flex-wrap gap-1" aria-label="Specimen variants">
                       <For each={specimen().variants}>
                         {(variant) => (
                           <button
