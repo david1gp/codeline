@@ -3,7 +3,113 @@ import { mkdtemp, rm } from "node:fs/promises"
 import os from "node:os"
 import path from "node:path"
 import { createClient } from "@libsql/client"
+import * as v from "valibot"
+import { agentConfigurationSchema } from "../../../src/agents/schema/agentConfigurationSchema.js"
 import { databaseMigrate } from "../../../src/database/databaseMigrate.js"
+import { providerAgentCatalogConfigurationCompile } from "../../../src/providers/catalog/providerAgentCatalogConfigurationCompile.js"
+import { providerAgentCatalogLoad } from "../../../src/providers/catalog/providerAgentCatalogLoad.js"
+
+test("the legacy provider migration upgrades configurations without changing other agents", async () => {
+  const directoryPath = await mkdtemp(path.join(os.tmpdir(), "codeline-provider-migrate."))
+  const filePath = path.join(directoryPath, "db.sqlite")
+  const client = createClient({ url: `file://${filePath}` })
+  try {
+    expect((await databaseMigrate(filePath)).success).toBe(true)
+    await client.execute("DELETE FROM __drizzle_migrations WHERE created_at = 1791528364397")
+    await client.execute("INSERT INTO identity_organization (id, external_id, name) VALUES ('org', 'org', 'Org')")
+    await client.execute(
+      "INSERT INTO server (id, organization_id, name, endpoint) VALUES ('server', 'org', 'Server', 'http://localhost')",
+    )
+    const legacy = {
+      provider: "codex-lb",
+      model: "gpt-5.6-luna",
+      baseUrl: "https://codex.contentoren.de/v1",
+      apiKey: "$CODEX_LB_API_TOKEN",
+      tools: { bash: true },
+      generation: { reasoningEffort: "high" },
+    }
+    const custom = { ...legacy, model: "gpt-5.6-sol", baseUrl: "https://custom.example/v1" }
+    const catalog = await providerAgentCatalogLoad(path.resolve(import.meta.dir, "../../.."))
+    if (!catalog.success) throw new Error(catalog.errorMessage)
+    const compiled = providerAgentCatalogConfigurationCompile(catalog.data)
+    if (!compiled.success) throw new Error(compiled.errorMessage)
+    const build = compiled.data.find(({ agent }) => agent.id === "build")?.configuration
+    if (build?.provider !== "multisub" || !build.modelMetadata) throw new Error("Missing build fixture")
+    const metadata = {
+      ...build,
+      provider: "codex-lb",
+      model: "gpt-5.6-luna",
+      baseUrl: legacy.baseUrl,
+      apiKey: legacy.apiKey,
+      modelMetadata: {
+        ...build.modelMetadata,
+        id: "gpt-5.6-luna",
+        name: "GPT 5.6 Luna (codex-lb)",
+        family: "gpt-5.6",
+        providerId: "codex-lb",
+        connection: {
+          ...build.modelMetadata.connection,
+          endpoint: { ...build.modelMetadata.connection.endpoint, url: legacy.baseUrl },
+          provider: "codex-lb",
+          baseUrl: legacy.baseUrl,
+          apiKey: legacy.apiKey,
+          env: ["$CODEX_LB_API_TOKEN"],
+        },
+      },
+    }
+    const customNested = {
+      ...metadata,
+      modelMetadata: {
+        ...metadata.modelMetadata,
+        connection: {
+          ...metadata.modelMetadata.connection,
+          endpoint: { ...metadata.modelMetadata.connection.endpoint, url: "https://custom.example/v1" },
+        },
+      },
+    }
+    const unknown = { ...legacy, model: "private-model" }
+    const customSecret = { ...legacy, apiKey: "$CUSTOM_KEY" }
+    const unrelated = { provider: "deterministic", model: "test", tools: { bash: false } }
+    for (const [id, configuration] of Object.entries({
+      legacy,
+      custom,
+      customNested,
+      metadata,
+      unknown,
+      customSecret,
+      unrelated,
+    })) {
+      await client.execute({
+        sql: "INSERT INTO agent (id, server_id, name, role, configuration) VALUES (?, 'server', ?, 'coding', ?)",
+        args: [id, id, JSON.stringify(configuration)],
+      })
+    }
+    expect((await databaseMigrate(filePath)).success).toBe(true)
+    const rows = await client.execute("SELECT id, configuration FROM agent ORDER BY id")
+    const configs = Object.fromEntries(rows.rows.map((row) => [row.id, JSON.parse(String(row.configuration))]))
+    expect(configs.legacy).toEqual({
+      ...legacy,
+      provider: "multisub",
+      model: "gpt-6-luna",
+      baseUrl: "https://multisub.contentoren.de/v1",
+      apiKey: "$MULTISUB_API_KEY",
+    })
+    expect(configs.custom).toEqual(custom)
+    expect(configs.customNested).toEqual(customNested)
+    expect(configs.unknown).toEqual(unknown)
+    expect(configs.customSecret).toEqual(customSecret)
+    expect(configs.metadata.model).toBe("gpt-6-luna")
+    expect(configs.metadata.modelMetadata).toEqual(build.modelMetadata)
+    expect(v.safeParse(agentConfigurationSchema, configs.metadata).success).toBe(true)
+    expect(configs.unrelated).toEqual(unrelated)
+    expect(v.safeParse(agentConfigurationSchema, configs.legacy).success).toBe(true)
+    expect((await databaseMigrate(filePath)).success).toBe(true)
+    expect((await client.execute("SELECT id, configuration FROM agent ORDER BY id")).rows).toEqual(rows.rows)
+  } finally {
+    client.close()
+    await rm(directoryPath, { recursive: true, force: true })
+  }
+})
 
 test("database migrations apply the checked-in SQLite baseline", async () => {
   const directoryPath = await mkdtemp(path.join(os.tmpdir(), "codeline-migrate."))
