@@ -33,7 +33,7 @@ const metadata: OidcProviderMetadata = {
   jwksUri: "https://issuer.codeline.test/jwks",
   responseTypesSupported: ["code"],
   tokenEndpoint: "https://issuer.codeline.test/token",
-  tokenEndpointAuthMethodsSupported: ["client_secret_basic"],
+  tokenEndpointAuthMethodsSupported: ["client_secret_basic", "client_secret_post"],
   userinfoEndpoint: "https://issuer.codeline.test/userinfo",
 }
 const multiProviderConfiguration = {
@@ -110,6 +110,7 @@ test("OIDC callback uses the exact configured path, validates the mocked token a
   expect(response.headers.get("set-cookie")).toContain("Max-Age=0")
   expect(response.headers.get("set-cookie")).toContain("__Host-codeline-session=fresh-session")
   expect(tokenRequestBody).toContain("code_verifier=stored-code-verifier")
+  expect(new URLSearchParams(tokenRequestBody).has("client_secret")).toBe(false)
   expect(tokenRequestAuthorization).toContain("Basic ")
   expect(storedProfile).toEqual({
     displayName: "Verified User",
@@ -235,7 +236,12 @@ test("OIDC callback rejects a provider organization ID accepted by another issue
   const providerConfiguration = multiProviderConfiguration.oidcProviders.authworks
   const app = callbackApp({
     configuration: multiProviderConfiguration,
-    consume: async () => createResult({ ...transaction, issuer: providerConfiguration.issuer }),
+    consume: async () =>
+      createResult({
+        ...transaction,
+        issuer: providerConfiguration.issuer,
+        redirectUri: multiProviderConfiguration.oidcCallbackUrl,
+      }),
     identityUpsert: async () => {
       identityCalled = true
       return createResult(applicationUser)
@@ -324,7 +330,12 @@ test("OIDC callback rejects a consumed transaction issuer without configured pro
   let discoveryCalled = false
   const app = callbackApp({
     configuration: multiProviderConfiguration,
-    consume: async () => createResult({ ...transaction, issuer: "https://unknown.codeline.test" }),
+    consume: async () =>
+      createResult({
+        ...transaction,
+        issuer: "https://unknown.codeline.test",
+        redirectUri: multiProviderConfiguration.oidcCallbackUrl,
+      }),
     providerDiscovery: async () => {
       discoveryCalled = true
       return createResult(authworksMetadata)
