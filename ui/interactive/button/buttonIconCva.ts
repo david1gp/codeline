@@ -1,6 +1,6 @@
+import { cn } from "cn"
 import { type ButtonVariant, buttonVariant } from "#ui/interactive/button/buttonCva.js"
 import { classArr } from "#ui/utils/classArr.js"
-import { classMerge } from "#ui/utils/classMerge.js"
 
 const classesTextFillBlack = "text-black fill-black"
 const classesTextFillWhite = "text-white fill-white"
@@ -53,12 +53,12 @@ const buttonIconClasses = {
   filledBlueGreenGradient: classesWhiteWhite,
   filledIndigoGradient: classesWhiteWhite,
   // outlined colors
-  outlineRed: classArr("text-red-500 fill-red-500 dark:text-red-700 dark:fill-red-700"),
+  outlineRed: classArr("text-red-500 fill-red-500 dark:text-red-300 dark:fill-red-300"),
 } as const satisfies Record<ButtonVariant, string>
 
 export function buttonIconCva(
   variant: ButtonVariant = buttonVariant.ghost,
   ...customClasses: (string | boolean | undefined | null | 0 | 0n)[]
 ) {
-  return classMerge(baseClasses, buttonIconClasses[variant], customClasses)
+  return cn(baseClasses, buttonIconClasses[variant], customClasses)
 }

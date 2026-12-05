@@ -1,4 +1,4 @@
-import { Key } from "@solid-primitives/keyed"
+import { For } from "solid-js"
 import { ttt } from "#ui/i18n/ttt.js"
 import { classArr } from "#ui/utils/classArr.js"
 import type { SignalObject } from "#ui/utils/createSignalObject.js"
@@ -29,11 +29,7 @@ export type SwitchSingleTexts = {
 /** Segmented radio-group switch selecting one value. */
 export function SwitchSingle(p: SwitchSingleProps) {
   const filled = true
-  const texts =
-    p.texts ??
-    ({
-      noEntries: ttt("No entries"),
-    } as const satisfies SwitchSingleTexts)
+  const texts = () => p.texts ?? { noEntries: ttt("No entries") }
 
   return (
     <div
@@ -43,22 +39,22 @@ export function SwitchSingle(p: SwitchSingleProps) {
       class={classArr(
         "flex flex-wrap gap-2",
         // "grid gap-2 rounded-md p-2",
-        filled && "bg-white dark:bg-black", // bg
-        filled && "border border-slate-200 dark:border-slate-700", // border
+        filled && "bg-[var(--input-bg,#fff)] dark:bg-[var(--input-bg,#2e2f33)]", // bg
+        filled && "border border-input", // border
         p.class,
       )}
     >
-      <Key each={p.getOptions()} by={(item) => item} fallback={<NoItems texts={texts} />}>
+      <For each={p.getOptions()} fallback={<NoItems texts={texts()} />}>
         {(item) => (
           <Option
-            item={item()}
+            item={item}
             valueSignal={p.valueSignal}
             disabled={p.disabled}
             filled={filled}
             valueText={p.valueText}
           />
         )}
-      </Key>
+      </For>
     </div>
   )
 }
@@ -81,27 +77,35 @@ interface Option2Props extends MayHaveClass {
 
 function Option(p: Option2Props) {
   return (
-    <button
-      type="button"
-      role="radio"
-      disabled={p.disabled}
-      aria-checked={isChecked(p) ? "true" : "false"}
+    <label
       data-checked={isChecked(p)}
       data-state={isChecked(p) ? "checked" : "unchecked"}
       data-disabled={p.disabled}
-      value={isChecked(p) ? "on" : "off"}
       class={classArr(
-        "cursor-pointer select-none",
+        "select-none", // interaction
+        p.disabled ? "cursor-not-allowed opacity-50" : "cursor-pointer", // disabled
         "rounded-sm",
         "px-3 py-2 text-center",
-        isChecked(p) ? "bg-blue-500 text-white" : "hover:bg-slate-50 dark:hover:bg-slate-900", // bg hover
+        "border", // option outline
+        isChecked(p)
+          ? "border-blue-500 bg-blue-500 text-white"
+          : "border-input bg-[var(--input-bg,#fff)] dark:bg-[var(--input-bg,#2e2f33)]", // surface
+        !p.disabled && !isChecked(p) && "hover:bg-slate-50 dark:hover:bg-neutral-900", // hover
+        "has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-blue-500", // keyboard focus
         "flex gap-2",
         p.class,
       )}
-      onClick={() => optionToggle(p)}
     >
+      <input
+        type="radio"
+        class="peer sr-only"
+        value={p.item}
+        checked={isChecked(p)}
+        disabled={p.disabled}
+        onChange={() => optionToggle(p)}
+      />
       {getText(p)}
-    </button>
+    </label>
   )
 }
 

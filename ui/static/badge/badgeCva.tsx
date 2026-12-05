@@ -1,5 +1,5 @@
+import { cn } from "cn"
 import { classArr } from "#ui/utils/classArr.js"
-import { classMerge } from "#ui/utils/classMerge.js"
 
 export type BadgeVariant = keyof typeof badgeVariant
 
@@ -24,9 +24,9 @@ const baseClasses = classArr(
 )
 
 const variantClasses = {
-  subtle: "bg-slate-100 text-slate-900 dark:bg-slate-700 dark:text-slate-100",
+  subtle: "bg-slate-100 text-slate-900 dark:bg-neutral-700 dark:text-neutral-100",
   outline: "text-foreground",
-  contrast: "bg-slate-900 border-transparent text-white dark:bg-slate-50 dark:text-slate-900",
+  contrast: "bg-slate-900 border-transparent text-white dark:bg-neutral-50 dark:text-neutral-900",
   filledGreen: "bg-green-500 text-white border-green-500",
   filledYellow: "bg-yellow-500 text-white border-yellow-500",
   filledBlue: "bg-sky-500 text-white border-sky-500",
@@ -39,5 +39,5 @@ export function badgeCva1(
   variant: BadgeVariant | null = defaultVariant,
   ...customClasses: (string | boolean | undefined | null | 0)[]
 ) {
-  return classMerge(baseClasses, variantClasses[variant ?? defaultVariant], customClasses)
+  return cn(baseClasses, variantClasses[variant ?? defaultVariant], customClasses)
 }

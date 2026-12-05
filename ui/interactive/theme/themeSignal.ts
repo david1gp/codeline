@@ -1,34 +1,50 @@
 import { isServer } from "@solidjs/web"
 import * as v from "valibot"
-import { themeButtonTextDefault } from "#ui/interactive/theme/ThemeButtonText.js"
+import { themeTransitionRun } from "#ui/interactive/theme/themeTransitionRun.js"
 import {
   getThemeFromStorageOrBrowserPref,
   nextTheme2,
   setThemeToBrowser,
   type ThemeVariant,
-  themeIcon,
   themeLocalStorageKey,
   themeSchema,
   themeVariant,
 } from "#ui/interactive/theme/themeVariant.js"
-import { toastAdd } from "#ui/interactive/toast/toastAdd.js"
-import { toastVariant } from "#ui/interactive/toast/toastVariant.js"
 import { createSignalObject } from "#ui/utils/createSignalObject.js"
 
 export const themeSignal = createSignalObject<ThemeVariant>(themeVariant.os)
 
+let themeListenersRegistered = false
+
 export function themeInit() {
   if (isServer) return // Skip during SSR
   const theme = getThemeFromStorageOrBrowserPref()
-  themeSet(theme, false)
+  themeApply(theme)
+  if (themeListenersRegistered) return
+  themeListenersRegistered = true
   themeRegisterStorageListener()
+  themeRegisterOsListener()
+}
+
+/** Re-apply the OS preference when it changes while the "os" (System) theme is active. */
+function themeRegisterOsListener() {
+  const media = window.matchMedia("(prefers-color-scheme: dark)")
+  media.addEventListener("change", () => {
+    if (themeSignal.get() === themeVariant.os) {
+      themeTransitionRun(() => setThemeToBrowser(themeVariant.os))
+    }
+  })
 }
 
 export function themeSet(theme: ThemeVariant, saveToStorage: boolean) {
-  themeSignal.set(theme)
-  setThemeToBrowser(theme)
+  themeTransitionRun(() => themeApply(theme))
   if (!saveToStorage) return
   localStorage.setItem(themeLocalStorageKey, theme)
+}
+
+function themeApply(theme: ThemeVariant) {
+  themeSignal.set(theme)
+  setThemeToBrowser(theme)
 }
 
 function themeRegisterStorageListener() {
@@ -40,7 +56,7 @@ function themeRegisterStorageListener() {
       console.log("failed to parse storage event")
       return
     }
-    themeSet(result.output, false)
+    themeApply(result.output)
   }
   window.addEventListener("storage", onStorage)
   return () => {
@@ -51,10 +67,5 @@ function themeRegisterStorageListener() {
 export function themeRotate() {
   const currentTheme = themeSignal.get()
   const newTheme = nextTheme2(currentTheme)
-
-  const themeText = themeButtonTextDefault[newTheme]
-  const title = themeButtonTextDefault.setTheme(themeText)
-  const icon = themeIcon(newTheme)
-  toastAdd({ title, icon, variant: toastVariant.default })
   themeSet(newTheme, true)
 }

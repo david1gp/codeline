@@ -1,6 +1,7 @@
-import Dialog from "@corvu-next/dialog"
 import { mdiClose } from "@adaptive-ds/mdi/mdiClose.js"
-import { type Component, omit } from "solid-js"
+import Dialog, { type TriggerProps } from "@corvu-next/dialog"
+import { cn } from "cn"
+import { type Component, createSignal, omit, untrack } from "solid-js"
 import { classesDisabledDirectly } from "#ui/classes/classesDisabledDirectly.js"
 import { type ButtonCvaProps, buttonCvaIconOnly, buttonVariant } from "#ui/interactive/button/buttonCva.js"
 import { buttonIconCva } from "#ui/interactive/button/buttonIconCva.js"
@@ -9,7 +10,6 @@ import type { CorcuDialogTexts } from "#ui/interactive/dialog/CorcuDialogTexts.j
 import { corvuDialogTextDefault } from "#ui/interactive/dialog/CorcuDialogTexts.js"
 import { classesDialogContentMerge, classesDialogOverlayMerge } from "#ui/interactive/dialog/classesDialogContent.js"
 import { Icon } from "#ui/static/icon/Icon.jsx"
-import { classMerge } from "#ui/utils/classMerge.js"
 import type { HasIcon } from "#ui/utils/HasIcon.js"
 import type { HasTitle } from "#ui/utils/HasTitle.js"
 import type { MayHaveChildren } from "#ui/utils/MayHaveChildren.js"
@@ -19,14 +19,15 @@ import { isLoading, type MayHaveIsLoading } from "#ui/utils/MayHaveIsLoading.js"
 import { type ComponentProps } from "@solidjs/web"
 
 export interface CorvuDialogIconProps
-  extends Omit<ComponentProps<"button">, "title">,
+  extends Omit<ComponentProps<"button">, "title" | "class" | "ref" | "type">,
     ButtonCvaProps,
     HasIcon,
     HasTitle,
     MayHaveClass,
     MayHaveInnerClass,
     MayHaveChildren,
-    MayHaveIsLoading {
+    MayHaveIsLoading,
+    Pick<TriggerProps, "ref" | "type"> {
   dialogTitle: string
   description?: string
   titleClass?: string
@@ -36,6 +37,7 @@ export interface CorvuDialogIconProps
 
 /** Modal dialog opened by an icon-only trigger. */
 export const CorvuDialogIcon: Component<CorvuDialogIconProps> = (p) => {
+  const [trigger, setTrigger] = createSignal<HTMLElement>()
   const rest = omit(
     p,
     "variant",
@@ -52,14 +54,27 @@ export const CorvuDialogIcon: Component<CorvuDialogIconProps> = (p) => {
     "titleClass",
     "descriptionClass",
     "texts",
+    "ref",
   )
 
-  const texts = p.texts ?? corvuDialogTextDefault
+  const texts = () => p.texts ?? corvuDialogTextDefault
 
   return (
-    <Dialog>
+    <Dialog finalFocusEl={trigger()}>
       <Dialog.Trigger
-        class={buttonCvaIconOnly(p.variant, isLoading(p), p.disabled, classesButtonClickAnimation, p.class)}
+        ref={(element) => {
+          setTrigger(element)
+          const ref = untrack(() => p.ref)
+          if (typeof ref === "function") ref(element)
+        }}
+        class={buttonCvaIconOnly(
+          p.variant,
+          isLoading(p),
+          p.disabled === "" || p.disabled === true,
+          classesButtonClickAnimation,
+          p.class,
+        )}
+        disabled={p.disabled}
         title={p.title}
         {...rest}
       >
@@ -78,14 +93,14 @@ export const CorvuDialogIcon: Component<CorvuDialogIconProps> = (p) => {
         <Dialog.Content class={classesDialogContentMerge(p.innerClass)}>
           <header class="flex items-start justify-between mb-4">
             <div>
-              <Dialog.Label class={classMerge("text-lg font-semibold", p.titleClass)}>{p.dialogTitle}</Dialog.Label>
+              <Dialog.Label class={cn("text-lg font-semibold", p.titleClass)}>{p.dialogTitle}</Dialog.Label>
               {p.description && (
-                <Dialog.Description class={classMerge("text-muted-foreground", p.descriptionClass)}>
+                <Dialog.Description class={cn("text-muted-foreground", p.descriptionClass)}>
                   {p.description}
                 </Dialog.Description>
               )}
             </div>
-            <Dialog.Close class={buttonCvaIconOnly(buttonVariant.outline, false, false)} title={texts.closeDialog}>
+            <Dialog.Close class={buttonCvaIconOnly(buttonVariant.outline, false, false)} title={texts().closeDialog}>
               <Icon path={mdiClose} class={buttonIconCva(buttonVariant.outline, "")} />
             </Dialog.Close>
           </header>

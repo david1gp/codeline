@@ -1,4 +1,4 @@
-import { classMerge } from "#ui/utils/classMerge.js"
+import { cn } from "cn"
 import type { MayHaveClass } from "#ui/utils/MayHaveClass.js"
 
 export interface IconProps extends MayHaveClass {
@@ -12,10 +12,11 @@ export function Icon(p: IconProps) {
   return (
     <svg
       viewBox={"0 0 24 24"}
-      aria-hidden={!p.title ? "true" : "false"}
+      aria-hidden={p.title ? "false" : "true"}
       stroke-width={0.5}
-      class={classMerge("size-6 shrink-0 align-middle dark:fill-white", p.class)}
+      class={cn("size-6 shrink-0 align-middle fill-current", p.class)}
     >
+      <title>{p.title}</title>
       <path d={p.path} />
     </svg>
   )

@@ -1,8 +1,9 @@
 import { mdiCheck } from "@adaptive-ds/mdi/mdiCheck.js"
 import { mdiClose } from "@adaptive-ds/mdi/mdiClose.js"
 import { mdiPlus } from "@adaptive-ds/mdi/mdiPlus.js"
-import { Key } from "@solid-primitives/keyed"
-import { For, merge } from "solid-js"
+import { cn } from "cn"
+import { For } from "solid-js"
+import { classesInputSurface } from "#ui/input/input/classesInputSurface.js"
 import type { SelectMultipleTexts } from "#ui/input/select/SelectMultipleTexts.js"
 import { selectMultipleTextDefault } from "#ui/input/select/SelectMultipleTexts.js"
 import { ButtonIcon } from "#ui/interactive/button/ButtonIcon.jsx"
@@ -11,7 +12,6 @@ import type { CorvuPopoverProps } from "#ui/interactive/popover/CorvuPopover.jsx
 import { CorvuPopover } from "#ui/interactive/popover/CorvuPopover.jsx"
 import { classesGridCols3xl } from "#ui/static/grid/classesGridCols.js"
 import { classArr } from "#ui/utils/classArr.js"
-import { classMerge } from "#ui/utils/classMerge.js"
 import type { SignalObject } from "#ui/utils/createSignalObject.js"
 import type { HasGetOptions } from "#ui/utils/HasGetOptions.js"
 import type { HasValueSignalStringArray } from "#ui/utils/HasValueSignalStringArray.js"
@@ -45,20 +45,13 @@ export interface SelectMultipleProps
 
 /** Popover multi-select showing chosen values as removable chips. */
 export function SelectMultiple(p: SelectMultipleProps) {
-  const texts = p.texts ?? selectMultipleTextDefault
-
-  const buttonClass = classMerge(p.addEntryClass, p.buttonProps.class)
-  const buttonProps = merge(p.buttonProps, {
-    icon: mdiPlus,
-    children: p.textAddEntry ?? texts.addEntry,
-    class: buttonClass,
-    disabled: p.disabled,
-  })
+  const texts = () => p.texts ?? selectMultipleTextDefault
   return (
     <div
       id={p.id}
       class={classArr(
-        "group border border-input",
+        "group border", // border
+        classesInputSurface, // surface
         "px-2 py-2 text-sm",
         "ring-offset-background ",
         "rounded-md",
@@ -67,8 +60,19 @@ export function SelectMultiple(p: SelectMultipleProps) {
         p.class,
       )}
     >
-      <SelectedValues valueSignal={p.valueSignal} valueText={p.valueText} noItemsClass={p.noItemsClass} texts={texts} />
-      <CorvuPopover {...buttonProps}>
+      <SelectedValues
+        valueSignal={p.valueSignal}
+        valueText={p.valueText}
+        noItemsClass={p.noItemsClass}
+        texts={texts()}
+      />
+      <CorvuPopover
+        {...p.buttonProps}
+        icon={p.buttonProps.icon ?? mdiPlus}
+        buttonChildren={p.buttonProps.buttonChildren ?? p.textAddEntry ?? texts().addEntry}
+        class={cn(p.addEntryClass, p.buttonProps.class)}
+        disabled={p.disabled ?? p.buttonProps.disabled}
+      >
         <OptionList
           id={p.id}
           valueSignal={p.valueSignal}
@@ -78,7 +82,7 @@ export function SelectMultiple(p: SelectMultipleProps) {
           listOptionClass={p.listOptionClass}
           innerClass={p.innerClass}
           disabled={p.disabled}
-          texts={texts}
+          texts={texts()}
         />
       </CorvuPopover>
     </div>
@@ -95,11 +99,9 @@ interface SelectedValuesProps {
 function SelectedValues(p: SelectedValuesProps) {
   return (
     <ul class={"flex flex-wrap gap-1 m-0 p-0 list-none"}>
-      <Key each={p.valueSignal.get()} by={(item) => item} fallback={<NoItems class={p.noItemsClass} texts={p.texts} />}>
-        {(item) => (
-          <SelectedValue option={item()} valueSignal={p.valueSignal} valueText={p.valueText} texts={p.texts} />
-        )}
-      </Key>
+      <For each={p.valueSignal.get()} fallback={<NoItems class={p.noItemsClass} texts={p.texts} />}>
+        {(item) => <SelectedValue option={item} valueSignal={p.valueSignal} valueText={p.valueText} texts={p.texts} />}
+      </For>
     </ul>
   )
 }
@@ -192,7 +194,7 @@ function ListOption(p: ListOptionProps) {
         toggleOption(p)
       }}
       variant={buttonVariant.ghost}
-      class={classMerge("justify-start", p.listOptionClass)}
+      class={cn("justify-start", p.listOptionClass)}
       disabled={p.disabled}
     >
       {label()}
@@ -230,11 +232,11 @@ interface NoItemsProps extends MayHaveClass {
 function NoItems(p: NoItemsProps) {
   return (
     <div
-      class={classMerge(
+      class={cn(
         "py-2 px-3",
         // button
         "rounded-md ring-offset-background", // rounded, rings
-        "border border-slate-200 dark:border-slate-700 dark:hover:bg-slate-900", // border
+        "border border-input dark:hover:bg-neutral-900", // border
         p.class,
       )}
     >

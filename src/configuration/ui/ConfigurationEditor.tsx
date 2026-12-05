@@ -1,5 +1,5 @@
 import { For, Show } from "solid-js"
-import { Checkbox } from "#ui/input/check/Checkbox.jsx"
+import { ConfigurationCheckbox as Checkbox } from "./ConfigurationCheckbox.jsx"
 import { Input } from "#ui/input/input/Input.jsx"
 import { Textarea } from "#ui/input/textarea/Textarea.jsx"
 import { Button } from "#ui/interactive/button/Button.jsx"

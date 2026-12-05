@@ -1,0 +1,224 @@
+/* ---------- Sliding active indicator ---------- */
+
+/* Absolutely positioned by appSidebarIndicatorCreate (transform + width/height); sits behind the
+   entries and carries the flat active background while the entry itself goes transparent (gated by
+   data-indicator-ready on the container). The accent bar stays on the entry. */
+.app-sidebar-indicator {
+  position: absolute;
+  left: 0;
+  top: 0;
+  border-radius: 0.375rem;
+  background: rgb(0 0 0 / 0.05);
+  pointer-events: none;
+  transition:
+    transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    width 220ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    height 220ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    opacity 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.dark .app-sidebar-indicator {
+  background: rgb(255 255 255 / 0.15);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-sidebar-indicator {
+    transition: none;
+  }
+}
+
+/* Flyout-open rail tiles keep their docked tab look. */
+.app-sidebar-entries[data-indicator-ready]
+  [data-nav-entry]:is([aria-current="page"], [data-active]):not([data-flyout-open]) {
+  background: transparent;
+}
+
+/* ---------- Scrollable group list ---------- */
+
+/* List-scroll mode (default): fixed chrome stays put while only each open group's
+   item list scrolls. The nav never overflows, so there is exactly one scrollbar.
+   appSidebarScrollFallbackCreate toggles data-scroll-fallback for low heights. */
+.app-sidebar-entries:not([data-scroll-fallback]) {
+  overflow-y: hidden;
+}
+
+.app-sidebar-scroll-list {
+  scrollbar-width: thin;
+  scrollbar-color: rgb(0 0 0 / 0.28) transparent;
+  overscroll-behavior: contain;
+}
+
+.dark .app-sidebar-scroll-list {
+  scrollbar-color: rgb(255 255 255 / 0.3) transparent;
+}
+
+/* Soft edge fades, toggled per scroll direction by appSidebarScrollFadeCreate. */
+.app-sidebar-scroll-list[data-scroll-top] {
+  -webkit-mask-image: linear-gradient(to bottom, transparent, black 16px);
+  mask-image: linear-gradient(to bottom, transparent, black 16px);
+}
+
+.app-sidebar-scroll-list[data-scroll-bottom] {
+  -webkit-mask-image: linear-gradient(to bottom, black calc(100% - 16px), transparent);
+  mask-image: linear-gradient(to bottom, black calc(100% - 16px), transparent);
+}
+
+.app-sidebar-scroll-list[data-scroll-top][data-scroll-bottom] {
+  -webkit-mask-image: linear-gradient(to bottom, transparent, black 16px, black calc(100% - 16px), transparent);
+  mask-image: linear-gradient(to bottom, transparent, black 16px, black calc(100% - 16px), transparent);
+}
+
+/* Fallback mode: every list renders at full height and only the nav scrolls.
+   Both axes must read visible: with overflow-x hidden, a lone overflow-y
+   visible computes back to auto, keeping the list a scroll container whose
+   overscroll-behavior contain then swallows every wheel event. */
+.app-sidebar-entries[data-scroll-fallback] .app-sidebar-scroll-list {
+  overflow: visible;
+  flex: none;
+  overscroll-behavior: auto;
+}
+
+.app-sidebar-entries[data-scroll-fallback] .app-sidebar-scroll-group {
+  min-height: 0;
+  flex: none;
+}
+
+/* ---------- Badges and progress ---------- */
+
+.app-sidebar-badge-accent {
+  background: color-mix(in oklab, var(--app-sidebar-accent, #2563eb) 15%, transparent);
+  color: color-mix(in oklab, var(--app-sidebar-accent, #2563eb) 75%, black);
+}
+
+.dark .app-sidebar-badge-accent {
+  background: color-mix(in oklab, var(--app-sidebar-accent, #2563eb) 25%, transparent);
+  color: color-mix(in oklab, var(--app-sidebar-accent, #2563eb) 55%, white);
+}
+
+.app-sidebar-progress {
+  background: var(--app-sidebar-accent, #2563eb);
+}
+
+.app-sidebar-progress-track {
+  background: rgb(0 0 0 / 0.1);
+}
+
+.dark .app-sidebar-progress-track {
+  background: rgb(255 255 255 / 0.15);
+}
+
+/* Stacked label + progress bar: the row grows from 32px to fit both. */
+[data-nav-entry][data-progress] {
+  height: auto;
+  min-height: 2rem;
+  padding-top: 3px;
+  padding-bottom: 3px;
+}
+
+/* ---------- Area switcher ---------- */
+
+.app-area-segments {
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 0.5rem;
+  background: rgb(0 0 0 / 0.05);
+}
+
+.dark .app-area-segments {
+  background: rgb(255 255 255 / 0.08);
+}
+
+.app-area-segment,
+.app-area-option,
+.app-area-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  border-radius: 0.375rem;
+  cursor: pointer;
+  font-weight: 500;
+}
+
+.app-area-segment {
+  flex: 1 1 0;
+  min-width: 0;
+  white-space: nowrap;
+  padding: 0.3rem 0.15rem;
+  color: var(--color-neutral-500);
+}
+
+.dark .app-area-segment {
+  color: var(--color-neutral-400);
+}
+
+.app-area-segment:hover {
+  color: var(--color-neutral-950);
+}
+
+.dark .app-area-segment:hover {
+  color: var(--color-neutral-50);
+}
+
+.app-area-segment[data-active] {
+  color: var(--color-neutral-950);
+  background: white;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.1);
+}
+
+.dark .app-area-segment[data-active] {
+  color: var(--color-neutral-50);
+  background: rgb(255 255 255 / 0.15);
+  box-shadow: none;
+}
+
+.app-area-option {
+  width: 100%;
+  justify-content: flex-start;
+  padding: 0.4rem 0.6rem;
+}
+
+.app-area-option[data-active] {
+  background: rgb(0 0 0 / 0.05);
+}
+
+.dark .app-area-option[data-active] {
+  background: rgb(255 255 255 / 0.15);
+}
+
+.app-area-trigger {
+  min-height: 2rem;
+}
+
+.app-area-rail {
+  width: 2rem;
+  height: 2rem;
+}
+
+.app-area-select {
+  width: 100%;
+  padding: 0.4rem 0.5rem;
+  background: rgb(0 0 0 / 0.05);
+}
+
+.dark .app-area-select {
+  background: rgb(255 255 255 / 0.08);
+}
+
+.app-area-trigger:hover,
+.app-area-option:not([data-active]):hover {
+  background: rgb(0 0 0 / 0.08);
+}
+
+.dark .app-area-trigger:hover,
+.dark .app-area-option:not([data-active]):hover {
+  background: rgb(255 255 255 / 0.12);
+}
+
+.app-area-trigger:focus-visible,
+.app-area-option:focus-visible,
+.app-area-segment:focus-visible {
+  outline: 2px solid var(--app-sidebar-accent, #2563eb);
+  outline-offset: 2px;
+}

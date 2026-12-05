@@ -1,9 +1,9 @@
+import { cn } from "cn"
 import { omit } from "solid-js"
 import type { GridFeatureType } from "#ui/static/grid/GridFeatureType.js"
 import { Icon } from "#ui/static/icon/Icon.jsx"
 import { classArr } from "#ui/utils/classArr.js"
-import { classMerge } from "#ui/utils/classMerge.js"
-import { type ComponentProps } from "@solidjs/web";
+import { type ComponentProps } from "@solidjs/web"
 
 export interface FeatureGridSectionProps extends ComponentProps<"section"> {
   id: string
@@ -21,32 +21,44 @@ export interface FeatureGridSectionProps extends ComponentProps<"section"> {
 
 /** Section displaying features in a responsive icon grid. */
 export function FeatureGridSection(p: FeatureGridSectionProps) {
-  const rest = omit(p, "id", "title", "titleClass", "subtitle1", "subtitle1Class", "subtitle2", "subtitle2Class", "features", "headerClass", "gridClass", "cardClass", "class")
+  const rest = omit(
+    p,
+    "id",
+    "title",
+    "titleClass",
+    "subtitle1",
+    "subtitle1Class",
+    "subtitle2",
+    "subtitle2Class",
+    "features",
+    "headerClass",
+    "gridClass",
+    "cardClass",
+    "class",
+  )
   return (
-    <section id={p.id} class={classMerge("w-full", "py-25 px-4", p.class)} {...rest}>
+    <section id={p.id} class={cn("w-full", "py-25 px-4", p.class)} {...rest}>
       <div class={classArr("max-w-7xl mx-auto", "text-center mb-8", p.headerClass)}>
         <h2 class={classArr("text-3xl sm:text-4xl font-bold", "mb-4", "group flex items-center justify-center")}>
           <span>{p.title}</span>
           <a
-            href={"#" + p.id}
+            href={`#${p.id}`}
             class="opacity-0 group-hover:opacity-100 p-1 rounded hidden sm:flex"
             title="Link to this section"
           >
             <Icon
               path="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"
-              class="size-6 fill-gray-500 dark:fill-gray-500"
+              class="size-6 fill-gray-500 dark:fill-neutral-500"
             />
           </a>
         </h2>
-        <p class={classMerge("text-xl text-muted-foreground mx-auto", p.subtitle1Class)}>{p.subtitle1}</p>
-        {p.subtitle2 && (
-          <p class={classMerge("text-xl text-muted-foreground mx-auto mt-1", p.subtitle2Class)}>{p.subtitle2}</p>
-        )}
+        <p class={cn("text-xl text-muted-foreground mx-auto", p.subtitle1Class)}>{p.subtitle1}</p>
+        {p.subtitle2 && <p class={cn("text-xl text-muted-foreground mx-auto mt-1", p.subtitle2Class)}>{p.subtitle2}</p>}
       </div>
 
-      <div class={classMerge("grid md:grid-cols-2 lg:grid-cols-3 gap-8", "max-w-7xl mx-auto", p.gridClass)}>
+      <div class={cn("grid md:grid-cols-2 lg:grid-cols-3 gap-8", "max-w-7xl mx-auto", p.gridClass)}>
         {p.features.map((feature) => (
-          <div class={classMerge("bg-white dark:bg-gray-800", "rounded-lg p-6", "shadow-md lg:shadow-lg", p.cardClass)}>
+          <div class={cn("bg-white dark:bg-neutral-800", "rounded-lg p-6", "shadow-md lg:shadow-lg", p.cardClass)}>
             <div class="flex items-center gap-3 mb-4">
               <Icon path={feature.icon} class="size-8" />
               <h3 class="text-xl font-semibold">{feature.title}</h3>

@@ -1,6 +1,7 @@
-import Dialog from "@corvu-next/dialog"
 import { mdiChevronDown } from "@adaptive-ds/mdi/mdiChevronDown.js"
 import { mdiClose } from "@adaptive-ds/mdi/mdiClose.js"
+import Dialog from "@corvu-next/dialog"
+import { cn } from "cn"
 import { createSignal, type Element as JSXElement, onSettled, Show } from "solid-js"
 import { buttonCvaIconOnly, buttonVariant } from "#ui/interactive/button/buttonCva.js"
 import { buttonIconCva } from "#ui/interactive/button/buttonIconCva.js"
@@ -8,7 +9,6 @@ import type { CorcuDialogTexts } from "#ui/interactive/dialog/CorcuDialogTexts.j
 import { corvuDialogTextDefault } from "#ui/interactive/dialog/CorcuDialogTexts.js"
 import { classesDialogContentMerge, classesDialogOverlayMerge } from "#ui/interactive/dialog/classesDialogContent.js"
 import { Icon } from "#ui/static/icon/Icon.jsx"
-import { classMerge } from "#ui/utils/classMerge.js"
 import type { MayHaveClass } from "#ui/utils/MayHaveClass.js"
 
 export interface DetailsDialogProps extends MayHaveClass {
@@ -29,7 +29,7 @@ export interface DetailsDialogProps extends MayHaveClass {
 
 const detailsClasses = [
   "group",
-  "bg-white dark:bg-gray-800",
+  "bg-white dark:bg-neutral-800",
   "rounded-lg border border-gray-200",
   "shadow-sm",
   "overflow-hidden",
@@ -46,8 +46,9 @@ const summaryClasses = ["flex items-center justify-between gap-4", "p-6", "curso
  * modal (focus trap, scroll lock, escape) opened by an equivalent trigger button.
  */
 export function DetailsDialog(p: DetailsDialogProps) {
-  const texts = p.texts ?? corvuDialogTextDefault
+  const texts = () => p.texts ?? corvuDialogTextDefault
   const [enhanced, setEnhanced] = createSignal(false)
+  const [trigger, setTrigger] = createSignal<HTMLElement>()
   onSettled(() => {
     setEnhanced(true)
   })
@@ -57,7 +58,7 @@ export function DetailsDialog(p: DetailsDialogProps) {
       {p.summaryEl ? p.summaryEl() : <h3 class="text-xl font-semibold">{p.title}</h3>}
       <Icon
         path={mdiChevronDown}
-        class="size-7 text-gray-400 transition-transform group-open:rotate-180 group-data-open:rotate-180 dark:text-gray-600"
+        class="size-7 text-gray-400 transition-transform group-open:rotate-180 group-data-open:rotate-180 dark:text-neutral-600"
       />
     </>
   )
@@ -66,27 +67,24 @@ export function DetailsDialog(p: DetailsDialogProps) {
     <Show
       when={enhanced()}
       fallback={
-        <details class={classMerge(detailsClasses, p.class)}>
+        <details class={cn(detailsClasses, p.class)}>
           <summary
-            class={classMerge(
-              summaryClasses,
-              "hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors",
-              p.summaryClass,
-            )}
+            class={cn(summaryClasses, "hover:bg-gray-50 dark:hover:bg-neutral-700 transition-colors", p.summaryClass)}
           >
             {face()}
           </summary>
-          <div class="p-6 border-t border-gray-200 dark:border-gray-700">{p.content()}</div>
+          <div class="p-6 border-t border-gray-200 dark:border-neutral-700">{p.content()}</div>
         </details>
       }
     >
-      <Dialog>
+      <Dialog finalFocusEl={trigger()}>
         <Dialog.Trigger
-          class={classMerge(
+          ref={setTrigger}
+          class={cn(
             "group",
             detailsClasses,
             summaryClasses,
-            "hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors",
+            "hover:bg-gray-50 dark:hover:bg-neutral-700 transition-colors",
             p.summaryClass,
             p.class,
           )}
@@ -99,7 +97,7 @@ export function DetailsDialog(p: DetailsDialogProps) {
           <Dialog.Content class={classesDialogContentMerge(p.innerClass)}>
             <header class="flex items-center justify-between gap-2 mb-4">
               <Dialog.Label class="text-lg font-semibold">{p.title}</Dialog.Label>
-              <Dialog.Close class={buttonCvaIconOnly(buttonVariant.outline, false, false)} title={texts.closeDialog}>
+              <Dialog.Close class={buttonCvaIconOnly(buttonVariant.outline, false, false)} title={texts().closeDialog}>
                 <Icon path={mdiClose} class={buttonIconCva(buttonVariant.outline, "")} />
               </Dialog.Close>
             </header>

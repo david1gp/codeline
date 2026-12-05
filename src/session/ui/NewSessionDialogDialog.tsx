@@ -1,6 +1,7 @@
 import { mdiClose } from "@adaptive-ds/mdi/mdiClose.js"
 import Dialog from "@corvu-next/dialog"
 import { createSignal } from "solid-js"
+import { cn } from "cn"
 import { classesDisabledDirectly } from "#ui/classes/classesDisabledDirectly.js"
 import { type ButtonCvaProps, buttonCva2, buttonCvaIconOnly, buttonVariant } from "#ui/interactive/button/buttonCva.js"
 import { buttonIconCva } from "#ui/interactive/button/buttonIconCva.js"
@@ -9,7 +10,6 @@ import type { CorcuDialogTexts } from "#ui/interactive/dialog/CorcuDialogTexts.j
 import { corvuDialogTextDefault } from "#ui/interactive/dialog/CorcuDialogTexts.js"
 import { classesDialogContentMerge, classesDialogOverlayMerge } from "#ui/interactive/dialog/classesDialogContent.js"
 import { Icon } from "#ui/static/icon/Icon.jsx"
-import { classMerge } from "#ui/utils/classMerge.js"
 import { type JSX } from "@solidjs/web"
 
 type NewSessionDialogDialogProps = {
@@ -50,9 +50,9 @@ export function NewSessionDialogDialog(p: NewSessionDialogDialogProps) {
         <Dialog.Content class={classesDialogContentMerge(p.innerClass)}>
           <header class="flex items-center justify-between gap-2 mb-4">
             <div>
-              <Dialog.Label class={classMerge("text-lg font-semibold", p.titleClass)}>{p.title}</Dialog.Label>
+              <Dialog.Label class={cn("text-lg font-semibold", p.titleClass)}>{p.title}</Dialog.Label>
               {p.description && (
-                <Dialog.Description class={classMerge("text-muted-foreground", p.descriptionClass)}>
+                <Dialog.Description class={cn("text-muted-foreground", p.descriptionClass)}>
                   {p.description}
                 </Dialog.Description>
               )}

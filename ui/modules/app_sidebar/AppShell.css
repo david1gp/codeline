@@ -1,0 +1,281 @@
+@media (max-width: 546px) {
+  /* Dock the fixed-width settings layer and its backdrop without moving their layout boxes. */
+  .app-shell-dock > :is(.app-shell-settings, [data-app-settings-backdrop]) {
+    left: 0;
+    translate: calc(var(--spacing) * 56) 0;
+    transition-property: translate, opacity;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    /* Prepare the hidden overlays, then let the transitions own the layers while visible. */
+    .app-shell-dock > :is(.app-shell-settings[aria-hidden="true"], [data-app-settings-backdrop][data-closed]) {
+      will-change: translate, opacity;
+    }
+  }
+
+  /* Read the rail state on the two moving layers rather than invalidating the dock's subtree. */
+  .app-shell-rail.w-12 ~ :is(.app-shell-settings, [data-app-settings-backdrop]) {
+    translate: calc(var(--spacing) * 12) 0;
+  }
+
+  .app-shell-dock > .app-shell-settings {
+    width: calc(var(--spacing) * 80);
+  }
+
+  /* The search field and its rail button have the same height. Crossfade in one row instead of clipping both. */
+  .app-shell-dock [data-app-sidebar-search] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .app-shell-dock [data-app-sidebar-search] > div {
+    grid-area: 1 / 1;
+    grid-template-rows: 1fr;
+    transition-property: opacity;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .app-shell-dock > :is(.app-shell-settings, [data-app-settings-backdrop]),
+    .app-shell-dock [data-app-sidebar-search] > div {
+      transition: none;
+    }
+  }
+}
+
+@media (max-width: 546px) and (prefers-reduced-motion: no-preference) {
+  .app-shell-rail {
+    clip-path: inset(0);
+  }
+
+  .app-shell-rail-auto {
+    transition-property: clip-path;
+  }
+
+  .app-shell-rail > nav {
+    contain: layout paint;
+  }
+
+  /* Clip item labels with the moving rail edge; group titles already fade inside their grid row. */
+  .app-shell-rail-auto :is(h3, button > span).transition-opacity {
+    opacity: 1;
+    transition: none;
+  }
+
+  /* Keep the real width until the clip reaches the rail. On expand, lay out at full width once and reveal it. */
+  .app-shell-rail-auto.w-12 {
+    clip-path: inset(0 calc(100% - var(--spacing) * 12) 0 0);
+    transition:
+      clip-path 500ms var(--ease-in-out),
+      width 0s 500ms;
+  }
+
+  .app-shell-rail [data-app-sidebar-toggle] {
+    position: absolute;
+    left: calc(var(--spacing) * 2);
+    /* Expanded alignment includes the rail border; the narrow header still starts at its padding. */
+    translate: calc(var(--spacing) * 44 - 1px) 0;
+    transition: translate 500ms var(--ease-in-out);
+  }
+
+  .app-shell-rail [data-app-sidebar-toggle][aria-expanded="false"] {
+    translate: none;
+  }
+}
+
+/* ---------- Mobile shell: header, bottom tab bar and navigation drawer ---------- */
+
+.app-shell-mobile-header,
+.app-shell-mobile-tabs,
+.app-shell-drawer-close {
+  display: none;
+}
+
+@media (max-width: 546px) {
+  .app-shell-mobile-header,
+  .app-shell-mobile-tabs {
+    position: absolute;
+    z-index: 20;
+    left: 0;
+    right: 0;
+    display: flex;
+    background: var(--color-neutral-50);
+    border: 1px solid var(--color-neutral-200);
+  }
+  .dark .app-shell-mobile-header,
+  .dark .app-shell-mobile-tabs {
+    background: #202124;
+    border-color: rgb(255 255 255 / 0.1);
+  }
+  .app-shell-mobile-header {
+    top: 0;
+    min-height: 60px;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 16px;
+    border-width: 0 0 1px;
+  }
+  .app-shell-mobile-header button,
+  .app-shell-drawer-close {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 6px;
+  }
+  .app-shell-mobile-header button:hover,
+  .app-shell-drawer-close:hover {
+    background: rgb(0 0 0 / 0.05);
+  }
+  .dark .app-shell-mobile-header button:hover,
+  .dark .app-shell-drawer-close:hover {
+    background: rgb(255 255 255 / 0.1);
+  }
+  .app-shell-mobile-tabs {
+    left: 8px;
+    right: 8px;
+    bottom: max(8px, env(safe-area-inset-bottom));
+    justify-content: space-around;
+    padding: 6px 4px;
+    border-radius: 12px;
+    box-shadow: 0 4px 16px rgb(0 0 0 / 0.08);
+  }
+  .dark .app-shell-mobile-tabs {
+    box-shadow: 0 4px 16px rgb(0 0 0 / 0.4);
+  }
+  .app-shell-mobile-tabs button {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+    min-height: 52px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    border-radius: 8px;
+    font-weight: 500;
+  }
+  /* Same flat active look as the sidebar: neutral tint plus the accent bar, here along the top edge. */
+  .app-shell-mobile-tabs button[aria-current="page"] {
+    background: rgb(0 0 0 / 0.05);
+  }
+  .dark .app-shell-mobile-tabs button[aria-current="page"] {
+    background: rgb(255 255 255 / 0.15);
+  }
+  .app-shell-mobile-tabs button[aria-current="page"]::before {
+    content: "";
+    position: absolute;
+    top: -6px;
+    left: 30%;
+    right: 30%;
+    height: 3px;
+    border-radius: 0 0 9999px 9999px;
+    background: var(--app-sidebar-accent, #2563eb);
+  }
+  .app-shell-mobile-tabs button span {
+    white-space: nowrap;
+  }
+  .app-shell-main {
+    padding: 84px 20px 100px;
+  }
+  .app-shell-drawer-backdrop {
+    position: fixed;
+    z-index: 30;
+    inset: 0;
+    background: rgb(0 0 0 / 0.4);
+  }
+  .app-shell-dock {
+    position: fixed;
+    z-index: 40;
+    inset: 0 auto 0 0;
+    visibility: hidden;
+    transform: translateX(-100%);
+    transition:
+      transform 200ms ease,
+      visibility 200ms;
+  }
+  .app-shell-dock.app-shell-drawer-open {
+    visibility: visible;
+    transform: translateX(0);
+  }
+  /* Takes the place of the hidden rail toggle: same 32px tile, 6px radius and position inside the
+     h-11 px-2 header row (6px from the top, 8px from the right), so it lines up with the content below. */
+  .app-shell-drawer-close {
+    position: absolute;
+    z-index: 20;
+    top: 6px;
+    right: 8px;
+    width: 32px;
+    height: 32px;
+  }
+  .app-shell-dock .app-shell-rail {
+    width: min(85vw, 320px);
+    clip-path: none;
+  }
+  .app-shell-dock .app-shell-rail [data-app-sidebar-toggle] {
+    display: none;
+  }
+  .app-shell-dock > :is(.app-shell-settings, [data-app-settings-backdrop]) {
+    translate: 0 0;
+  }
+  .app-shell-dock > .app-shell-settings {
+    width: min(85vw, 320px);
+  }
+  /* The inner column is fixed at 20rem for the desktop width animation; on phones narrower than
+     ~376px that pushed the close button past the clipped panel edge. */
+  .app-shell-dock > .app-shell-settings > div {
+    width: 100%;
+  }
+  .app-shell > .app-shell-settings-nav {
+    position: absolute;
+    z-index: 10;
+    top: 60px;
+    left: 0;
+    right: 0;
+    width: auto;
+    height: auto;
+    border: 0;
+  }
+  .app-shell-settings-nav > div {
+    display: none;
+  }
+  .app-shell-settings-nav > nav {
+    flex-direction: row;
+    overflow-x: auto;
+    padding: 6px 12px;
+  }
+  .app-shell-settings-nav > nav button {
+    width: auto;
+    flex: 0 0 auto;
+  }
+  .app-shell:has(.app-shell-settings-nav) .app-shell-main {
+    padding-top: 130px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .app-shell-dock {
+      transition: none;
+    }
+  }
+}
+
+.app-shell-tab-badge {
+  position: absolute;
+  top: -5px;
+  right: -9px;
+  min-width: 15px;
+  padding: 0 3px;
+  border-radius: 9999px;
+  line-height: 15px;
+  font-weight: 700;
+  color: white;
+  background: var(--app-sidebar-accent, #2563eb);
+}
+.app-shell-tab-badge-alert {
+  background: #ea580c;
+}
+
+.app-shell-area-tabs button > span:last-child {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

@@ -1,8 +1,8 @@
 import { mdiChevronDown } from "@adaptive-ds/mdi/mdiChevronDown.js"
+import { cn } from "cn"
 import { type Element as JSXElement, Show } from "solid-js"
 import { Icon } from "#ui/static/icon/Icon.jsx"
 import { classArr } from "#ui/utils/classArr.js"
-import { classMerge } from "#ui/utils/classMerge.js"
 import type { MayHaveChildren } from "#ui/utils/MayHaveChildren.js"
 import type { MayHaveClass } from "#ui/utils/MayHaveClass.js"
 import type { MayHaveIcon } from "#ui/utils/MayHaveIcon.js"
@@ -18,9 +18,9 @@ export interface DetailsProps extends MayHaveClass, MayHaveIcon, MayHaveTitle, M
 export function Details(p: DetailsProps) {
   return (
     <details
-      class={classMerge(
+      class={cn(
         "group",
-        "bg-white dark:bg-gray-800",
+        "bg-white dark:bg-neutral-800",
         "rounded-lg border border-gray-200",
         "shadow-sm",
         "overflow-hidden",
@@ -28,10 +28,10 @@ export function Details(p: DetailsProps) {
       )}
     >
       <summary
-        class={classMerge(
+        class={cn(
           "flex flex-col sm:flex-row items-center justify-between",
           "p-6",
-          "cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors",
+          "cursor-pointer hover:bg-gray-50 dark:hover:bg-neutral-700 transition-colors",
           p.summaryClass,
         )}
       >
@@ -51,7 +51,11 @@ export function Details(p: DetailsProps) {
         <Show when={p.summaryEl}>{p.summaryEl}</Show>
         <Icon
           path={mdiChevronDown}
-          class={classArr("size-7", "text-gray-400 dark:text-gray-600", "transition-transform group-open:rotate-180")}
+          class={classArr(
+            "size-7",
+            "text-gray-400 dark:text-neutral-600",
+            "transition-transform group-open:rotate-180",
+          )}
         />
       </summary>
       {p.children}

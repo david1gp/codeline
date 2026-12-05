@@ -1,4 +1,4 @@
-import { classMerge } from "#ui/utils/classMerge.js"
+import { cn } from "cn"
 
 export const classesPopoverContent = [
   "z-50", // positioning
@@ -6,11 +6,11 @@ export const classesPopoverContent = [
   "px-3 py-3", // spacing
   "rounded-lg", // border
   "dark:border", // border
-  "bg-white dark:bg-black", // background
+  "bg-white dark:bg-background", // background
   "shadow-md", // shadow
   "data-open:animate-in data-open:fade-in-50% data-open:slide-in-from-top-1 data-closed:animate-out data-closed:fade-out-50% data-closed:slide-out-to-top-1", // animations
 ]
 
 export function classesPopoverContentMerge(innerClass?: string) {
-  return classMerge(classesPopoverContent, innerClass)
+  return cn(classesPopoverContent, innerClass)
 }

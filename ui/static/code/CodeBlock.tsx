@@ -1,7 +1,7 @@
+import { cn } from "cn"
 import type { Component } from "solid-js"
 import { omit } from "solid-js"
-import { classMerge } from "#ui/utils/classMerge.js"
-import { type ComponentProps } from "@solidjs/web";
+import { type ComponentProps } from "@solidjs/web"
 
 export interface CodeBlockProps extends ComponentProps<"pre"> {
   data: string | object | unknown[]
@@ -12,10 +12,7 @@ export const CodeBlock: Component<CodeBlockProps> = (p) => {
   const rest = omit(p, "class", "data")
   return (
     <pre
-      class={classMerge(
-        "p-2 rounded-lg text-sm whitespace-pre-wrap wrap-anywhere bg-slate-100 dark:bg-slate-900",
-        p.class,
-      )}
+      class={cn("p-2 rounded-lg text-sm whitespace-pre-wrap wrap-anywhere bg-slate-100 dark:bg-neutral-900", p.class)}
       {...rest}
     >
       {getCodeContent(p.data)}

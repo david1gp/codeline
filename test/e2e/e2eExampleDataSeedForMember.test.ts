@@ -6,7 +6,7 @@ import { e2eCheckpointStoreCreate } from "../../e2e/e2eCheckpointStoreCreate.js"
 import { e2eExampleDataSeedForMember, e2eExampleDataSeedRestore } from "../../e2e/e2eExampleDataSeedForMember.js"
 import { exampleDataFixture } from "../../src/database/exampleDataFixture.js"
 
-const origin = "https://preview.codeline.work"
+const origin = "https://codeline-preview.david-siewert.com"
 const runId = "e2esample123"
 const savedEnvironment = { ...process.env }
 const originalFetch = globalThis.fetch

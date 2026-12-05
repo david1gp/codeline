@@ -1,11 +1,11 @@
 import { mdiLoading } from "@adaptive-ds/mdi/mdiLoading.js"
+import { cn } from "cn"
 import { type Component, omit } from "solid-js"
 import { Button } from "#ui/interactive/button/Button.jsx"
 import type { ButtonCvaProps, ButtonVariant } from "#ui/interactive/button/buttonCva.js"
 import { buttonIconCva } from "#ui/interactive/button/buttonIconCva.js"
 import { classesButtonClickAnimation } from "#ui/interactive/button/classesButtonClickAnimation.js"
 import { Icon } from "#ui/static/icon/Icon.jsx"
-import { classMerge } from "#ui/utils/classMerge.js"
 import { type ComponentProps } from "@solidjs/web"
 
 export interface ButtonIconProps extends ComponentProps<"button">, ButtonCvaProps {
@@ -48,15 +48,11 @@ export const ButtonIcon: Component<ButtonIconProps> = (p) => {
   }
   return (
     <Button
-      class={classMerge(
-        classesButtonClickAnimation,
-        (p.isLoading || !!p.validationMessage) && "cursor-not-allowed",
-        p.class,
-      )}
+      class={cn(classesButtonClickAnimation, (p.isLoading || !!p.validationMessage) && "cursor-not-allowed", p.class)}
       variant={p.validationMessage ? p.validationVariant : p.variant}
       onClick={onClick2}
       disabled={p.disabled}
-      aria-disabled={p.isLoading || !!p.validationMessage ? "true" : "false"}
+      aria-disabled={p.isLoading || p.validationMessage ? "true" : "false"}
       {...rest}
     >
       {(p.isLoading || p.validationMessage || p.icon) && (

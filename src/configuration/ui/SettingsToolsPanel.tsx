@@ -1,5 +1,5 @@
 import { For, Show } from "solid-js"
-import { Checkbox } from "#ui/input/check/Checkbox.jsx"
+import { ConfigurationCheckbox as Checkbox } from "./ConfigurationCheckbox.jsx"
 import { toolNameSchema } from "../../tools/schema/toolNameSchema.js"
 import { globalAgentPresetEditorStateCreate } from "./globalAgentPresetEditorStateCreate.js"
 

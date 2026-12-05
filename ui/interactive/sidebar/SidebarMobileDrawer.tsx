@@ -1,6 +1,6 @@
+import { cn } from "cn"
 import { omit } from "solid-js"
 import { CorvuDialog, type CorvuDialogProps } from "#ui/interactive/dialog/CorvuDialog.jsx"
-import { classMerge } from "#ui/utils/classMerge.js"
 import type { SignalObject } from "#ui/utils/createSignalObject.js"
 
 export interface SidebarMobileDrawerProps extends Omit<CorvuDialogProps, "open" | "onOpenChange"> {
@@ -15,7 +15,7 @@ export function SidebarMobileDrawer(p: SidebarMobileDrawerProps) {
       {...rest}
       open={p.open.get()}
       onOpenChange={(open) => p.open.set(open)}
-      class={classMerge("hidden", p.class)}
+      class={cn("hidden", p.class)}
     />
   )
 }

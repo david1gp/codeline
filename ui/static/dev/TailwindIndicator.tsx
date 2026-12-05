@@ -1,5 +1,5 @@
+import { cn } from "cn"
 import { isProdEnv } from "#ui/env/isProdEnv.js"
-import { classMerge } from "#ui/utils/classMerge.js"
 
 /** Shows the active Tailwind breakpoint in development. */
 export function TailwindIndicator() {
@@ -7,13 +7,13 @@ export function TailwindIndicator() {
 
   return (
     <div
-      class={classMerge(
+      class={cn(
         "fixed bottom-1 left-1 z-50", // position
         "flex size-6 items-center justify-center", // size
         "rounded-full p-3", // size
         "font-mono font-bold text-sm", // font
         "bg-zinc-100 dark:bg-zinc-900", // bg
-        "select-none print:hidden",
+        "select-none pointer-events-none print:hidden",
       )}
     >
       <div class="block sm:hidden">xs</div>
