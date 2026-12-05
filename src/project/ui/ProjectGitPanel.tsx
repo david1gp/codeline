@@ -60,7 +60,7 @@ export function ProjectGitPanel(props: { state: ProjectGitPanelView }) {
                   <For each={state.status()?.files}>
                     {(file) => (
                       <li class="flex min-w-0 items-center gap-2">
-                        <span class="w-16 shrink-0 text-xs uppercase text-danger">{file.status}</span>
+                        <span class="min-w-20 shrink-0 text-xs uppercase text-danger">{file.status}</span>
                         <code class="min-w-0 truncate text-subtle" title={file.path}>
                           {file.path}
                         </code>
