@@ -329,6 +329,9 @@ export function apiEventsRoutesAdd(api: Hono<AppEnvironment>, options: ApiEvents
       return apiEventsBadRequest(context)
     }
 
+    // A body chunk flushes the response headers through servers and proxies so
+    // EventSource can report an open connection even when the feed is idle.
+    void outputWriter.write(new TextEncoder().encode(": connected\n\n")).catch(() => undefined)
     void apiEventsBacklogPump(connection, backlog.data.pages, globalCursorCodec, identity.userId)
 
     return new Response(output.readable, {

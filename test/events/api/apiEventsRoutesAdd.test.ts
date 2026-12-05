@@ -417,6 +417,11 @@ test("rejects global transcript and delta payloads before delivering them to the
   await response.body?.cancel().catch(() => undefined)
 })
 
+async function expectConnected(reader: ReadableStreamDefaultReader<Uint8Array>): Promise<void> {
+  const initial = await reader.read()
+  expect(new TextDecoder().decode(initial.value)).toBe(": connected\n\n")
+}
+
 test("uses the authenticated cursor baseline to reject stale live publications", async () => {
   const liveSubscription = streamLiveSubscriptionCreate()
   const app = appForEvents({
@@ -432,6 +437,7 @@ test("uses the authenticated cursor baseline to reject stale live publications",
 
   liveSubscription.globalSummaryPublish(userId, frame(1))
   liveSubscription.globalSummaryPublish(userId, frame(2))
+  await expectConnected(reader)
   const result = await reader.read()
   expect(parseFrame(result.value as Uint8Array).data.globalSequence).toBe(2)
   await reader.cancel()
@@ -488,6 +494,7 @@ test("delivers an event published during snapshot acquisition once before later 
   if (reader === undefined) return
 
   liveSubscription.globalSummaryPublish(userId, frame(2))
+  await expectConnected(reader)
   const received: Array<ReturnType<typeof parseFrame>> = []
   while (received.length < 2) {
     const result = await reader.read()
@@ -519,6 +526,7 @@ test("emits a fifteen-second heartbeat and removes the subscription on request a
   const reader = response.body?.getReader()
   expect(reader).toBeDefined()
   if (reader === undefined) return
+  await expectConnected(reader)
   scheduler.advance(15_000)
   await flush()
   const heartbeat = await reader.read()
@@ -613,6 +621,7 @@ test("publishes committed journal events into the authenticated feed with opaque
   expect(reader).toBeDefined()
   if (reader === undefined) return
 
+  await expectConnected(reader)
   const publish = journalGlobalSummaryPostCommitPublishCreate({ cursorCodec, liveSubscription })
   const published = await publish([
     {
@@ -674,6 +683,8 @@ test("keeps a healthy SSE subscriber alive and replays a terminal event after an
   expect(failedReader).toBeDefined()
   expect(healthyReader).toBeDefined()
   if (failedReader === undefined || healthyReader === undefined) return
+  await expectConnected(failedReader)
+  await expectConnected(healthyReader)
   await flush()
   expect(liveSubscription.globalSummarySubscriberCount(userId)).toBe(2)
 
@@ -701,6 +712,7 @@ test("keeps a healthy SSE subscriber alive and replays a terminal event after an
   const reconnectReader = reconnect.body?.getReader()
   expect(reconnectReader).toBeDefined()
   if (reconnectReader === undefined) return
+  await expectConnected(reconnectReader)
   const recovered = await reconnectReader.read()
   expect(parseFrame(recovered.value as Uint8Array)).toEqual(terminalFrame)
 
@@ -1027,6 +1039,7 @@ test("replays more than 1,024 events through a delayed Response reader with boun
   expect(replayWriteInFlight).toBe(true)
   releaseFirstWrite()
 
+  await expectConnected(reader)
   const sequences: number[] = []
   while (sequences.length < 1_101) {
     const result = await reader.read()
