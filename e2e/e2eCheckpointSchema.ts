@@ -3,7 +3,7 @@ import { e2eSuiteSchema } from "./e2eSuiteSchema.js"
 
 export const e2eCheckpointSchema = v.strictObject({
   version: v.literal(2),
-  target: v.picklist(["production", "dev"]),
+  target: v.picklist(["production", "preview"]),
   origin: v.pipe(v.string(), v.url(), v.startsWith("https://")),
   runId: v.pipe(v.string(), v.regex(/^[0-9a-z]{6,40}$/)),
   createdAt: v.pipe(v.string(), v.isoTimestamp()),

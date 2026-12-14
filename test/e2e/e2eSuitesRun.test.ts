@@ -71,7 +71,7 @@ test("stale runs are cleaned before a fresh run and target mismatch never resume
   try {
     const store = e2eCheckpointStoreCreate(directory)
     await store.save(checkpoint({ createdAt: "2026-09-23T12:00:00.000Z" }))
-    await store.save(checkpoint({ target: "dev", runId: "devrun123", origin: "https://dev.example.test" }))
+    await store.save(checkpoint({ target: "preview", runId: "devrun123", origin: "https://dev.example.test" }))
     const events: string[] = []
     await e2eSuitesRun({
       target: "production",
@@ -88,10 +88,10 @@ test("stale runs are cleaned before a fresh run and target mismatch never resume
       },
     })
     expect(events).toEqual(["clean:runone123", "suite:freshrun123", "clean:freshrun123"])
-    expect((await store.load("dev"))?.runId).toBe("devrun123")
+    expect((await store.load("preview"))?.runId).toBe("devrun123")
     await expect(
       e2eSuitesRun({
-        target: "dev",
+        target: "preview",
         origin,
         suites: [suite("e2e/first.spec.ts")],
         store,
@@ -102,7 +102,7 @@ test("stale runs are cleaned before a fresh run and target mismatch never resume
         },
       }),
     ).rejects.toThrow("origin mismatch")
-    expect((await store.load("dev"))?.runId).toBe("devrun123")
+    expect((await store.load("preview"))?.runId).toBe("devrun123")
   } finally {
     await rm(directory, { recursive: true, force: true })
   }
@@ -115,7 +115,7 @@ test("a checkpoint with a different target is rejected even when its origin matc
     const mismatchedStore = {
       ...store,
       load: async (target: E2eCheckpoint["target"]) =>
-        target === "production" ? checkpoint({ target: "dev" }) : undefined,
+        target === "production" ? checkpoint({ target: "preview" }) : undefined,
       targets: async () => [] as const,
     }
     let ran = false
@@ -187,10 +187,10 @@ test("cleanup failure retains checkpoint, invalid data is rejected, and a lock p
     const unlock = await store.lock()
     await expect(store.lock()).rejects.toThrow()
     await unlock()
-    await writeFile(join(directory, "production.json"), JSON.stringify({ ...checkpoint(), target: "dev" }))
+    await writeFile(join(directory, "production.json"), JSON.stringify({ ...checkpoint(), target: "preview" }))
     await expect(store.load("production")).rejects.toThrow("Invalid E2E checkpoint")
     await expect(store.save({ ...checkpoint(), runId: "bad/id" })).rejects.toThrow()
-    expect(JSON.parse(await readFile(join(directory, "production.json"), "utf8")).target).toBe("dev")
+    expect(JSON.parse(await readFile(join(directory, "production.json"), "utf8")).target).toBe("preview")
   } finally {
     await rm(directory, { recursive: true, force: true })
   }

@@ -107,7 +107,7 @@ export function e2eCheckpointStoreCreate(directory = "/tmp/opencode/codeline/e2e
     },
     async targets() {
       const entries = await readdir(directory)
-      return (["production", "dev"] as const).filter((target) => entries.includes(`${target}.json`))
+      return (["production", "preview"] as const).filter((target) => entries.includes(`${target}.json`))
     },
   }
 }

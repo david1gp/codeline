@@ -32,7 +32,7 @@ export async function e2eLifecycleVerify(token: string): Promise<void> {
   if (token.length < 32) throw new Error("E2E_FIXTURE_API_TOKEN is required")
   const directory = await mkdtemp("/tmp/opencode/codeline/e2e/verification-")
   const store = e2eCheckpointStoreCreate(directory)
-  const cleanup = e2eFixtureCleanupCreate(token, { production: origin, dev: origin })
+  const cleanup = e2eFixtureCleanupCreate(token, { production: origin, preview: origin })
   const status = (id: string) => e2eFixtureRequest(origin, token, `/${id}`, statusSchema)
   const issue = async (checkpoint: E2eCheckpoint, fixtureId: string) => {
     // Persist the owned marker before the API call, even if the response is lost.
@@ -131,12 +131,12 @@ export async function e2eLifecycleVerify(token: string): Promise<void> {
     assert.ok(foreignStored)
     const mismatchedStore = {
       ...store,
-      load: async (target: E2eCheckpoint["target"]) => (target === "dev" ? store.load("production") : undefined),
+      load: async (target: E2eCheckpoint["target"]) => (target === "preview" ? store.load("production") : undefined),
       targets: async () => [] as E2eCheckpoint["target"][],
     }
     await assert.rejects(
       e2eSuitesRun({
-        target: "dev",
+        target: "preview",
         origin,
         suites,
         store: mismatchedStore,
@@ -193,7 +193,7 @@ export async function e2eLifecycleVerify(token: string): Promise<void> {
     complete = true
   } finally {
     // An unexpected failure still attempts verified teardown; leave the directory for recovery if unsafe.
-    for (const target of ["production", "dev"] as const) {
+    for (const target of ["production", "preview"] as const) {
       const checkpoint = await store.load(target)
       if (checkpoint === undefined) continue
       const recovered = await e2eCheckpointRecover({

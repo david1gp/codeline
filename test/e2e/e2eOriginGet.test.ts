@@ -36,7 +36,7 @@ test("the e2e origin resolver rejects blank and malformed origins", () => {
 })
 
 test("the e2e origin resolver names a custom variable in the failure", () => {
-  expect(() => e2eOriginGet(undefined, "E2E_DEV_ORIGIN")).toThrow(
-    "E2E_DEV_ORIGIN is not set. There is no default environment.",
+  expect(() => e2eOriginGet(undefined, "E2E_PREVIEW_ORIGIN")).toThrow(
+    "E2E_PREVIEW_ORIGIN is not set. There is no default environment.",
   )
 })

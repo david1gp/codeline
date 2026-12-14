@@ -12,7 +12,7 @@ const checkpoint: E2eCheckpoint = {
   completedSuites: [],
   resourceIds: { fixtureRunIds: ["e2efirst123", "e2esecond123"] },
 }
-const allowedOrigins = { production: checkpoint.origin, dev: "https://dev.example.test" }
+const allowedOrigins = { production: checkpoint.origin, preview: "https://dev.example.test" }
 
 test("cleanup checks, deletes, and verifies every registered fixture ID", async () => {
   const calls: string[] = []

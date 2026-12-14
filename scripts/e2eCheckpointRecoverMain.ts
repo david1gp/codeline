@@ -17,7 +17,7 @@ const recovered = await e2eCheckpointRecover({
   target: "production",
   origin,
   store: e2eCheckpointStoreCreate(),
-  cleanup: e2eFixtureCleanupCreate(token, { production: origin, dev: process.env.E2E_DEV_ORIGIN ?? origin }),
+  cleanup: e2eFixtureCleanupCreate(token, { production: origin, preview: process.env.E2E_PREVIEW_ORIGIN ?? origin }),
 })
 if (!recovered.success) throw new Error(recovered.errorMessage, { cause: recovered })
 console.info(`Recovered production checkpoint ${runId}; verified absent fixture IDs: ${recovered.data.join(", ")}`)

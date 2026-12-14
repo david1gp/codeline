@@ -4,7 +4,7 @@ import { e2eSuiteStepsRun } from "../../e2e/e2eSuiteStepsRun.js"
 
 const checkpoint: E2eCheckpoint = {
   version: 2,
-  target: "dev",
+  target: "preview",
   origin: "https://preview.codeline.work",
   runId: "e2erun123",
   createdAt: "2026-09-25T12:00:00.000Z",
@@ -22,7 +22,7 @@ test("workflow steps run sequentially with one worker and checkpoint-bound targe
     peak = Math.max(peak, active)
     calls.push(args)
     expect(env.E2E_RUN_ID).toBe("e2erun123")
-    expect(env.E2E_TARGET).toBe("dev")
+    expect(env.E2E_TARGET).toBe("preview")
     expect(env.PUBLIC_ORIGIN).toBe(checkpoint.origin)
     await Promise.resolve()
     active--

@@ -173,13 +173,13 @@ test("sessions select an available server-owned project without issuing command 
 })
 
 test("a configured dev checkpoint uses its own HTTPS origin without using the local script", async () => {
-  const devOrigin = "https://dev.example.test"
+  const previewOrigin = "https://dev.example.test"
   const runId = e2eRunIdCreate()
   requests = []
   await e2eCheckpointStoreCreate(directory).save({
     version: 2,
-    target: "dev",
-    origin: devOrigin,
+    target: "preview",
+    origin: previewOrigin,
     runId: "e2eparentdev123",
     createdAt: new Date().toISOString(),
     suiteManifest: [],
@@ -187,9 +187,9 @@ test("a configured dev checkpoint uses its own HTTPS origin without using the lo
     resourceIds: { fixtureRunIds: [] },
   })
   process.env.E2E_RUN_ID = "e2eparentdev123"
-  process.env.E2E_TARGET = "dev"
-  process.env.E2E_DEV_ORIGIN = devOrigin
-  process.env.PUBLIC_ORIGIN = devOrigin
+  process.env.E2E_TARGET = "preview"
+  process.env.E2E_PREVIEW_ORIGIN = previewOrigin
+  process.env.PUBLIC_ORIGIN = previewOrigin
   try {
     response = async () =>
       Response.json(
@@ -202,12 +202,12 @@ test("a configured dev checkpoint uses its own HTTPS origin without using the lo
         { status: 201 },
       )
     expect((await e2eMemberSessionsIssue(runId)).members).toHaveLength(2)
-    expect(requests[0]?.url).toBe(`${devOrigin}/api/_e2e/fixtures/runs`)
-    expect((await e2eCheckpointStoreCreate(directory).load("dev"))?.resourceIds.fixtureRunIds).toContain(runId)
+    expect(requests[0]?.url).toBe(`${previewOrigin}/api/_e2e/fixtures/runs`)
+    expect((await e2eCheckpointStoreCreate(directory).load("preview"))?.resourceIds.fixtureRunIds).toContain(runId)
   } finally {
     process.env.E2E_RUN_ID = "e2eparent123"
     process.env.E2E_TARGET = "production"
-    delete process.env.E2E_DEV_ORIGIN
+    delete process.env.E2E_PREVIEW_ORIGIN
     process.env.PUBLIC_ORIGIN = origin
   }
 })

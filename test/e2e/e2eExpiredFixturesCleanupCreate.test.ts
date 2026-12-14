@@ -3,7 +3,7 @@ import { e2eExpiredFixturesCleanupCreate } from "../../e2e/e2eExpiredFixturesCle
 
 const origin = "https://preview.codeline.work"
 const token = "x".repeat(32)
-const allowed = { production: origin, dev: "https://dev.example.test" }
+const allowed = { production: origin, preview: "https://dev.example.test" }
 
 test("server-discovered expired runs are deleted and status-verified even without a checkpoint", async () => {
   const calls: string[] = []
