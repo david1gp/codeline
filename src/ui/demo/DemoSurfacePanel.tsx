@@ -6,6 +6,7 @@ export function DemoSurfacePanel(props: { fixture: DemoSurfaceFixture }) {
     <section
       class="min-h-0 flex-1 overflow-auto bg-surface-sunken p-4 text-foreground"
       aria-label={props.fixture.title}
+      // biome-ignore lint/a11y/noNoninteractiveTabindex: keyboard-scrollable region must stay focusable
       tabindex="0"
     >
       <div class="mx-auto max-w-3xl overflow-hidden rounded-xl border border-line bg-surface-raised shadow-[0_16px_45px_var(--shadow-color-strong)]">
@@ -119,6 +120,7 @@ export function DemoSurfacePanel(props: { fixture: DemoSurfaceFixture }) {
                   </For>
                 </div>
                 <pre
+                  // biome-ignore lint/a11y/noNoninteractiveTabindex: keyboard-scrollable region must stay focusable
                   tabindex="0"
                   class="m-0 overflow-x-auto rounded-lg bg-[var(--code-background)] p-4 font-mono text-xs leading-6 text-foreground"
                 >

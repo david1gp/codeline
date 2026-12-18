@@ -63,6 +63,7 @@ export function GlobalAgentSetEditor(props: { category: GlobalAgentPresetResourc
                 <div class="grid gap-1">
                   <strong>{set.name}</strong>
                   <div
+                    role="group"
                     aria-label={`${set.name} members drop zone`}
                     class="flex min-h-12 flex-wrap gap-2 rounded border border-line p-2"
                     ref={(el) =>

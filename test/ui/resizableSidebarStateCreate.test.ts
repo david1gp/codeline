@@ -6,7 +6,9 @@ function viewportCreate(innerWidth: number) {
   const listeners = new Set<() => void>()
   return {
     addEventListener: (_type: string, listener: () => void) => void listeners.add(listener),
-    dispatchResize: () => listeners.forEach((listener) => listener()),
+    dispatchResize: () => {
+      for (const listener of listeners) listener()
+    },
     innerWidth,
     listenerCount: () => listeners.size,
     removeEventListener: (_type: string, listener: () => void) => void listeners.delete(listener),

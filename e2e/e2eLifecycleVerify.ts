@@ -204,6 +204,7 @@ export async function e2eLifecycleVerify(token: string): Promise<void> {
         cleanup,
       })
       if (!recovered.success)
+        // biome-ignore lint/correctness/noUnsafeFinally: teardown failure must surface, leaving the directory for recovery
         throw new Error(`Verification checkpoint retained in ${directory}: ${recovered.errorMessage}`)
     }
     if (complete) await rm(directory, { recursive: true })

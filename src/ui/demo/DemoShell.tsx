@@ -42,6 +42,7 @@ export function DemoShell(props: {
           <section
             class="min-h-0 flex-1 overflow-auto p-2 max-[720px]:flex max-[720px]:gap-2 max-[720px]:overflow-x-auto"
             aria-label="Session history"
+            // biome-ignore lint/a11y/noNoninteractiveTabindex: keyboard-scrollable region must stay focusable
             tabindex="0"
           >
             <For each={props.fixture.sessions}>
@@ -82,6 +83,7 @@ export function DemoShell(props: {
           <section
             class="relative min-h-0 overflow-auto px-5 py-6 min-[721px]:min-h-[340px] max-[720px]:px-4"
             aria-label="Conversation messages"
+            // biome-ignore lint/a11y/noNoninteractiveTabindex: keyboard-scrollable region must stay focusable
             tabindex="0"
           >
             <div class={["mx-auto max-w-[760px]", { "pr-9 max-[720px]:pr-0": Boolean(props.fixture.minimap) }]}>

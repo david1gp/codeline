@@ -37,12 +37,14 @@ export function DemoMessage(props: { message: DemoScenarioFixture["messages"][nu
             ]}
           >
             <pre
+              // biome-ignore lint/a11y/noNoninteractiveTabindex: keyboard-scrollable region must stay focusable
               tabindex="0"
               class="m-0 overflow-x-auto border-line border-b px-3 py-2 font-mono text-xs leading-5 text-subtle"
             >
               <code>{props.message.body}</code>
             </pre>
             <pre
+              // biome-ignore lint/a11y/noNoninteractiveTabindex: keyboard-scrollable region must stay focusable
               tabindex="0"
               class={[
                 "m-0 overflow-x-auto px-3 py-2 font-mono text-xs leading-5",
@@ -61,7 +63,11 @@ export function DemoMessage(props: { message: DemoScenarioFixture["messages"][nu
             <div class="border-code-preview-line border-b px-3 py-1.5 font-mono text-xs text-code-preview-muted">
               {props.message.label}
             </div>
-            <pre tabindex="0" class="m-0 overflow-x-auto p-3 font-mono text-xs leading-5">
+            <pre
+              // biome-ignore lint/a11y/noNoninteractiveTabindex: keyboard-scrollable region must stay focusable
+              tabindex="0"
+              class="m-0 overflow-x-auto p-3 font-mono text-xs leading-5"
+            >
               <code>{props.message.body}</code>
             </pre>
           </div>

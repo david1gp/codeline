@@ -93,7 +93,8 @@ export async function managedOriginSseRead(page: Page, path: string, options: Ss
           }
         }
 
-        const textAppend = (text: string): void => {
+        const textAppend = (input: string): void => {
+          let text = input
           if (pendingCarriageReturn) {
             buffered += "\n"
             pendingCarriageReturn = false

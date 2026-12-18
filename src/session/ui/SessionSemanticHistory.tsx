@@ -26,6 +26,7 @@ export function SessionSemanticHistory(props: { state: SelectedSessionView }) {
               </p>
             </div>
             <div class="px-4 py-4 max-[760px]:px-3.5">
+              {/* biome-ignore lint/a11y/useValidAriaRole: role is the FinalizedMessage message-author prop, not a DOM ARIA role */}
               <FinalizedMessage content={answer.content} role="assistant" state={state.copyState} />
             </div>
           </section>

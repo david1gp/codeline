@@ -94,6 +94,7 @@ export function GlobalAgentPresetEditor() {
                 <div class="grid gap-1">
                   <strong>Assigned sets — drop here</strong>
                   <div
+                    role="group"
                     aria-label="Preset sets drop zone"
                     class="flex min-h-12 flex-wrap gap-2 rounded border border-line p-2"
                     ref={(el) =>
