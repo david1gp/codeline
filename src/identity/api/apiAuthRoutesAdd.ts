@@ -820,8 +820,7 @@ type OidcNonceExtractionFailureCategory =
   | "id_token_nonce_type"
 
 type OidcNonceExtractionResult =
-  | { category: "success"; issuer?: string; nonce: string }
-  | { category: OidcNonceExtractionFailureCategory }
+  { category: "success"; issuer?: string; nonce: string } | { category: OidcNonceExtractionFailureCategory }
 
 async function oidcResponseNonceResolve(response: Response): Promise<OidcNonceExtractionResult> {
   let body: unknown

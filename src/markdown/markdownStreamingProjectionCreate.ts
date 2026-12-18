@@ -16,10 +16,7 @@ type MarkdownStreamingProjectionBlock = {
 }
 
 type MarkdownStreamingProjectionInvalidation =
-  | "cross-block-construct"
-  | "non-append"
-  | "parser-uncertainty"
-  | "reference-definition"
+  "cross-block-construct" | "non-append" | "parser-uncertainty" | "reference-definition"
 
 type MarkdownStreamingProjectionRoot = {
   type: string
@@ -43,8 +40,7 @@ type MarkdownStreamingProjectionDraft = {
 }
 
 type MarkdownStreamingProjectionDraftResult =
-  | MarkdownStreamingProjectionDraft
-  | { invalidationReason: MarkdownStreamingProjectionInvalidation }
+  MarkdownStreamingProjectionDraft | { invalidationReason: MarkdownStreamingProjectionInvalidation }
 
 const markdownStreamingProjectionIgnoredRootTypes = new Set([
   "chunkDocument",

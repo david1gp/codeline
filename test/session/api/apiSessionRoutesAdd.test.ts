@@ -490,10 +490,7 @@ test.skipIf(!databaseAvailable)(
     await fs.mkdir(agents, { recursive: true })
     const id = `http-project-primary-${uuidv7()}`
     const file = path.join(agents, `${id}.md`)
-    await fs.writeFile(
-      file,
-      "---\nmode: primary\nprovider: multisub\nmodel: gpt-6-luna\n---\nCaptured project primary",
-    )
+    await fs.writeFile(file, "---\nmode: primary\nprovider: multisub\nmodel: gpt-6-luna\n---\nCaptured project primary")
     try {
       const registered = await projectRegistryRepositoryUpsert(database, userId, project)
       if (!registered.success) throw new Error(registered.errorMessage)

@@ -1,12 +1,7 @@
 import * as v from "valibot"
 
 export type JournalJsonValue =
-  | null
-  | boolean
-  | number
-  | string
-  | JournalJsonValue[]
-  | { [key: string]: JournalJsonValue }
+  null | boolean | number | string | JournalJsonValue[] | { [key: string]: JournalJsonValue }
 
 const finiteNumberSchema = v.pipe(
   v.number(),

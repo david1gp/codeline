@@ -19,10 +19,7 @@ type ExecutionTranscriptRunTerminalEvent = {
 }
 
 type ExecutionTranscriptNormalizedEvent =
-  | ExecutionStreamEvent
-  | ExecutionTranscriptRunTerminalEvent
-  | JournalEvent
-  | StreamProducerDelta
+  ExecutionStreamEvent | ExecutionTranscriptRunTerminalEvent | JournalEvent | StreamProducerDelta
 
 type ExecutionTranscriptEvent = {
   attemptOrdinal: number

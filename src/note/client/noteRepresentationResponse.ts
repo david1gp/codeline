@@ -7,5 +7,4 @@ import type { ApiRevision } from "../../api/schema/apiRevisionSchema.js"
  * states that the cached representation is still current.
  */
 export type NoteRepresentationResponse<T> =
-  | { data: T; etag: ApiEtag; revision: ApiRevision; status: 200 }
-  | { status: 304 }
+  { data: T; etag: ApiEtag; revision: ApiRevision; status: 200 } | { status: 304 }

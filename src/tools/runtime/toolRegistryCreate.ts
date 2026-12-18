@@ -39,10 +39,7 @@ const toolExecutionErrorSchema = v.strictObject({
 type ToolSchema = v.BaseSchema<unknown, unknown, v.BaseIssue<unknown>>
 
 type ToolExecutionOutcome =
-  | { type: "aborted" }
-  | { type: "error" }
-  | { type: "timeout" }
-  | { result: Result<unknown>; type: "result" }
+  { type: "aborted" } | { type: "error" } | { type: "timeout" } | { result: Result<unknown>; type: "result" }
 
 function toolRegistryError(code: string, message: string) {
   return createResultErrorCode("toolRegistry", message, code)

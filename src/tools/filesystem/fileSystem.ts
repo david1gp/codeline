@@ -2,8 +2,7 @@ import type { FileDirEntry, FileInfo, FilePathInfo, FileTarget } from "./fileTar
 import type { FileVersion } from "./fileVersion.js"
 
 export type FileWriteIntent =
-  | { readonly kind: "createIfAbsent" }
-  | { readonly kind: "replaceIfVersion"; readonly version: FileVersion }
+  { readonly kind: "createIfAbsent" } | { readonly kind: "replaceIfVersion"; readonly version: FileVersion }
 
 export type FileWriteOutcome = {
   readonly operation: "create" | "update"
