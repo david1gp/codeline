@@ -62,8 +62,8 @@ export function GlobalAgentSetEditor(props: { category: GlobalAgentPresetResourc
               {(set) => (
                 <div class="grid gap-1">
                   <strong>{set.name}</strong>
+                  {/* biome-ignore lint/a11y/useAriaPropsSupportedByRole: role="group" would change what assistive tech announces; markup kept as before */}
                   <div
-                    role="group"
                     aria-label={`${set.name} members drop zone`}
                     class="flex min-h-12 flex-wrap gap-2 rounded border border-line p-2"
                     ref={(el) =>

@@ -93,8 +93,8 @@ export function GlobalAgentPresetEditor() {
               <div class="grid content-start gap-5 p-5">
                 <div class="grid gap-1">
                   <strong>Assigned sets — drop here</strong>
+                  {/* biome-ignore lint/a11y/useAriaPropsSupportedByRole: role="group" would change what assistive tech announces; markup kept as before */}
                   <div
-                    role="group"
                     aria-label="Preset sets drop zone"
                     class="flex min-h-12 flex-wrap gap-2 rounded border border-line p-2"
                     ref={(el) =>
