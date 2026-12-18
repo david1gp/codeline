@@ -1,9 +1,9 @@
 import { For, Show } from "solid-js"
 import { Button } from "#ui/interactive/button/Button.jsx"
 import { FinalizedMessage } from "../../message/ui/FinalizedMessage.js"
+import { SessionSemanticStepRow } from "./SessionSemanticStepRow.js"
 import type { SelectedSessionView } from "./selectedSessionView.js"
 import { sessionSemanticHistoryStateCreate } from "./sessionSemanticHistoryStateCreate.js"
-import { SessionSemanticStepRow } from "./SessionSemanticStepRow.js"
 
 export function SessionSemanticHistory(props: { state: SelectedSessionView }) {
   const state = sessionSemanticHistoryStateCreate(props.state.latestAnswer)

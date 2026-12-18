@@ -219,7 +219,7 @@ test("OIDC callback validates each issuer's provider organization and maps it to
     })
 
     const response = await app.request(
-      `https://codeline.test/api/auth/callback?code=authorization-code&state=state-value`,
+      "https://codeline.test/api/auth/callback?code=authorization-code&state=state-value",
       { headers: { Cookie: "__Host-codeline-oidc-binding=browser-binding" } },
     )
 

@@ -5,7 +5,7 @@ import { pageRouteAuth } from "../../src/identity/auth_url/pageRouteAuth.js"
 import { urlAuthLogin } from "../../src/identity/auth_url/urlAuth.js"
 import { pageNameNote } from "../../src/note/note_url/pageNameNote.js"
 import { pageRouteNote } from "../../src/note/note_url/pageRouteNote.js"
-import { urlNoteView, urlNoteNew, urlNotes } from "../../src/note/note_url/urlNote.js"
+import { urlNoteNew, urlNotes, urlNoteView } from "../../src/note/note_url/urlNote.js"
 import { pageNameDashboard } from "../../src/ui/dashboard_url/pageNameDashboard.js"
 import { pageRouteDashboard } from "../../src/ui/dashboard_url/pageRouteDashboard.js"
 import { urlDashboard } from "../../src/ui/dashboard_url/urlDashboard.js"
@@ -15,6 +15,7 @@ import { urlDemo, urlDemoItem, urlDemoSection, urlDemoUnknown } from "../../src/
 import { pageNameFiles } from "../../src/ui/files_url/pageNameFiles.js"
 import { pageRouteFiles } from "../../src/ui/files_url/pageRouteFiles.js"
 import { urlFiles } from "../../src/ui/files_url/urlFiles.js"
+import type { RouteComponent, RouteConfig } from "../../src/ui/routeConfig.js"
 import { pageNameSettings } from "../../src/ui/settings_url/pageNameSettings.js"
 import { pageRouteSettings } from "../../src/ui/settings_url/pageRouteSettings.js"
 import { urlSettings } from "../../src/ui/settings_url/urlSettings.js"
@@ -24,7 +25,6 @@ import { urlSimulate, urlSimulateScenario, urlSimulateUnknown } from "../../src/
 import { pageNameWorkspace } from "../../src/ui/workspace_url/pageNameWorkspace.js"
 import { pageRouteWorkspace } from "../../src/ui/workspace_url/pageRouteWorkspace.js"
 import { urlWorkspace } from "../../src/ui/workspace_url/urlWorkspace.js"
-import type { RouteComponent, RouteConfig } from "../../src/ui/routeConfig.js"
 
 // Route pages import browser-only router/UI packages. Keep their boundaries mocked so these
 // checks exercise each lazy import callback without evaluating server-only APIs in Bun.

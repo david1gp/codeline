@@ -1,5 +1,5 @@
-import { flush } from "solid-js"
 import { expect, test } from "bun:test"
+import { flush } from "solid-js"
 
 const suggestions = await Bun.file(
   new URL("../../../src/session/ui/ChatCommandSuggestions.tsx", import.meta.url),

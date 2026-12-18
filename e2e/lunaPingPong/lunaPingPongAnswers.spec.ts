@@ -1,9 +1,9 @@
 import { type BrowserContext, test } from "@playwright/test"
+import { e2eRunIdCreate } from "../e2eRunIdCreate.js"
 import { lunaPingPongAction } from "./lunaPingPongAction.js"
 import { lunaPingPongAssert } from "./lunaPingPongAssert.js"
 import { lunaPingPongCleanup } from "./lunaPingPongCleanup.js"
 import { lunaPingPongSetup } from "./lunaPingPongSetup.js"
-import { e2eRunIdCreate } from "../e2eRunIdCreate.js"
 
 test("Luna answers ping with a finalized pong", async ({ browser }) => {
   test.setTimeout(180_000)

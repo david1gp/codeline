@@ -1,5 +1,5 @@
-import { createSignalObject } from "#ui/utils/createSignalObject.js"
 import { createEffect, untrack } from "solid-js"
+import { createSignalObject } from "#ui/utils/createSignalObject.js"
 import type { SessionChatState } from "../../session/ui/sessionChatStateCreate.js"
 import type { TransientMessage } from "../../session/ui/transientMessagesResolve.js"
 import { transientMessagesResolve } from "../../session/ui/transientMessagesResolve.js"

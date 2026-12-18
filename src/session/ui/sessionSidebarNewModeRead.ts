@@ -1,5 +1,5 @@
 import * as v from "valibot"
-import { sessionSidebarNewModeSchema, type SessionSidebarNewMode } from "./sessionSidebarNewModeSchema.js"
+import { type SessionSidebarNewMode, sessionSidebarNewModeSchema } from "./sessionSidebarNewModeSchema.js"
 import { sessionSidebarNewModeStorageKey } from "./sessionSidebarNewModeStorageKey.js"
 
 export function sessionSidebarNewModeRead(storage?: Pick<Storage, "getItem">): SessionSidebarNewMode {

@@ -1,6 +1,5 @@
-import { flush } from "solid-js"
 import { expect, test } from "bun:test"
-import { createRoot } from "solid-js"
+import { createRoot, flush } from "solid-js"
 import { resizableSidebarStateCreate } from "../../src/ui/resizableSidebarStateCreate.js"
 
 function viewportCreate(innerWidth: number) {

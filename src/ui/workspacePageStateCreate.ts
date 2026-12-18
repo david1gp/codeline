@@ -1,5 +1,5 @@
-import { signalObjectCreate } from "./signalObjectCreate.js"
 import { onCleanup } from "solid-js"
+import { signalObjectCreate } from "./signalObjectCreate.js"
 import { workspacePageFocusTrapShouldHandle } from "./workspacePageFocusTrapShouldHandle.js"
 
 type WorkspacePageDocument = {

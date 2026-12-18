@@ -1,5 +1,5 @@
-import { flush } from "solid-js"
 import { expect, test } from "bun:test"
+import { flush } from "solid-js"
 import { projectFileTabStateCreate } from "../../../src/project/ui/projectFileTabStateCreate.js"
 
 test("opens and selects file tabs without changing their opening order", () => {

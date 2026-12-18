@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, test } from "bun:test"
-import { gitStoreWrite } from "@adaptive-ds/git-store"
 import { mkdtempSync, rmSync } from "node:fs"
 import { join } from "node:path"
+import { gitStoreWrite } from "@adaptive-ds/git-store"
 import * as v from "valibot"
 import { configurationStoreCreate } from "../../../src/configuration/configurationStoreCreate.js"
 import { globalAgentPresetDefaultMembershipAdd } from "../../../src/configuration/globalAgentPresetDefaultMembershipAdd.js"

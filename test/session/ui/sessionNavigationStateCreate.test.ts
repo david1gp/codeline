@@ -1,6 +1,5 @@
-import { flush, runWithOwner } from "solid-js"
 import { expect, test } from "bun:test"
-import { createRoot } from "solid-js"
+import { createRoot, flush, runWithOwner } from "solid-js"
 import { sessionNavigationStateCreate } from "../../../src/session/ui/sessionNavigationStateCreate.js"
 import { sessionSidebarRouteStateCreate } from "../../../src/session/ui/sessionSidebarRouteStateCreate.js"
 import { signalObjectCreate } from "../../../src/ui/signalObjectCreate.js"

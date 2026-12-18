@@ -1,7 +1,6 @@
-import { flush, runWithOwner } from "solid-js"
 import { expect, mock, test } from "bun:test"
 import * as solidRuntime from "solid-js"
-import { createRenderEffect, createRoot, createSignal } from "solid-js"
+import { createRenderEffect, createRoot, createSignal, flush, runWithOwner } from "solid-js"
 import type { SessionBoundedSnapshot } from "../../../src/session/api/sessionBoundedSnapshotSchema.js"
 import type { SessionDetailSseFrame } from "../../../src/session/api/sessionDetailSseFrameSchema.js"
 import type { StreamEventSourceError } from "../../../src/stream/client/streamEventSourceError.js"

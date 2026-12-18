@@ -1,6 +1,6 @@
 import { createResult, createResultError, type Result } from "@adaptive-ds/result"
-import { projectFolderBootstrapEnsure } from "../../project/db/projectFolderBootstrapEnsure.js"
 import type { DatabaseExecutor } from "../../database/databaseClient.js"
+import { projectFolderBootstrapEnsure } from "../../project/db/projectFolderBootstrapEnsure.js"
 import type { ApplicationUser } from "./applicationUserTable.js"
 import { applicationUserUpsert } from "./applicationUserUpsert.js"
 import { externalIdentityUpsert } from "./externalIdentityUpsert.js"

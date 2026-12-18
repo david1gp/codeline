@@ -1,4 +1,4 @@
-import { expect, type BrowserContext } from "@playwright/test"
+import { type BrowserContext, expect } from "@playwright/test"
 
 export async function managedOriginDiagnosticsMetricsAction(context: BrowserContext) {
   const page = await context.newPage()

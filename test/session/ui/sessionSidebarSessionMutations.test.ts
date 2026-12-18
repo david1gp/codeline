@@ -1,5 +1,5 @@
-import { flush } from "solid-js"
 import { expect, test } from "bun:test"
+import { flush } from "solid-js"
 import { sessionSidebarActionsStateCreate } from "../../../src/session/ui/sessionSidebarActionsStateCreate.js"
 import { sessionSidebarSessionDelete } from "../../../src/session/ui/sessionSidebarSessionDelete.js"
 import { sessionSidebarSessionRename } from "../../../src/session/ui/sessionSidebarSessionRename.js"

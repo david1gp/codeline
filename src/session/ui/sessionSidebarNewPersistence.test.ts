@@ -1,7 +1,7 @@
-import { testContextMount } from "../../../test/testContextMount.js"
-import { flush, runWithOwner } from "solid-js"
 import { expect, test } from "bun:test"
-import { createComponent, createRoot } from "solid-js"
+import { type JSX } from "@solidjs/web"
+import { createComponent, createRoot, flush, runWithOwner } from "solid-js"
+import { testContextMount } from "../../../test/testContextMount.js"
 import { applicationAccountContext } from "../../ui/applicationAccountContext.js"
 import type { SessionListState } from "./sessionListStateCreate.js"
 import { sessionSidebarNewModeRead } from "./sessionSidebarNewModeRead.js"
@@ -11,7 +11,6 @@ import { sessionSidebarNewOrderRead } from "./sessionSidebarNewOrderRead.js"
 import { sessionSidebarNewOrderStorageKey } from "./sessionSidebarNewOrderStorageKey.js"
 import { sessionSidebarNewOrderWrite } from "./sessionSidebarNewOrderWrite.js"
 import { sessionSidebarNewStateCreate } from "./sessionSidebarNewStateCreate.js"
-import { type JSX } from "@solidjs/web"
 
 function memoryStorage() {
   const values = new Map<string, string>()

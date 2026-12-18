@@ -20,6 +20,7 @@ Complete the browsing task with `bunx agent-browser`.
 ## 2. Reporting contract
 
 Your final message is the only thing the caller sees. Always report:
+
 - What you did and what happened (success/failure per step)
 - Concrete evidence: URLs, exact on-page text, error messages
 - Absolute paths to screenshots you took

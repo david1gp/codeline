@@ -1,6 +1,5 @@
-import { flush } from "solid-js"
 import { expect, test } from "bun:test"
-import { createRoot } from "solid-js"
+import { createRoot, flush } from "solid-js"
 import { authLogoutStateCreate } from "../../../src/identity/ui/authLogoutStateCreate.js"
 import { authReturnPathResolve } from "../../../src/identity/ui/authReturnPathResolve.js"
 import { authSessionStateCreate } from "../../../src/identity/ui/authSessionStateCreate.js"

@@ -1,5 +1,5 @@
-import { createSignalObject } from "#ui/utils/createSignalObject.js"
 import { createMemo, onCleanup, onSettled } from "solid-js"
+import { createSignalObject } from "#ui/utils/createSignalObject.js"
 import { connectionDisconnectedDurationFormat } from "./connectionDisconnectedDurationFormat.js"
 import { connectionStatusIconResolve } from "./connectionStatusIconResolve.js"
 import { connectionStatusKind } from "./connectionStatusKind.js"

@@ -1,19 +1,18 @@
-import { createSignalObject } from "#ui/utils/createSignalObject.js"
-import { onSettled } from "solid-js"
 import { dragAndDrop, parents, tearDown } from "@formkit/drag-and-drop"
-import { onCleanup } from "solid-js"
+import { onCleanup, onSettled } from "solid-js"
+import { createSignalObject } from "#ui/utils/createSignalObject.js"
+import type { ProviderApiAgentsResponse } from "../../providers/api/providerApiAgentsResponseSchema.js"
+import { providerAgentsClientCreate } from "../../providers/client/providerAgentsClientCreate.js"
+import { providerCatalogFetch } from "../../providers/client/providerCatalogFetch.js"
+import { toolNameSchema } from "../../tools/schema/toolNameSchema.js"
 import { globalAgentPresetClientCreate } from "../client/globalAgentPresetClientCreate.js"
 import { globalResourceClientCreate } from "../client/globalResourceClientCreate.js"
 import type { GlobalAgentPresetDocument } from "../globalAgentPresetDocumentSchema.js"
 import {
-  globalAgentPresetResourcesResolve,
   type GlobalAgentPresetResourceCategory,
+  globalAgentPresetResourcesResolve,
 } from "../globalAgentPresetResourcesResolve.js"
 import { globalAgentPresetSetMembershipChange } from "../globalAgentPresetSetMembershipChange.js"
-import { toolNameSchema } from "../../tools/schema/toolNameSchema.js"
-import { providerAgentsClientCreate } from "../../providers/client/providerAgentsClientCreate.js"
-import { providerCatalogFetch } from "../../providers/client/providerCatalogFetch.js"
-import type { ProviderApiAgentsResponse } from "../../providers/api/providerApiAgentsResponseSchema.js"
 
 type ModelOption = { id: string; label: string; providerId: string }
 

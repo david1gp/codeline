@@ -1,5 +1,5 @@
 import * as v from "valibot"
-import { sessionSidebarNewOrderSchema, type SessionSidebarNewOrder } from "./sessionSidebarNewOrderSchema.js"
+import { type SessionSidebarNewOrder, sessionSidebarNewOrderSchema } from "./sessionSidebarNewOrderSchema.js"
 import { sessionSidebarNewOrderStorageKey } from "./sessionSidebarNewOrderStorageKey.js"
 
 export function sessionSidebarNewOrderRead(

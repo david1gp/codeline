@@ -1,4 +1,5 @@
 import type { ConfigurationSection } from "./configurationSectionSchema.js"
+
 const details = {
   commands: {
     contentLabel: "Command template",

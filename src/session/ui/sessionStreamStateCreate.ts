@@ -122,7 +122,6 @@ function sessionStreamDetailInputResolve(
         sequence: entry.changePosition,
         streamId: runId,
       })
-      continue
     }
   }
   return { events, runs: [...runs.values()] }

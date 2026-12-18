@@ -2,9 +2,9 @@ import { For, Show } from "solid-js"
 import { Button } from "#ui/interactive/button/Button.jsx"
 import { CodeBlock } from "#ui/static/code/CodeBlock.jsx"
 import { FinalizedMessage } from "../../message/ui/FinalizedMessage.js"
-import type { SessionChildConversationLink } from "./sessionChildConversationLink.js"
 import { childSessionConversationStateCreate } from "./childSessionConversationStateCreate.js"
 import { SessionSemanticStepRow } from "./SessionSemanticStepRow.js"
+import type { SessionChildConversationLink } from "./sessionChildConversationLink.js"
 
 export function ChildSessionConversation(props: { link: SessionChildConversationLink }) {
   const state = childSessionConversationStateCreate(() => props.link)

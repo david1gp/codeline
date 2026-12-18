@@ -1,6 +1,6 @@
 import { createResult, createResultError, type Result } from "@adaptive-ds/result"
-import { projectDefaultLimits } from "./projectDefaultLimits.js"
 import type { ProjectLimits } from "../schema/projectLimitsSchema.js"
+import { projectDefaultLimits } from "./projectDefaultLimits.js"
 import { projectMetadataRead } from "./projectMetadataRead.js"
 import { projectPreviewPolicyResolve } from "./projectPreviewPolicy.js"
 import { projectPreviewPrepare } from "./projectPreviewPrepare.js"

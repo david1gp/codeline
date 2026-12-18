@@ -38,6 +38,6 @@ load `assets-info` for more info on demand
 
 ## opensource
 
-external/open-source projects reside in `~/opensource` for questions/behavior lookup, 
-a github project in question should git cloned and searched there 
+external/open-source projects reside in `~/opensource` for questions/behavior lookup,
+a github project in question should git cloned and searched there
 instead of trying to fetch github code raw via http fetches

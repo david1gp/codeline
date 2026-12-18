@@ -1,8 +1,8 @@
 import type { DatabaseClient } from "../../database/databaseClient.js"
 import type { JournalCursorCodec } from "../../journal/actions/journalCursorCodecCreate.js"
 import {
-  sessionRepositoryDetailStreamBacklogRead,
   type SessionDetailStreamBacklogReadResult,
+  sessionRepositoryDetailStreamBacklogRead,
 } from "../db/sessionRepositoryDetailStreamBacklogRead.js"
 
 type SessionDetailStreamBacklogReadDependencies = {

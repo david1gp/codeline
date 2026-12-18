@@ -5,11 +5,11 @@ import type { AppEnvironment } from "../../src/api/appEnvironment.js"
 import { apiMetricsRoutesAdd } from "../../src/api/diagnostics/apiMetricsRoutesAdd.js"
 import { apiCompleteSnapshotResponseCreate } from "../../src/api/response/apiCompleteSnapshotResponseCreate.js"
 import { apiEventsRoutesAdd } from "../../src/events/api/apiEventsRoutesAdd.js"
+import type { GlobalSummarySseFrame } from "../../src/events/api/globalSummarySseFrameSchema.js"
 import type { JournalCursorCodec } from "../../src/journal/actions/journalCursorCodecCreate.js"
 import { metricsCollectorCreate } from "../../src/metrics/metricsCollectorCreate.js"
 import { streamLiveSubscriptionCreate } from "../../src/stream/actions/streamLiveSubscriptionCreate.js"
 import { streamSseConnectionWriterCreate } from "../../src/stream/actions/streamSseConnectionWriterCreate.js"
-import type { GlobalSummarySseFrame } from "../../src/events/api/globalSummarySseFrameSchema.js"
 import { streamSseConnectionWriterTestSubscriptionCreate } from "../stream/fixtures/streamSseConnectionWriterTestSubscriptionCreate.js"
 
 type Timer = { callback: () => void; dueAt: number }

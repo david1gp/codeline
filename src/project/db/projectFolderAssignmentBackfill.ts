@@ -1,8 +1,8 @@
 import { createResult, createResultError, type Result } from "@adaptive-ds/result"
 import { and, eq } from "drizzle-orm"
 import type { DatabaseExecutor } from "../../database/databaseClient.js"
-import { projectFolderBootstrapEnsure } from "./projectFolderBootstrapEnsure.js"
 import { projectFolderAssignmentIdResolve } from "./projectFolderAssignmentIdResolve.js"
+import { projectFolderBootstrapEnsure } from "./projectFolderBootstrapEnsure.js"
 import { projectTable } from "./projectTable.js"
 
 export async function projectFolderAssignmentBackfill(

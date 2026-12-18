@@ -4,6 +4,7 @@ import * as v from "valibot"
 import type { DatabaseExecutor } from "../../database/databaseClient.js"
 import { databaseExecutorTransactionRun } from "../../database/databaseExecutorTransactionRun.js"
 import { sessionExecutionSelectionCanonicalize } from "../../session/actions/sessionExecutionSelectionCanonicalize.js"
+import { sessionHistoryEntryRepositoryUpsert } from "../../session/db/sessionHistoryEntryRepositoryUpsert.js"
 import { sessionTable } from "../../session/db/sessionTable.js"
 import { uuidv7 } from "../../uuid/uuidv7.js"
 import { runExecutionManifestSelectionResolve } from "../actions/runExecutionManifestSelectionResolve.js"
@@ -17,7 +18,6 @@ import { attemptTable } from "./attemptTable.js"
 import { runActiveStateRepositoryUpsert } from "./runActiveStateRepositoryUpsert.js"
 import { runHistoryEntryPayloadCreate } from "./runHistoryEntryPayloadCreate.js"
 import { runTable } from "./runTable.js"
-import { sessionHistoryEntryRepositoryUpsert } from "../../session/db/sessionHistoryEntryRepositoryUpsert.js"
 
 function jsonCanonicalize(value: unknown): string {
   if (value === null || typeof value !== "object") return JSON.stringify(value)

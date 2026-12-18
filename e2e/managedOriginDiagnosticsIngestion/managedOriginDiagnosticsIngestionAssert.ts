@@ -30,5 +30,5 @@ export async function managedOriginDiagnosticsIngestionAssert(
   expect(serializedJournal).toContain("[REDACTED]")
   expect(serializedJournal).not.toContain(secret)
   expect(serializedJournal).not.toContain("diagnostic-fragment")
-  expect(serializedJournal).not.toContain(`?token=`)
+  expect(serializedJournal).not.toContain("?token=")
 }

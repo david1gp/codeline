@@ -1,5 +1,5 @@
-import { signalObjectCreate } from "../../ui/signalObjectCreate.js"
 import { createResult, createResultError, type Result } from "@adaptive-ds/result"
+import { signalObjectCreate } from "../../ui/signalObjectCreate.js"
 import { projectPathValidate } from "../actions/projectPathValidate.js"
 
 type ProjectFileTab = {

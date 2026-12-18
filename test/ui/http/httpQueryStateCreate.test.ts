@@ -1,8 +1,7 @@
-import { flush, runWithOwner } from "solid-js"
 import { expect, mock, test } from "bun:test"
 import { createResult, createResultError } from "@adaptive-ds/result"
 import * as solidRuntime from "solid-js"
-import { createRoot, createSignal } from "solid-js"
+import { createRoot, createSignal, flush, runWithOwner } from "solid-js"
 import { httpQueryCacheCreate } from "../../../src/ui/httpQueryCacheCreate.js"
 
 const { httpQueryStateCreate } = await import("../../../src/ui/httpQueryStateCreate.js")

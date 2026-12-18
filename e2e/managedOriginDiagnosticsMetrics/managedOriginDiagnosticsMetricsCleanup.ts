@@ -1,4 +1,4 @@
-import { expect, type BrowserContext } from "@playwright/test"
+import { type BrowserContext, expect } from "@playwright/test"
 import { e2eMemberSessionsPurge } from "../e2eMemberSessionsPurge.js"
 
 export async function managedOriginDiagnosticsMetricsCleanup(runId: string, context?: BrowserContext) {

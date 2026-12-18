@@ -1,12 +1,12 @@
 import { Show } from "solid-js"
+import { GlobalAgentPresetEditor } from "./GlobalAgentPresetEditor.js"
+import { GlobalAgentSetEditor } from "./GlobalAgentSetEditor.js"
+import { GlobalResourceEditor } from "./GlobalResourceEditor.js"
 import { GlobalSubagentsViewer } from "./GlobalSubagentsViewer.js"
 import { SettingsGeneralPanel } from "./SettingsGeneralPanel.js"
-import { settingsRoutePageStateCreate } from "./settingsRoutePageStateCreate.js"
 import { SettingsSidebar } from "./SettingsSidebar.js"
-import { GlobalResourceEditor } from "./GlobalResourceEditor.js"
 import { SettingsToolsPanel } from "./SettingsToolsPanel.js"
-import { GlobalAgentSetEditor } from "./GlobalAgentSetEditor.js"
-import { GlobalAgentPresetEditor } from "./GlobalAgentPresetEditor.js"
+import { settingsRoutePageStateCreate } from "./settingsRoutePageStateCreate.js"
 
 export function SettingsRoutePage() {
   const state = settingsRoutePageStateCreate()

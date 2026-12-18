@@ -1,6 +1,6 @@
 import * as path from "node:path"
-import { projectDirectoryCanonicalPathResolve } from "./projectDirectoryCanonicalPathResolve.js"
 import type { ProjectFolderBootstrapKey } from "../schema/projectFolderBootstrapKeySchema.js"
+import { projectDirectoryCanonicalPathResolve } from "./projectDirectoryCanonicalPathResolve.js"
 
 type CanonicalRoot = {
   index: number

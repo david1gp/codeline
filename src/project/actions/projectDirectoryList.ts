@@ -2,9 +2,9 @@ import type { Dirent, Stats } from "node:fs"
 import * as fs from "node:fs/promises"
 import * as path from "node:path"
 import { createResult, createResultError, type Result } from "@adaptive-ds/result"
-import { projectDefaultLimits } from "./projectDefaultLimits.js"
 import type { ProjectDirectoryEntry } from "../schema/projectDirectoryEntrySchema.js"
 import type { ProjectLimits } from "../schema/projectLimitsSchema.js"
+import { projectDefaultLimits } from "./projectDefaultLimits.js"
 import { projectPathResolve } from "./projectPathResolve.js"
 
 export async function projectDirectoryList(

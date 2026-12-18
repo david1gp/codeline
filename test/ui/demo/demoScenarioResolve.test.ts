@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test"
 import { demoCatalogRouteResolve } from "../../../src/ui/demo/demoCatalogRouteResolve.js"
-import { demoScenarioResolve } from "../../../src/ui/demo/demoScenarioResolve.js"
 import { demoScenarioFixtures } from "../../../src/ui/demo/demoScenarioFixtures.js"
+import { demoScenarioResolve } from "../../../src/ui/demo/demoScenarioResolve.js"
 
 test("demo routing resolves registered paths and unknown scenarios to welcome", () => {
   expect(demoScenarioResolve("/demo").slug).toBe("welcome")

@@ -1,11 +1,11 @@
 import { createResult, createResultError, type Result } from "@adaptive-ds/result"
 import * as v from "valibot"
 import { journalEventSchema } from "../../stream/schema/journalEventSchema.js"
-import { executionTranscriptProject } from "./executionTranscriptProject.js"
 import { attemptStatusSchema } from "../schema/attemptStatusSchema.js"
 import { runCancellationKindSchema } from "../schema/runCancellationKindSchema.js"
 import { runFailureMetadataSchema } from "../schema/runFailureMetadataSchema.js"
 import { runStatusSchema } from "../schema/runStatusSchema.js"
+import { executionTranscriptProject } from "./executionTranscriptProject.js"
 
 type RunTranscriptProjectInput = {
   attempts: ReadonlyArray<{ id?: string; ordinal: number; status: unknown; streamId: string }>

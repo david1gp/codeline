@@ -1,6 +1,6 @@
 import * as v from "valibot"
-import { type SessionSidebarTab, sessionSidebarTabSchema } from "./sessionSidebarTab.js"
 import { pageRouteWorkspace } from "../../ui/workspace_url/pageRouteWorkspace.js"
+import { type SessionSidebarTab, sessionSidebarTabSchema } from "./sessionSidebarTab.js"
 
 const sessionIdSchema = v.pipe(v.string(), v.trim(), v.minLength(1), v.maxLength(200))
 const sessionDetailPrefix = pageRouteWorkspace.sessionDetail.replace(":sessionId", "")

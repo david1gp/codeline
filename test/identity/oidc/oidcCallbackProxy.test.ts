@@ -55,7 +55,7 @@ test("rejects invalid, cross-origin, and UI callback URLs without returning thei
     "https://other.example.test/login/zitadel/callback",
     `${publicOrigin}/login/zitadel/callback?code=redacted`,
     `${publicOrigin}/login/zitadel/callback#fragment`,
-    `https://user:password@codeline.example.test/login/zitadel/callback`,
+    "https://user:password@codeline.example.test/login/zitadel/callback",
     `${publicOrigin}/`,
     `${publicOrigin}/login`,
   ]

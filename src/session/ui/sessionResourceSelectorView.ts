@@ -1,11 +1,11 @@
 import type { SelectSingleEntry } from "#ui/input/select/SelectSingleEntry.js"
 import type { AgentInstructionInspectionResponse } from "../../instructions/api/agentInstructionInspectionResponseSchema.js"
 import type { ProjectRegistryState } from "../../project/ui/projectRegistryState.js"
-import type { SessionExecutionResourceSummary } from "../api/sessionExecutionResourceSummarySchema.js"
-import type { SessionExecutionSelection } from "../schema/sessionExecutionSelectionSchema.js"
 import type { SkillCatalogInspectionResponse } from "../../skills/api/skillCatalogInspectionResponseSchema.js"
 import type { SkillPresetInspectionResponse } from "../../skills/api/skillPresetInspectionResponseSchema.js"
 import type { SkillPreset } from "../../skills/schema/skillPresetSchema.js"
+import type { SessionExecutionResourceSummary } from "../api/sessionExecutionResourceSummarySchema.js"
+import type { SessionExecutionSelection } from "../schema/sessionExecutionSelectionSchema.js"
 import type { SessionResourceSkillTreeFolderNode } from "./sessionResourceSkillTreeDerive.js"
 
 export type SessionResourceSelectorAgentTools = {

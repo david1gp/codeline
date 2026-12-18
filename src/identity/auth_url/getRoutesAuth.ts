@@ -1,6 +1,6 @@
 import { lazy } from "solid-js"
 import type { RouteComponent, RouteConfig } from "../../ui/routeConfig.js"
-import { pageNameAuth, type PageNameAuth } from "./pageNameAuth.js"
+import { type PageNameAuth, pageNameAuth } from "./pageNameAuth.js"
 import { pageRouteAuth } from "./pageRouteAuth.js"
 
 const LoginPage = lazy(() =>

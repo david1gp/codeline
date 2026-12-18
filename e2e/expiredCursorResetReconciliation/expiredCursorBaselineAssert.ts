@@ -1,9 +1,9 @@
 import { expect } from "@playwright/test"
-import type { expiredCursorSetup } from "./expiredCursorSetup.js"
-import { expiredCursorSnapshotRecordsRead } from "./expiredCursorSnapshotRecordsRead.js"
+import { e2eOriginGet } from "../e2eOriginGet.js"
 import { expiredCursorSelectedLiveUrlsRead } from "./expiredCursorSelectedLiveUrlsRead.js"
 import { expiredCursorSessionRename } from "./expiredCursorSessionRename.js"
-import { e2eOriginGet } from "../e2eOriginGet.js"
+import type { expiredCursorSetup } from "./expiredCursorSetup.js"
+import { expiredCursorSnapshotRecordsRead } from "./expiredCursorSnapshotRecordsRead.js"
 
 export async function expiredCursorBaselineAssert(
   setup: Awaited<ReturnType<typeof expiredCursorSetup>>,

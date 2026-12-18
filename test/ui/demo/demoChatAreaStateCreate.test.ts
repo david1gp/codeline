@@ -1,5 +1,5 @@
-import { flush } from "solid-js"
 import { expect, test } from "bun:test"
+import { flush } from "solid-js"
 import { demoChatAreaStateCreate } from "../../../src/ui/demo/demoChatAreaStateCreate.js"
 
 test("chat area collapses only after upward conversation movement and preserves its draft", () => {

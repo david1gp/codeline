@@ -43,9 +43,9 @@ Never reuse an identical prompt.
 
 ## user interaction
 
-- Be concise, direct, and practical. 
-- Follow the user’s stated requirements literally. 
-- Do not add qualifications, safeguards, abstractions, or alternative scope unless required for correctness. 
-- Stay anchored to the user’s existing setup, propose the smallest solution, and answer briefly. 
+- Be concise, direct, and practical.
+- Follow the user’s stated requirements literally.
+- Do not add qualifications, safeguards, abstractions, or alternative scope unless required for correctness.
+- Stay anchored to the user’s existing setup, propose the smallest solution, and answer briefly.
 - If a requirement is unclear, ask instead of assuming.
 - Formatting: prefer to display multiple items as bullet list instead of tables

@@ -1,14 +1,14 @@
 import assert from "node:assert/strict"
 import { mkdtemp, rm } from "node:fs/promises"
+import * as v from "valibot"
 import { e2eCheckpointRecover } from "./e2eCheckpointRecover.js"
-import { e2eCheckpointStoreCreate } from "./e2eCheckpointStoreCreate.js"
 import type { E2eCheckpoint } from "./e2eCheckpointSchema.js"
+import { e2eCheckpointStoreCreate } from "./e2eCheckpointStoreCreate.js"
 import { e2eFixtureCleanupCreate } from "./e2eFixtureCleanupCreate.js"
 import { e2eFixtureRequest } from "./e2eFixtureRequest.js"
 import { e2eRunIdCreate } from "./e2eRunIdCreate.js"
 import type { E2eSuite } from "./e2eSuiteSchema.js"
 import { e2eSuitesRun } from "./e2eSuitesRun.js"
-import * as v from "valibot"
 
 const origin = "https://codeline-preview.david-siewert.com"
 const issuedSchema = v.object({

@@ -1,6 +1,6 @@
-import { signalObjectCreate } from "../../ui/signalObjectCreate.js"
 import { onCleanup } from "solid-js"
 import * as v from "valibot"
+import { signalObjectCreate } from "../../ui/signalObjectCreate.js"
 import type { ProjectGitBranchList } from "../schema/projectGitBranchListSchema.js"
 import { projectGitBranchListSchema } from "../schema/projectGitBranchListSchema.js"
 import type { ProjectGitDiffSummary } from "../schema/projectGitDiffSummarySchema.js"

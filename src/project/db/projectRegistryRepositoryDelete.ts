@@ -1,7 +1,7 @@
 import { createResult, createResultError, type Result } from "@adaptive-ds/result"
 import { and, eq } from "drizzle-orm"
 import type { DatabaseExecutor } from "../../database/databaseClient.js"
-import { projectTable, type Project } from "./projectTable.js"
+import { type Project, projectTable } from "./projectTable.js"
 
 export async function projectRegistryRepositoryDelete(
   database: DatabaseExecutor,

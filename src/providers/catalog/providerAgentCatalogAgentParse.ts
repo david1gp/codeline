@@ -2,8 +2,8 @@ import { createResult, createResultError, type Result } from "@adaptive-ds/resul
 import * as v from "valibot"
 import { parseDocument } from "yaml"
 import { agentCatalogFrontmatterSchema } from "../../agents/schema/agentCatalogFrontmatterSchema.js"
-import { providerGenerationSchema } from "../schema/providerGenerationSchema.js"
 import type { ProviderCatalog } from "../schema/providerCatalogSchema.js"
+import { providerGenerationSchema } from "../schema/providerGenerationSchema.js"
 
 const safeId = (value: string): string | undefined =>
   value.length > 0 && value.length <= 200 && /^(?!.*\.\.)[a-z0-9](?:[a-z0-9._-]*[a-z0-9_-])?$/.test(value)

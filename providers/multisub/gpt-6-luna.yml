@@ -10,7 +10,7 @@ apiKey: $MULTISUB_API_KEY
 env: [$MULTISUB_API_KEY]
 transport: openai/responses
 providerOptions:
-  npm: '@ai-sdk/openai'
+  npm: "@ai-sdk/openai"
   reasoningEffort: medium
   reasoningSummary: auto
   textVerbosity: low

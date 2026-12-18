@@ -1,6 +1,6 @@
 import { lazy } from "solid-js"
 import type { RouteComponent, RouteConfig } from "../routeConfig.js"
-import { pageNameFiles, type PageNameFiles } from "./pageNameFiles.js"
+import { type PageNameFiles, pageNameFiles } from "./pageNameFiles.js"
 import { pageRouteFiles } from "./pageRouteFiles.js"
 
 const FilesRoutePage = lazy(() =>

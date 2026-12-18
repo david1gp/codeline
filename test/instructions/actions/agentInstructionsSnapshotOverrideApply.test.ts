@@ -1,10 +1,10 @@
 import { expect, test } from "bun:test"
 import { createHash } from "node:crypto"
-import { agentInstructionDiscoveryLimits } from "../../../src/instructions/agentInstructionDiscoveryLimits.js"
+import * as v from "valibot"
 import { agentInstructionsSnapshotOverrideApply } from "../../../src/instructions/actions/agentInstructionsSnapshotOverrideApply.js"
+import { agentInstructionDiscoveryLimits } from "../../../src/instructions/agentInstructionDiscoveryLimits.js"
 import { sessionCreateRequestSchema } from "../../../src/session/schema/sessionCreateRequestSchema.js"
 import { sessionInstructionOverridesSchema } from "../../../src/session/schema/sessionInstructionOverridesSchema.js"
-import * as v from "valibot"
 
 const digestCreate = (content: string) => `sha256-${createHash("sha256").update(content, "utf8").digest("hex")}`
 

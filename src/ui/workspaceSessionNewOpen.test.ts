@@ -1,5 +1,5 @@
-import { flush } from "solid-js"
 import { expect, test } from "bun:test"
+import { flush } from "solid-js"
 import { signalObjectCreate } from "./signalObjectCreate.js"
 import { workspaceSessionNewOpen } from "./workspaceSessionNewOpen.js"
 

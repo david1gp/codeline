@@ -1,4 +1,4 @@
-import { type Page, expect } from "@playwright/test"
+import { expect, type Page } from "@playwright/test"
 
 export async function lunaDelegationSubmit(page: Page, simulationSessionId: string): Promise<void> {
   const syncTimeout = 120_000

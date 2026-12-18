@@ -1,6 +1,6 @@
 import * as v from "valibot"
-import { sessionDetailEventSchema } from "./sessionDetailEventSchema.js"
 import { streamSseFrameSerialize } from "../../stream/api/streamSseFrameSerialize.js"
+import { sessionDetailEventSchema } from "./sessionDetailEventSchema.js"
 
 const sessionDetailSseSerializedEventMaximumBytes = 128 * 1024
 

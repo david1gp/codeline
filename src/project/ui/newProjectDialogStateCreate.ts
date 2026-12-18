@@ -1,14 +1,14 @@
 import { createEffect, onCleanup, useContext } from "solid-js"
 import * as v from "valibot"
 import { apiErrorResponseSchema } from "../../api/errors/apiErrorResponseSchema.js"
+import { appShellContext } from "../../ui/appShellContext.js"
+import { signalObjectCreate } from "../../ui/signalObjectCreate.js"
 import { projectApiDirectorySuggestionsResponseSchema } from "../api/projectApiDirectorySuggestionsResponseSchema.js"
 import { projectRegistryApiProjectResponseSchema } from "../api/projectRegistryApiProjectResponseSchema.js"
 import type { ProjectRegistryApiProject } from "../api/projectRegistryApiProjectSchema.js"
 import { projectRegistryRegisterRequestSchema } from "../api/projectRegistryRegisterRequestSchema.js"
-import type { ProjectRegistryState } from "./projectRegistryState.js"
-import { appShellContext } from "../../ui/appShellContext.js"
 import type { ActiveProjectState } from "./activeProjectStateCreate.js"
-import { signalObjectCreate } from "../../ui/signalObjectCreate.js"
+import type { ProjectRegistryState } from "./projectRegistryState.js"
 
 type NewProjectDialogStateOptions = {
   activeProject: ActiveProjectState

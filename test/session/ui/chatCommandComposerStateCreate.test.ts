@@ -1,7 +1,6 @@
-import { flush } from "solid-js"
 import { expect, test } from "bun:test"
 import { createHash } from "node:crypto"
-import { createRoot, createSignal } from "solid-js"
+import { createRoot, createSignal, flush } from "solid-js"
 import type { CommandInspectionSnapshot } from "../../../src/commands/api/commandInspectionSnapshotSchema.js"
 import { chatCommandComposerStateCreate } from "../../../src/session/ui/chatCommandComposerStateCreate.js"
 import { chatCommandDraftParse } from "../../../src/session/ui/chatCommandDraftParse.js"

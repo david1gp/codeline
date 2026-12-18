@@ -1,6 +1,5 @@
-import { flush } from "solid-js"
 import { expect, test } from "bun:test"
-import { createRoot, createSignal } from "solid-js"
+import { createRoot, createSignal, flush } from "solid-js"
 import type { SessionChatState } from "../../../src/session/ui/sessionChatStateCreate.js"
 import { sessionInitialMessageStateCreate } from "../../../src/session/ui/sessionInitialMessageStateCreate.js"
 

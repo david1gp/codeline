@@ -1,4 +1,4 @@
-import { expect, type BrowserContext } from "@playwright/test"
+import { type BrowserContext, expect } from "@playwright/test"
 import { e2eFixtureContextResolve } from "./e2eFixtureContextResolve.js"
 import { e2eRepositoryRoot } from "./e2eRepositoryRoot.js"
 

@@ -3,12 +3,12 @@ import { createResult, createResultErrorCode, type Result } from "@adaptive-ds/r
 import { Hono } from "hono"
 import type { AppEnvironment } from "../../../src/api/appEnvironment.js"
 import { apiEventsRoutesAdd } from "../../../src/events/api/apiEventsRoutesAdd.js"
+import type { GlobalSummarySseFrame } from "../../../src/events/api/globalSummarySseFrameSchema.js"
 import { authenticationMiddleware } from "../../../src/identity/api/authenticationMiddleware.js"
 import { journalGlobalSummaryEventFrameCreate } from "../../../src/journal/actions/journalGlobalSummaryEventFrameCreate.js"
 import { metricsCollectorCreate } from "../../../src/metrics/metricsCollectorCreate.js"
 import { streamLiveSubscriptionCreate } from "../../../src/stream/actions/streamLiveSubscriptionCreate.js"
 import { streamSseConnectionWriterCreate } from "../../../src/stream/actions/streamSseConnectionWriterCreate.js"
-import type { GlobalSummarySseFrame } from "../../../src/events/api/globalSummarySseFrameSchema.js"
 
 const userId = "global-events-user"
 const cursorCodec = {

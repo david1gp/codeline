@@ -6,6 +6,7 @@ import { Hono } from "hono"
 import * as v from "valibot"
 import type { AppEnvironment } from "../../../src/api/appEnvironment.js"
 import { apiErrorResponseSchema } from "../../../src/api/errors/apiErrorResponseSchema.js"
+import { projectDiscoveryEntriesRead } from "../../../src/project/actions/projectDiscoveryEntriesRead.js"
 import { apiProjectRoutesAdd } from "../../../src/project/api/apiProjectRoutesAdd.js"
 import { projectApiDirectoryConfirmResponseSchema } from "../../../src/project/api/projectApiDirectoryConfirmResponseSchema.js"
 import { projectApiDirectoryResponseSchema } from "../../../src/project/api/projectApiDirectoryResponseSchema.js"
@@ -14,7 +15,6 @@ import { projectApiListResponseSchema } from "../../../src/project/api/projectAp
 import { projectApiMetadataResponseSchema } from "../../../src/project/api/projectApiMetadataResponseSchema.js"
 import { projectApiPreviewResponseSchema } from "../../../src/project/api/projectApiPreviewResponseSchema.js"
 import { projectApiTextResponseSchema } from "../../../src/project/api/projectApiTextResponseSchema.js"
-import { projectDiscoveryEntriesRead } from "../../../src/project/actions/projectDiscoveryEntriesRead.js"
 
 describe("project HTTP routes", () => {
   let projectsRoot: string

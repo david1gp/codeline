@@ -3,8 +3,8 @@ import type { ProjectRegistryApiProject } from "../../project/api/projectRegistr
 import type { ActiveProjectState } from "../../project/ui/activeProjectStateCreate.js"
 import { activeProjectStateCreate } from "../../project/ui/activeProjectStateCreate.js"
 import { appShellContext } from "../../ui/appShellContext.js"
-import type { SessionResourceSelectorView } from "./sessionResourceSelectorView.js"
 import { signalObjectCreate } from "../../ui/signalObjectCreate.js"
+import type { SessionResourceSelectorView } from "./sessionResourceSelectorView.js"
 
 type SessionProjectSelectorStateOptions = {
   activeProject?: () => ActiveProjectState | undefined

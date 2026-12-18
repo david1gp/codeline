@@ -4,8 +4,8 @@ import type { CommandCatalogInspectionResponse } from "../../commands/api/comman
 import { commandCatalogInspectionFetch } from "../../commands/client/commandCatalogInspectionFetch.js"
 import type { ProjectApiIdentityResponse } from "../../project/api/projectApiIdentityResponseSchema.js"
 import { projectIdentityFetch } from "../../project/client/projectIdentityFetch.js"
-import type { ChatCommandCatalogSource } from "./chatCommandView.js"
 import { httpQueryStateCreate } from "../../ui/httpQueryStateCreate.js"
+import type { ChatCommandCatalogSource } from "./chatCommandView.js"
 
 type ChatCommandCatalogStateOptions = {
   allowedGlobalCommandNames?: (discoveredNames: readonly string[]) => readonly string[] | undefined

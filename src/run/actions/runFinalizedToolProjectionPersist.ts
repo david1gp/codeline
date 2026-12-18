@@ -4,9 +4,9 @@ import type { DatabaseTransaction } from "../../database/databaseClient.js"
 import { sessionHistoryEntryRepositoryUpsert } from "../../session/db/sessionHistoryEntryRepositoryUpsert.js"
 import { sessionHistoryEntryTable } from "../../session/db/sessionHistoryEntryTable.js"
 import type { RunToolDetail } from "../api/runToolDetailSchema.js"
+import { runHistoryToolEntryIdCreate } from "../db/runHistoryToolEntryIdCreate.js"
 import { runErrorCodes } from "../errors/runErrorCodes.js"
 import { runResultCreateError } from "../errors/runResultCreateError.js"
-import { runHistoryToolEntryIdCreate } from "../db/runHistoryToolEntryIdCreate.js"
 
 export async function runFinalizedToolProjectionPersist(
   transaction: DatabaseTransaction,

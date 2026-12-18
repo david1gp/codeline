@@ -1,6 +1,6 @@
-import { signalObjectCreate } from "../ui/signalObjectCreate.js"
 import * as v from "valibot"
 import type { AgentConfiguration } from "../agents/schema/agentConfigurationSchema.js"
+import { signalObjectCreate } from "../ui/signalObjectCreate.js"
 import { providerModelSelectionResolve } from "./providerModelSelectionResolve.js"
 import type { ProviderModelSelectionPersistence } from "./schema/providerModelSelectionPersistenceSchema.js"
 import { providerModelSelectionPersistenceSchema } from "./schema/providerModelSelectionPersistenceSchema.js"

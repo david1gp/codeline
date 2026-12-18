@@ -1,9 +1,9 @@
 import { createMemo } from "solid-js"
+import { filesPageStateCreate } from "./filesPageStateCreate.js"
+import type { FilesScreenView } from "./filesScreenView.js"
 import type { ProjectBrowserView } from "./projectBrowserView.js"
 import { projectBrowserViewCreate } from "./projectBrowserViewCreate.js"
 import type { ProjectRegistryState } from "./projectRegistryState.js"
-import { filesPageStateCreate } from "./filesPageStateCreate.js"
-import type { FilesScreenView } from "./filesScreenView.js"
 
 type FilesScreenViewOptions = {
   accountId?: () => string | null

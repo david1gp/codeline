@@ -1,10 +1,10 @@
-import { signalObjectCreate } from "../signalObjectCreate.js"
 import { createSignalObject } from "#ui/utils/createSignalObject.js"
-import { skillPresetAll } from "../../skills/skillPresetAll.js"
 import { sessionProjectSelectorOptionsDerive } from "../../session/ui/sessionProjectSelectorOptionsDerive.js"
 import type { SessionResourceSelectorView } from "../../session/ui/sessionResourceSelectorView.js"
 import { sessionResourceSkillCatalogEstimate } from "../../session/ui/sessionResourceSkillCatalogEstimate.js"
 import { sessionResourceSkillTreeDerive } from "../../session/ui/sessionResourceSkillTreeDerive.js"
+import { skillPresetAll } from "../../skills/skillPresetAll.js"
+import { signalObjectCreate } from "../signalObjectCreate.js"
 import type { DemoSessionScreenVariant } from "./demoSessionScreenVariant.js"
 
 const demoSkills = [

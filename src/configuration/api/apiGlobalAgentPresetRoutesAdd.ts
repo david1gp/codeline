@@ -1,4 +1,4 @@
-import { Hono, type Context } from "hono"
+import { type Context, Hono } from "hono"
 import type { AppEnvironment } from "../../api/appEnvironment.js"
 import type { ApiErrorResponse } from "../../api/errors/apiErrorResponseSchema.js"
 import type { ConfigurationStore } from "../configurationStore.js"

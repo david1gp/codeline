@@ -1,7 +1,7 @@
 import { pageRouteDemo } from "../demo_url/pageRouteDemo.js"
 import { demoCatalogRegistry } from "./demoCatalogRegistry.js"
-import { demoComponentSpecimenRegistry } from "./demoComponentSpecimenRegistry.js"
 import type { DemoCatalogRoute } from "./demoCatalogRoute.js"
+import { demoComponentSpecimenRegistry } from "./demoComponentSpecimenRegistry.js"
 import type { DemoConfiguration } from "./demoConfiguration.js"
 import { demoScenarioRegistry } from "./demoScenarioRegistry.js"
 import { demoSessionScreenVariantParse } from "./demoSessionScreenVariantParse.js"

@@ -4,6 +4,8 @@ import { commandTemplateExpand, commandTemplatePlaceholderNames } from "../../co
 import type { CommandInspectionSnapshot } from "../../commands/api/commandInspectionSnapshotSchema.js"
 import { type CommandInvocation, commandInvocationSchema } from "../../commands/schema/commandInvocationSchema.js"
 import { commandNameSchema } from "../../commands/schema/commandNameSchema.js"
+import { signalObjectCreate } from "../../ui/signalObjectCreate.js"
+import { stableListReuse } from "../../ui/stableListReuse.js"
 import { chatCommandDraftParse } from "./chatCommandDraftParse.js"
 import type {
   ChatCommandCatalogSource,
@@ -11,8 +13,6 @@ import type {
   ChatCommandPreview,
   ChatCommandSuggestion,
 } from "./chatCommandView.js"
-import { signalObjectCreate } from "../../ui/signalObjectCreate.js"
-import { stableListReuse } from "../../ui/stableListReuse.js"
 
 type ChatCommandComposerStateOptions = {
   catalog: ChatCommandCatalogSource

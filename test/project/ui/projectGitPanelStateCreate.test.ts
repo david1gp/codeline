@@ -1,6 +1,5 @@
-import { flush } from "solid-js"
 import { expect, test } from "bun:test"
-import { createRoot } from "solid-js"
+import { createRoot, flush } from "solid-js"
 import { projectGitPanelStateCreate } from "../../../src/project/ui/projectGitPanelStateCreate.js"
 
 const tick = () => new Promise((resolve) => setTimeout(resolve, 0))

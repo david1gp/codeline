@@ -14,10 +14,10 @@ import { uuidv7 } from "../../uuid/uuidv7.js"
 import { sessionExecutionSelectionCanonicalize } from "../actions/sessionExecutionSelectionCanonicalize.js"
 import { sessionCreateMutationResponseCreate } from "../api/sessionCreateMutationResponseCreate.js"
 import { type SessionCreateMutationResponse } from "../api/sessionCreateMutationResponseSchema.js"
-import { sessionMetadataSchema } from "../schema/sessionMetadataSchema.js"
 import { sessionAgentPromptSchema } from "../schema/sessionAgentPromptSchema.js"
-import { sessionTable } from "./sessionTable.js"
+import { sessionMetadataSchema } from "../schema/sessionMetadataSchema.js"
 import { sessionRepositoryCreateReplayLoad } from "./sessionRepositoryCreateReplayLoad.js"
+import { sessionTable } from "./sessionTable.js"
 
 const sessionCreateOperation = "session.create"
 

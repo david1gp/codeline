@@ -2,9 +2,9 @@ import { createResult, createResultErrorCode, type Result } from "@adaptive-ds/r
 import * as v from "valibot"
 import { apiPublicIdSchema } from "../../api/schema/apiPublicIdSchema.js"
 import { apiRevisionSchema } from "../../api/schema/apiRevisionSchema.js"
-import type { UiDataLayerStatus } from "../../ui/uiDataLayerStatusSchema.js"
 import type { GlobalSummaryEvent } from "../../stream/schema/globalSummaryEventSchema.js"
 import { globalSummaryEventSchema } from "../../stream/schema/globalSummaryEventSchema.js"
+import type { UiDataLayerStatus } from "../../ui/uiDataLayerStatusSchema.js"
 import { type EventFeedCursor, eventFeedCursorSchema } from "./eventFeedCursorSchema.js"
 import { eventFeedEventParse } from "./eventFeedEventParse.js"
 

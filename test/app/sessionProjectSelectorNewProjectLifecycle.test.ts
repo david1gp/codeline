@@ -1,7 +1,6 @@
-import { flush, runWithOwner } from "solid-js"
 import { expect, mock, test } from "bun:test"
 import * as solidRuntime from "solid-js"
-import { createRoot } from "solid-js"
+import { createRoot, flush, runWithOwner } from "solid-js"
 import type { SessionResourceSelectorView } from "../../src/session/ui/sessionResourceSelectorView.js"
 
 const { projectRegistryStateCreate } = await import("../../src/project/ui/projectRegistryStateCreate.js")

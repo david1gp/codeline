@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test"
-import { sessionSidebarNewProjectResolve } from "./sessionSidebarNewProjectResolve.js"
 import type { SessionSidebarProjectGroup } from "./sessionSidebarDerive.js"
+import { sessionSidebarNewProjectResolve } from "./sessionSidebarNewProjectResolve.js"
 
 describe("new sidebar project actions", () => {
   const registered: SessionSidebarProjectGroup = {

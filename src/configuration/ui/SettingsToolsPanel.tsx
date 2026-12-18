@@ -1,6 +1,6 @@
 import { For, Show } from "solid-js"
-import { ConfigurationCheckbox as Checkbox } from "./ConfigurationCheckbox.jsx"
 import { toolNameSchema } from "../../tools/schema/toolNameSchema.js"
+import { ConfigurationCheckbox as Checkbox } from "./ConfigurationCheckbox.jsx"
 import { globalAgentPresetEditorStateCreate } from "./globalAgentPresetEditorStateCreate.js"
 
 export function SettingsToolsPanel() {

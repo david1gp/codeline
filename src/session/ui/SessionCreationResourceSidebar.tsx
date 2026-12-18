@@ -1,12 +1,12 @@
 import { Show } from "solid-js"
-import { Button } from "#ui/interactive/button/Button.jsx"
 import { Input } from "#ui/input/input/Input.jsx"
 import { SelectSingleNative } from "#ui/input/select/SelectSingleNative.jsx"
+import { Button } from "#ui/interactive/button/Button.jsx"
 import type { applicationShellStateCreate } from "../../ui/applicationShellStateCreate.js"
 import { SessionCreationContextPopover } from "./SessionCreationContextPopover.js"
+import { sessionCreationResourceSidebarStateCreate } from "./sessionCreationResourceSidebarStateCreate.js"
 import type { SessionResourceSelectorView } from "./sessionResourceSelectorView.js"
 import type { SessionTargetSelectorState } from "./sessionTargetSelectorStateCreate.js"
-import { sessionCreationResourceSidebarStateCreate } from "./sessionCreationResourceSidebarStateCreate.js"
 
 export function SessionCreationResourceSidebar(props: {
   idPrefix?: string

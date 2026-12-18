@@ -1,4 +1,4 @@
-import { type Page, expect } from "@playwright/test"
+import { expect, type Page } from "@playwright/test"
 
 export async function lunaChildThreadAssert(page: Page, childRunId: string): Promise<void> {
   const syncTimeout = 120_000

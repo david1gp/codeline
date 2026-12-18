@@ -1,3 +1,4 @@
+import { type JSX } from "@solidjs/web"
 import { isPending, Match, Switch } from "solid-js"
 import { LoginPage } from "../identity/ui/LoginPage.js"
 import { App } from "./App.js"
@@ -7,7 +8,6 @@ import { applicationRootStateCreate } from "./applicationRootStateCreate.js"
 import { eventFeedCoordinatorContext as EventFeedCoordinatorContext } from "./eventFeedCoordinatorContext.js"
 import { signedInApplicationStateCreate } from "./signedInApplicationStateCreate.js"
 import { signedOutApplicationStateCreate } from "./signedOutApplicationStateCreate.js"
-import { type JSX } from "@solidjs/web"
 
 export function ApplicationRoot(props: { children?: JSX.Element }) {
   const fetcher = fetch

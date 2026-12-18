@@ -1,5 +1,5 @@
-import { createSignalObject } from "#ui/utils/createSignalObject.js"
 import { type Accessor, createEffect, untrack } from "solid-js"
+import { createSignalObject } from "#ui/utils/createSignalObject.js"
 import { projectFolderDisclosureRead } from "./projectFolderDisclosureRead.js"
 import { projectFolderDisclosureWrite } from "./projectFolderDisclosureWrite.js"
 

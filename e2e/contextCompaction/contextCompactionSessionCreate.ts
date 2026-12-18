@@ -1,7 +1,7 @@
 import { type BrowserContext, expect } from "@playwright/test"
 import type { E2eExampleDataMapping } from "../e2eExampleDataSeedForMember.js"
-import { e2eSessionCreate } from "../e2eSessionCreate.js"
 import { e2eOriginGet } from "../e2eOriginGet.js"
+import { e2eSessionCreate } from "../e2eSessionCreate.js"
 
 export async function contextCompactionSessionCreate(
   context: BrowserContext,

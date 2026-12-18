@@ -15,8 +15,8 @@ import {
   type SessionCreateMutationResponse,
   sessionCreateMutationResponseSchema,
 } from "../api/sessionCreateMutationResponseSchema.js"
-import { sessionTable } from "./sessionTable.js"
 import { sessionAgentPromptSchema } from "../schema/sessionAgentPromptSchema.js"
+import { sessionTable } from "./sessionTable.js"
 
 const sessionBranchOperation = "session.branch"
 

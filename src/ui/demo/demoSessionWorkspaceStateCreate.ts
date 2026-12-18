@@ -1,5 +1,5 @@
-import { createSignalObject } from "#ui/utils/createSignalObject.js"
 import { createEffect } from "solid-js"
+import { createSignalObject } from "#ui/utils/createSignalObject.js"
 import { demoFilesScreenStateCreate } from "./demoFilesScreenStateCreate.js"
 import { demoSelectedSessionStateCreate } from "./demoSelectedSessionStateCreate.js"
 import type { DemoSessionWorkspaceFixture } from "./demoSessionWorkspaceFixture.js"

@@ -1,10 +1,10 @@
 import { Match, Show, Switch } from "solid-js"
 import { Button } from "#ui/interactive/button/Button.jsx"
 import { Icon } from "#ui/static/icon/Icon.jsx"
-import { projectFolderIconSelect } from "./projectFolderIconSelect.js"
 import { SearchablePicker } from "../../ui/SearchablePicker.js"
 import { filesProjectPickerItemsDerive } from "./filesProjectPickerItemsDerive.js"
 import type { FilesScreenView } from "./filesScreenView.js"
+import { projectFolderIconSelect } from "./projectFolderIconSelect.js"
 
 export function FilesProjectSelector(props: { compact?: boolean; state: FilesScreenView }) {
   const state = props.state

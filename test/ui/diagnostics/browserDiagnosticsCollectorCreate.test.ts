@@ -136,7 +136,7 @@ test("browserDiagnosticsCollectorCreate captures uncaught window errors and unha
 test("browserDiagnosticsCollectorCreate intercepts failed fetch requests without recursive reporting", async () => {
   const fetchCalls: MockFetchCall[] = []
 
-  let backendHandler: (url: string, init?: RequestInit) => Promise<Response> = async (url) => {
+  const backendHandler: (url: string, init?: RequestInit) => Promise<Response> = async (url) => {
     if (url.includes("/api/diagnostics/logs")) {
       return new Response(JSON.stringify({ accepted: 1 }), { status: 200 })
     }

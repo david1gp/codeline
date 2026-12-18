@@ -1,6 +1,6 @@
-import { createSignalObject } from "#ui/utils/createSignalObject.js"
 import { onCleanup, onSettled } from "solid-js"
 import * as v from "valibot"
+import { createSignalObject } from "#ui/utils/createSignalObject.js"
 import { healthResponseSchema } from "../api/health/healthResponseSchema.js"
 
 type HealthState = "checking" | "connected" | "unavailable"

@@ -1,9 +1,15 @@
 import { createResult, createResultError, type Result } from "@adaptive-ds/result"
 import * as v from "valibot"
 import { apiRevisionSchema } from "../../api/schema/apiRevisionSchema.js"
+import type { StreamEventSourceError } from "../../stream/client/streamEventSourceError.js"
+import type { StreamEventSourceEvent } from "../../stream/client/streamEventSourceEvent.js"
+import type { UiDataLayerStatus } from "../../ui/uiDataLayerStatusSchema.js"
 import type { GlobalSummarySseFrame } from "../api/globalSummarySseFrameSchema.js"
 import { eventFeedCursorSchema } from "./eventFeedCursorSchema.js"
 import { eventFeedEventParse } from "./eventFeedEventParse.js"
+import type { EventFeedOwnerRegistry } from "./eventFeedOwnerRegistryCreate.js"
+import type { EventFeedSource } from "./eventFeedSource.js"
+import type { EventFeedSourceFactory } from "./eventFeedSourceFactory.js"
 import {
   type EventFeedApplyResult,
   type EventFeedReconciliationInstruction,
@@ -12,12 +18,6 @@ import {
   type EventFeedStaleResource,
   eventFeedStateCreate,
 } from "./eventFeedStateCreate.js"
-import type { StreamEventSourceError } from "../../stream/client/streamEventSourceError.js"
-import type { StreamEventSourceEvent } from "../../stream/client/streamEventSourceEvent.js"
-import type { UiDataLayerStatus } from "../../ui/uiDataLayerStatusSchema.js"
-import type { EventFeedOwnerRegistry } from "./eventFeedOwnerRegistryCreate.js"
-import type { EventFeedSource } from "./eventFeedSource.js"
-import type { EventFeedSourceFactory } from "./eventFeedSourceFactory.js"
 
 const eventFeedEventTypes = [
   "input-needed",

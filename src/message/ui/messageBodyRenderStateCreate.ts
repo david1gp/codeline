@@ -1,5 +1,5 @@
-import { createSignalObject } from "#ui/utils/createSignalObject.js"
 import { createEffect, onCleanup } from "solid-js"
+import { createSignalObject } from "#ui/utils/createSignalObject.js"
 import { markdownBlockCacheCreate } from "../../markdown/markdownBlockCacheCreate.js"
 import { markdownHtmlRenderAsync } from "../../markdown/markdownHtmlRenderAsync.js"
 import { markdownLatestOnlySchedulerCreate } from "../../markdown/markdownLatestOnlySchedulerCreate.js"

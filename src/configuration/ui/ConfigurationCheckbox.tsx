@@ -1,5 +1,5 @@
-import { Checkbox } from "#ui/input/check/Checkbox.jsx"
 import type { ComponentProps } from "solid-js"
+import { Checkbox } from "#ui/input/check/Checkbox.jsx"
 import { configurationCheckboxStateCreate } from "./configurationCheckboxStateCreate.js"
 
 /** Keeps the native input aligned when a configuration change is rejected. */

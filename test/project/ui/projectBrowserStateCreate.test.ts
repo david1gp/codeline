@@ -1,6 +1,5 @@
-import { flush } from "solid-js"
 import { expect, test } from "bun:test"
-import { createRoot } from "solid-js"
+import { createRoot, flush } from "solid-js"
 import { projectBrowserStateCreate } from "../../../src/project/ui/projectBrowserStateCreate.js"
 
 const tick = () => new Promise((resolve) => setTimeout(resolve, 0))

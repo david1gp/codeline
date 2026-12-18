@@ -1,5 +1,5 @@
 import { createResult, createResultError, type Result } from "@adaptive-ds/result"
-import { and, eq, or, notInArray, desc } from "drizzle-orm"
+import { and, desc, eq, notInArray, or } from "drizzle-orm"
 import type { DatabaseClient } from "../../database/databaseClient.js"
 import { databaseTransactionRun } from "../../database/databaseTransactionRun.js"
 import { e2eFixtureDiagnosticTable } from "../db/e2eFixtureDiagnosticTable.js"

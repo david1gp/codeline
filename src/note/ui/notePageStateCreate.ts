@@ -1,6 +1,6 @@
-import { createSignalObject } from "#ui/utils/createSignalObject.js"
 import { useNavigate } from "@solidjs/router"
 import { createEffect, onCleanup, useContext } from "solid-js"
+import { createSignalObject } from "#ui/utils/createSignalObject.js"
 import type { ProjectRegistryState } from "../../project/ui/projectRegistryState.js"
 import { applicationAccountContext } from "../../ui/applicationAccountContext.js"
 import { appShellContext } from "../../ui/appShellContext.js"

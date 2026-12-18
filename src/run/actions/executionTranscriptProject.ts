@@ -1,8 +1,8 @@
 import * as v from "valibot"
+import type { RunActiveSnapshotResponse } from "../api/runActiveSnapshotResponseSchema.js"
 import { type ExecutionStreamEvent, executionStreamEventSchema } from "../schema/executionStreamEventSchema.js"
 import type { StreamProducerDelta } from "../schema/streamProducerDeltaSchema.js"
 import { streamProducerDeltaSchema } from "../schema/streamProducerDeltaSchema.js"
-import type { RunActiveSnapshotResponse } from "../api/runActiveSnapshotResponseSchema.js"
 import { executionTranscriptNormalize } from "./executionTranscriptNormalize.js"
 
 type ExecutionTranscriptNormalizeInput = Parameters<typeof executionTranscriptNormalize>[0]

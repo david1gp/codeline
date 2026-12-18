@@ -2,7 +2,7 @@ import { createResult, createResultError, type Result } from "@adaptive-ds/resul
 import { and, eq } from "drizzle-orm"
 import * as v from "valibot"
 import type { DatabaseExecutor } from "../../database/databaseClient.js"
-import { projectTable, type Project } from "./projectTable.js"
+import { type Project, projectTable } from "./projectTable.js"
 
 const projectRegistryRepositoryUpdateInputSchema = v.strictObject({ displayName: v.nullable(v.string()) })
 

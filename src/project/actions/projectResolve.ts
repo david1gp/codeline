@@ -1,16 +1,16 @@
 import { createResult, createResultError, type Result } from "@adaptive-ds/result"
 import * as v from "valibot"
 import type { DatabaseExecutor } from "../../database/databaseClient.js"
-import { projectDirectoryCanonicalPathResolve } from "./projectDirectoryCanonicalPathResolve.js"
+import { projectRegistryRepositoryResolve } from "../db/projectRegistryRepositoryResolve.js"
 import { projectDiscoveryIdSchema } from "../schema/projectDiscoveryIdSchema.js"
 import { projectIdSchema } from "../schema/projectIdSchema.js"
-import { projectRegistryProjectPathAuthorize } from "./projectRegistryProjectPathAuthorize.js"
+import { projectDirectoryCanonicalPathResolve } from "./projectDirectoryCanonicalPathResolve.js"
 import {
   type ProjectDiscoveryEntriesReadOptions,
   type ProjectDiscoveryEntriesReadResult,
   projectDiscoveryEntriesRead,
 } from "./projectDiscoveryEntriesRead.js"
-import { projectRegistryRepositoryResolve } from "../db/projectRegistryRepositoryResolve.js"
+import { projectRegistryProjectPathAuthorize } from "./projectRegistryProjectPathAuthorize.js"
 
 export type ProjectResolveOptions = ProjectDiscoveryEntriesReadOptions & {
   database?: DatabaseExecutor

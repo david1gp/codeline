@@ -1,6 +1,6 @@
 import { lazy } from "solid-js"
 import type { RouteComponent, RouteConfig } from "../routeConfig.js"
-import { pageNameSimulate, type PageNameSimulate } from "./pageNameSimulate.js"
+import { type PageNameSimulate, pageNameSimulate } from "./pageNameSimulate.js"
 import { pageRouteSimulate } from "./pageRouteSimulate.js"
 
 const SimulateApp = lazy(() =>

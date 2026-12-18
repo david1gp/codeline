@@ -12,12 +12,12 @@ import type { streamLiveSubscriptionCreate } from "../../stream/actions/streamLi
 import type { StreamSseConnectionWriter } from "../../stream/actions/streamSseConnectionWriter.js"
 import type { StreamSseConnectionWriterFactory } from "../../stream/actions/streamSseConnectionWriterFactory.js"
 import type { StreamSseConnectionWriterScheduler } from "../../stream/actions/streamSseConnectionWriterScheduler.js"
-import type { StreamSseConnectionWriterSinkFactory } from "../../stream/actions/streamSseConnectionWriterSinkFactory.js"
 import { streamSseConnectionWriterShutdownErrorIsAlreadyClosed } from "../../stream/actions/streamSseConnectionWriterShutdownErrorIsAlreadyClosed.js"
 import { streamSseConnectionWriterSinkCreate } from "../../stream/actions/streamSseConnectionWriterSinkCreate.js"
+import type { StreamSseConnectionWriterSinkFactory } from "../../stream/actions/streamSseConnectionWriterSinkFactory.js"
+import type { sessionDetailStreamBacklogRead } from "../actions/sessionDetailStreamBacklogRead.js"
 import type { SessionDetailSseFrame } from "./sessionDetailSseFrameSchema.js"
 import { sessionDetailSseFrameSchema } from "./sessionDetailSseFrameSchema.js"
-import type { sessionDetailStreamBacklogRead } from "../actions/sessionDetailStreamBacklogRead.js"
 import { sessionDetailStreamQuerySchema } from "./sessionDetailStreamQuerySchema.js"
 
 type ApiSessionDetailEventsRoutesScheduler = StreamSseConnectionWriterScheduler

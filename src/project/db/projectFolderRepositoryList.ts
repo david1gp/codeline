@@ -1,7 +1,7 @@
 import { createResult, createResultError, type Result } from "@adaptive-ds/result"
 import { asc, desc, eq } from "drizzle-orm"
 import type { DatabaseExecutor } from "../../database/databaseClient.js"
-import { projectFolderTable, type ProjectFolder } from "./projectFolderTable.js"
+import { type ProjectFolder, projectFolderTable } from "./projectFolderTable.js"
 
 export async function projectFolderRepositoryList(
   database: DatabaseExecutor,

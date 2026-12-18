@@ -3,10 +3,10 @@ import * as fs from "node:fs/promises"
 import * as os from "node:os"
 import * as path from "node:path"
 import * as v from "valibot"
-import { projectApiListResponseSchema } from "../../../src/project/api/projectApiListResponseSchema.js"
 import { projectDiscoveryLimits } from "../../../src/project/actions/projectDiscoveryLimits.js"
 import { projectDiscoveryList } from "../../../src/project/actions/projectDiscoveryList.js"
 import { projectResolve } from "../../../src/project/actions/projectResolve.js"
+import { projectApiListResponseSchema } from "../../../src/project/api/projectApiListResponseSchema.js"
 
 describe("project discovery and resolution", () => {
   let tempDir: string

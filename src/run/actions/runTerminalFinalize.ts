@@ -7,9 +7,6 @@ import type { journalRunDeltasDelete } from "../../journal/actions/journalRunDel
 import { journalRunFinalize } from "../../journal/actions/journalRunFinalize.js"
 import { sessionHistoryEntryRepositoryUpsert } from "../../session/db/sessionHistoryEntryRepositoryUpsert.js"
 import { sessionTable } from "../../session/db/sessionTable.js"
-import { runFinalizedDetailCreate } from "./runFinalizedDetailCreate.js"
-import { runFinalizedToolProjectionPersist } from "./runFinalizedToolProjectionPersist.js"
-import { runTransition } from "./runTransition.js"
 import { attemptTable } from "../db/attemptTable.js"
 import { runActiveStateRepositoryDelete } from "../db/runActiveStateRepositoryDelete.js"
 import { runActiveStateTable } from "../db/runActiveStateTable.js"
@@ -18,6 +15,9 @@ import { runHistoryEntryPayloadCreate } from "../db/runHistoryEntryPayloadCreate
 import { runTable } from "../db/runTable.js"
 import { runErrorCodes } from "../errors/runErrorCodes.js"
 import { runResultCreateError } from "../errors/runResultCreateError.js"
+import { runFinalizedDetailCreate } from "./runFinalizedDetailCreate.js"
+import { runFinalizedToolProjectionPersist } from "./runFinalizedToolProjectionPersist.js"
+import { runTransition } from "./runTransition.js"
 
 type RunTerminalFinalizeInput = {
   failure?: { code: string; message: string }
