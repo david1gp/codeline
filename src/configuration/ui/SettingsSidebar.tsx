@@ -1,8 +1,8 @@
 import { For } from "solid-js"
 import { Icon } from "#ui/static/icon/Icon.jsx"
 import { applicationIcon } from "../../ui/applicationIcon.js"
-import type { SettingsSection } from "./settingsSectionSchema.js"
 import { urlSettings } from "../../ui/settings_url/urlSettings.js"
+import type { SettingsSection } from "./settingsSectionSchema.js"
 
 const groups = [
   { items: [{ icon: applicationIcon.settings, label: "General", section: "general" }], label: "Workspace" },

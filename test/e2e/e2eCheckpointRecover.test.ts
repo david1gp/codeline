@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test"
-import type { E2eCheckpoint } from "../../e2e/e2eCheckpointSchema.js"
 import { e2eCheckpointRecover } from "../../e2e/e2eCheckpointRecover.js"
+import type { E2eCheckpoint } from "../../e2e/e2eCheckpointSchema.js"
 
 const checkpoint: E2eCheckpoint = {
   version: 2,

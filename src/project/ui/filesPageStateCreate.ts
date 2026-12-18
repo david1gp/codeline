@@ -1,13 +1,13 @@
-import { signalObjectCreate } from "../../ui/signalObjectCreate.js"
 import { useContext } from "solid-js"
 import * as v from "valibot"
-import { projectApiProjectQuerySchema } from "../api/projectApiProjectQuerySchema.js"
-import { projectRegistryStateCreate } from "./projectRegistryStateCreate.js"
-import type { ProjectRegistryState } from "./projectRegistryState.js"
 import { applicationAccountContext } from "../../ui/applicationAccountContext.js"
 import { appShellContext } from "../../ui/appShellContext.js"
+import { signalObjectCreate } from "../../ui/signalObjectCreate.js"
+import { projectApiProjectQuerySchema } from "../api/projectApiProjectQuerySchema.js"
 import { filesProjectSelectorOptionsDerive } from "./filesProjectSelectorOptionsDerive.js"
 import type { FilesScreenProject } from "./filesScreenView.js"
+import type { ProjectRegistryState } from "./projectRegistryState.js"
+import { projectRegistryStateCreate } from "./projectRegistryStateCreate.js"
 
 const filesSelectedProjectStorageKey = "codeline.explorer.selectedProjectId"
 

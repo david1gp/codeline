@@ -1,6 +1,5 @@
-import { flush, runWithOwner } from "solid-js"
 import { expect, test } from "bun:test"
-import { createRoot } from "solid-js"
+import { createRoot, flush, runWithOwner } from "solid-js"
 import { workspacePageStateCreate } from "../../src/ui/workspacePageStateCreate.js"
 
 function eventTargetCreate() {

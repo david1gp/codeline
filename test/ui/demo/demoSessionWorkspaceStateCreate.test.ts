@@ -1,5 +1,5 @@
-import { flush } from "solid-js"
 import { expect, test } from "bun:test"
+import { flush } from "solid-js"
 import { demoSessionWorkspaceStateCreate } from "../../../src/ui/demo/demoSessionWorkspaceStateCreate.js"
 
 test("demo session workspace closes and reopens its file panel locally", () => {

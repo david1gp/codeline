@@ -83,7 +83,7 @@ test("resolves the project identity then reads the project-scoped command catalo
   expect(state.commands().map(({ name }) => name)).toEqual(["review"])
   expect(state.errorMessage()).toBeUndefined()
   expect(requested.some((url) => url.includes("/api/project/identity"))).toBe(true)
-  expect(requested.some((url) => url.includes(`/api/project/commands/catalog`) && url.includes(projectId))).toBe(true)
+  expect(requested.some((url) => url.includes("/api/project/commands/catalog") && url.includes(projectId))).toBe(true)
   // The browser never scans command paths itself.
   expect(requested.every((url) => !url.includes(".agents/commands"))).toBe(true)
 
@@ -106,7 +106,7 @@ test("a registered project id reads the command catalog without an identity path
 
   expect(state.status()).toBe("ready")
   expect(requested.some((url) => url.includes("/api/project/identity"))).toBe(false)
-  expect(requested.some((url) => url.includes(`/api/project/commands/catalog`) && url.includes(projectId))).toBe(true)
+  expect(requested.some((url) => url.includes("/api/project/commands/catalog") && url.includes(projectId))).toBe(true)
   dispose()
 })
 

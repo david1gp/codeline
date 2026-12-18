@@ -1,7 +1,6 @@
-import { flush } from "solid-js"
 import { expect, mock, test } from "bun:test"
 import * as solidRuntime from "solid-js"
-import { createRoot } from "solid-js"
+import { createRoot, flush } from "solid-js"
 
 const { httpQueryCacheCreate } = await import("../../../src/ui/httpQueryCacheCreate.js")
 const { notesPageStateCreate } = await import("../../../src/note/ui/notesPageStateCreate.js")

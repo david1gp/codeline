@@ -1,12 +1,12 @@
 import type { Accessor } from "solid-js"
 import { createEffect } from "solid-js"
 import type { CommandInvocation } from "../../commands/schema/commandInvocationSchema.js"
+import { signalObjectCreate } from "../../ui/signalObjectCreate.js"
 import { chatCommandComposerStateCreate } from "./chatCommandComposerStateCreate.js"
 import { chatCommandKeyDownHandle } from "./chatCommandKeyDownHandle.js"
 import type { ChatCommandCatalogSource, ChatCommandComposerView } from "./chatCommandView.js"
 import type { SessionChatState } from "./sessionChatStateCreate.js"
 import type { SessionProjectTarget } from "./sessionProjectTarget.js"
-import { signalObjectCreate } from "../../ui/signalObjectCreate.js"
 
 type SessionInitialMessageStateOptions = {
   chatCreate: (sessionId: string) => SessionChatState

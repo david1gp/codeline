@@ -1,6 +1,5 @@
-import { flush } from "solid-js"
 import { expect, test } from "bun:test"
-import { createRoot } from "solid-js"
+import { createRoot, flush } from "solid-js"
 import { activeProjectStateCreate } from "../../../src/project/ui/activeProjectStateCreate.js"
 
 test("active project defaults to home and accepts a confirmed project", () => {

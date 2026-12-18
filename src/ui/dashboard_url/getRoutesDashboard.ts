@@ -1,6 +1,6 @@
 import { lazy } from "solid-js"
 import type { RouteComponent, RouteConfig } from "../routeConfig.js"
-import { pageNameDashboard, type PageNameDashboard } from "./pageNameDashboard.js"
+import { type PageNameDashboard, pageNameDashboard } from "./pageNameDashboard.js"
 import { pageRouteDashboard } from "./pageRouteDashboard.js"
 
 const DashboardRoutePage = lazy(() =>

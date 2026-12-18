@@ -23,7 +23,11 @@ export function DemoWorkspacePanel(props: {
             Collapse
           </button>
         </div>
-        <div class="max-h-[205px] overflow-auto p-1.5" tabindex="0">
+        <div
+          class="max-h-[205px] overflow-auto p-1.5"
+          // biome-ignore lint/a11y/noNoninteractiveTabindex: keyboard-scrollable region must stay focusable
+          tabindex="0"
+        >
           <For each={props.fixture.tree}>
             {(item) => (
               <Show when={props.state.treeItemVisible(item.parentId)}>
@@ -168,7 +172,11 @@ export function DemoWorkspacePanel(props: {
           </button>
         </div>
 
-        <div class="min-h-0 overflow-auto" tabindex="0">
+        <div
+          class="min-h-0 overflow-auto"
+          // biome-ignore lint/a11y/noNoninteractiveTabindex: keyboard-scrollable region must stay focusable
+          tabindex="0"
+        >
           <Switch>
             <Match when={state.mode() === "diff" && state.tab()?.diff}>
               <div class="grid min-w-[540px] grid-cols-2 divide-x divide-code-preview-line font-mono text-xs leading-6">

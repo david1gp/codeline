@@ -174,7 +174,7 @@ describe("trusted project Git branch management", () => {
       data: {
         exitCode: 0,
         stderr: `${rootDir}/private`,
-        stdout: `/host/private/repository\n/host/private/repository/.git\n/host/private/repository/.git\ntrue\nmain\n`,
+        stdout: "/host/private/repository\n/host/private/repository/.git\n/host/private/repository/.git\ntrue\nmain\n",
       },
     })
     const leaked = await projectGitBranchListRead(rootDir, { command: leakingProbe })

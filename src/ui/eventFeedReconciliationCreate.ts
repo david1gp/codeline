@@ -1,8 +1,8 @@
 import { createResult, createResultError, type Result } from "@adaptive-ds/result"
 import { apiHttpClientCreate } from "../api/client/apiHttpClientCreate.js"
 import type { EventFeedReconciliationCallbacks, EventFeedResetBootstrap } from "../events/client/eventFeedCreate.js"
-import { sessionListPageLoad } from "../session/client/sessionListPageLoad.js"
 import type { EventFeedResourceRevision, EventFeedStaleResource } from "../events/client/eventFeedStateCreate.js"
+import { sessionListPageLoad } from "../session/client/sessionListPageLoad.js"
 
 type EventFeedReconciliationCreateOptions = {
   fetch: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>

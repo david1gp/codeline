@@ -7,8 +7,8 @@ import { agentInstructionsSnapshotResolve } from "../../instructions/actions/age
 import { runExecutionManifestSchema } from "../../run/schema/runExecutionManifestSchema.js"
 import { serverTable } from "../../servers/db/serverTable.js"
 import { skillSelectionSchema } from "../../skills/schema/skillSelectionSchema.js"
-import { sessionMetadataSchema } from "../schema/sessionMetadataSchema.js"
 import { sessionAgentPromptSchema } from "../schema/sessionAgentPromptSchema.js"
+import { sessionMetadataSchema } from "../schema/sessionMetadataSchema.js"
 import { sessionTable } from "./sessionTable.js"
 
 export async function sessionRepositoryLoad(

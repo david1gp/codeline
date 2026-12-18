@@ -2,6 +2,7 @@ import { createCipheriv, createDecipheriv, createHash, createHmac } from "node:c
 import { createResult, createResultError, createResultErrorCode, type Result } from "@adaptive-ds/result"
 import * as v from "valibot"
 import { type JournalCursorClaims, journalCursorClaimsSchema } from "../schema/journalCursorClaimsSchema.js"
+import { type JournalCursor, journalCursorSchema } from "../schema/journalCursorSchema.js"
 import {
   type JournalGlobalCursorClaims,
   journalGlobalCursorClaimsSchema,
@@ -10,7 +11,6 @@ import {
   type JournalSessionCursorClaims,
   journalSessionCursorClaimsSchema,
 } from "../schema/journalSessionCursorClaimsSchema.js"
-import { type JournalCursor, journalCursorSchema } from "../schema/journalCursorSchema.js"
 
 type JournalCursorCodecDependencies = {
   randomBytes: (size: number) => Uint8Array

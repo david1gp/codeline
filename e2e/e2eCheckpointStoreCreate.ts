@@ -1,8 +1,8 @@
 import { randomUUID } from "node:crypto"
-import { open, readFile, readdir, rename, rm, mkdir } from "node:fs/promises"
+import { mkdir, open, readdir, readFile, rename, rm } from "node:fs/promises"
 import { join } from "node:path"
 import * as v from "valibot"
-import { e2eCheckpointSchema, type E2eCheckpoint } from "./e2eCheckpointSchema.js"
+import { type E2eCheckpoint, e2eCheckpointSchema } from "./e2eCheckpointSchema.js"
 
 export function e2eCheckpointStoreCreate(directory = "/tmp/opencode/codeline/e2e") {
   const file = (target: E2eCheckpoint["target"]) => join(directory, `${target}.json`)

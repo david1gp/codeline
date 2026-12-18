@@ -1,9 +1,9 @@
 import * as fs from "node:fs"
 import * as fsPromises from "node:fs/promises"
 import { createResult, createResultError, type Result } from "@adaptive-ds/result"
-import { projectDefaultLimits } from "./projectDefaultLimits.js"
 import type { ProjectDownloadDescriptorData } from "../schema/projectDownloadDescriptorSchema.js"
 import type { ProjectLimits } from "../schema/projectLimitsSchema.js"
+import { projectDefaultLimits } from "./projectDefaultLimits.js"
 import { projectPathResolve } from "./projectPathResolve.js"
 
 export interface ProjectDownloadDescriptor extends ProjectDownloadDescriptorData {

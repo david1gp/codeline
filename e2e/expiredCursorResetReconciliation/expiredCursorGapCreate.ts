@@ -1,8 +1,8 @@
 import { expect } from "@playwright/test"
 import { e2eJournalEventsPrune } from "../e2eJournalEventsPrune.js"
-import type { expiredCursorSetup } from "./expiredCursorSetup.js"
 import { expiredCursorSelectedClosedUrlsRead } from "./expiredCursorSelectedClosedUrlsRead.js"
 import { expiredCursorSessionRename } from "./expiredCursorSessionRename.js"
+import type { expiredCursorSetup } from "./expiredCursorSetup.js"
 
 export async function expiredCursorGapCreate(
   setup: Awaited<ReturnType<typeof expiredCursorSetup>>,

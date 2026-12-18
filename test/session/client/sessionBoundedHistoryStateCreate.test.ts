@@ -1,7 +1,6 @@
-import { flush } from "solid-js"
 import { expect, mock, test } from "bun:test"
 import * as solidRuntime from "solid-js"
-import { createRenderEffect, createRoot, createSignal } from "solid-js"
+import { createRenderEffect, createRoot, createSignal, flush } from "solid-js"
 
 const { sessionBoundedHistoryStateCreate } = await import(
   "../../../src/session/client/sessionBoundedHistoryStateCreate.js"

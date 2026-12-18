@@ -1,6 +1,5 @@
-import { flush, runWithOwner } from "solid-js"
 import { expect, test } from "bun:test"
-import { createRoot, createSignal } from "solid-js"
+import { createRoot, createSignal, flush, runWithOwner } from "solid-js"
 import { sessionBranchTreeBuild } from "../../../src/session/ui/sessionBranchTreeBuild.js"
 import { sessionBranchTreeLeafIdsResolve } from "../../../src/session/ui/sessionBranchTreeLeafIdsResolve.js"
 import { sessionBranchTreeLeafSelectionResolve } from "../../../src/session/ui/sessionBranchTreeLeafSelectionResolve.js"

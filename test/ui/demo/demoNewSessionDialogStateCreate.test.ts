@@ -1,6 +1,5 @@
-import { flush, runWithOwner } from "solid-js"
 import { expect, test } from "bun:test"
-import { createRoot } from "solid-js"
+import { createRoot, flush, runWithOwner } from "solid-js"
 import { demoNewSessionDialogStateCreate } from "../../../src/ui/demo/demoNewSessionDialogStateCreate.js"
 
 test("new session dialog demo exposes deterministic projects and records an inert selected outcome", () => {

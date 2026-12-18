@@ -55,6 +55,7 @@ export function ProjectGitPanel(props: { state: ProjectGitPanelView }) {
                 <ul
                   class="m-0 max-h-44 list-none space-y-1 overflow-auto p-0 text-xs"
                   aria-label="Changed project files"
+                  // biome-ignore lint/a11y/noNoninteractiveTabindex: keyboard-scrollable region must stay focusable
                   tabindex="0"
                 >
                   <For each={state.status()?.files}>

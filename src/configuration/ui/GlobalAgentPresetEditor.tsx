@@ -1,8 +1,8 @@
 import { For, Show } from "solid-js"
-import { ConfigurationCheckbox as Checkbox } from "./ConfigurationCheckbox.jsx"
 import { Input } from "#ui/input/input/Input.jsx"
 import { Button } from "#ui/interactive/button/Button.jsx"
 import { buttonVariant } from "#ui/interactive/button/buttonCva.js"
+import { ConfigurationCheckbox as Checkbox } from "./ConfigurationCheckbox.jsx"
 import { globalAgentPresetEditorStateCreate } from "./globalAgentPresetEditorStateCreate.js"
 
 const categories = [
@@ -94,6 +94,7 @@ export function GlobalAgentPresetEditor() {
                 <div class="grid gap-1">
                   <strong>Assigned sets — drop here</strong>
                   <div
+                    role="group"
                     aria-label="Preset sets drop zone"
                     class="flex min-h-12 flex-wrap gap-2 rounded border border-line p-2"
                     ref={(el) =>

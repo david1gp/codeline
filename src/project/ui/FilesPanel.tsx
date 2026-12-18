@@ -1,10 +1,10 @@
 import { Show } from "solid-js"
 import { ButtonIconOnly } from "#ui/interactive/button/ButtonIconOnly.jsx"
 import { Icon } from "#ui/static/icon/Icon.jsx"
-import { ProjectBrowser } from "./ProjectBrowser.js"
 import { applicationIcon } from "../../ui/applicationIcon.js"
 import { FilesProjectSelector } from "./FilesProjectSelector.js"
 import type { FilesScreenView } from "./filesScreenView.js"
+import { ProjectBrowser } from "./ProjectBrowser.js"
 
 export function FilesPanel(props: { close: () => void; state: FilesScreenView }) {
   return (

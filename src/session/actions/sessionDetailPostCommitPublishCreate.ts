@@ -3,8 +3,8 @@ import { and, eq, gte, or } from "drizzle-orm"
 import type { DatabaseClient } from "../../database/databaseClient.js"
 import type { JournalCursorCodec } from "../../journal/actions/journalCursorCodecCreate.js"
 import type { journalEventTable } from "../../journal/db/journalEventTable.js"
-import type { SessionDetailSseFrame } from "../api/sessionDetailSseFrameSchema.js"
 import { sessionDetailSseFrameCreate } from "../api/sessionDetailSseFrameCreate.js"
+import type { SessionDetailSseFrame } from "../api/sessionDetailSseFrameSchema.js"
 import { sessionHistoryEntryTable } from "../db/sessionHistoryEntryTable.js"
 
 type SessionDetailPostCommitEvent = typeof journalEventTable.$inferSelect

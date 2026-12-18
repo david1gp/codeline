@@ -343,7 +343,7 @@ test.skipIf(!databaseAvailable)("keeps branch routes strict and independently re
   })
   expect(invalid.status).toBe(400)
 
-  const missingSource = await app.request(`http://codeline.test/sessions/missing-source/branch`, {
+  const missingSource = await app.request("http://codeline.test/sessions/missing-source/branch", {
     body: JSON.stringify({ clientRequestId: "missing-source", messageId: selectedMessageId }),
     headers: { "Content-Type": "application/json" },
     method: "POST",

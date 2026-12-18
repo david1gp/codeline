@@ -1,6 +1,5 @@
-import { flush } from "solid-js"
 import { expect, test } from "bun:test"
-import { createRoot } from "solid-js"
+import { createRoot, flush } from "solid-js"
 import { applicationShellStateCreate } from "../../../src/ui/applicationShellStateCreate.js"
 
 const applicationShellSource = await Bun.file(new URL("../../../src/ui/ApplicationShell.tsx", import.meta.url)).text()

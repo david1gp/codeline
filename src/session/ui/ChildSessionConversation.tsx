@@ -2,9 +2,9 @@ import { For, Show } from "solid-js"
 import { Button } from "#ui/interactive/button/Button.jsx"
 import { CodeBlock } from "#ui/static/code/CodeBlock.jsx"
 import { FinalizedMessage } from "../../message/ui/FinalizedMessage.js"
-import type { SessionChildConversationLink } from "./sessionChildConversationLink.js"
 import { childSessionConversationStateCreate } from "./childSessionConversationStateCreate.js"
 import { SessionSemanticStepRow } from "./SessionSemanticStepRow.js"
+import type { SessionChildConversationLink } from "./sessionChildConversationLink.js"
 
 export function ChildSessionConversation(props: { link: SessionChildConversationLink }) {
   const state = childSessionConversationStateCreate(() => props.link)
@@ -39,6 +39,7 @@ export function ChildSessionConversation(props: { link: SessionChildConversation
                           Latest answer
                         </p>
                         <div class="rounded-xl border border-accent-border bg-accent-soft p-3">
+                          {/* biome-ignore lint/a11y/useValidAriaRole: role is the FinalizedMessage message-author prop, not a DOM ARIA role */}
                           <FinalizedMessage content={answer} role="assistant" state={state.copyState} />
                         </div>
                       </div>
@@ -71,6 +72,7 @@ export function ChildSessionConversation(props: { link: SessionChildConversation
                 <div>
                   <p class="m-0 mb-2 text-xs font-semibold tracking-[0.14em] text-faint uppercase">Latest answer</p>
                   <div class="rounded-xl border border-accent-border bg-accent-soft p-3">
+                    {/* biome-ignore lint/a11y/useValidAriaRole: role is the FinalizedMessage message-author prop, not a DOM ARIA role */}
                     <FinalizedMessage content={answer.content} role="assistant" state={state.copyState} />
                   </div>
                 </div>

@@ -1,5 +1,5 @@
-import { flush } from "solid-js"
 import { expect, test } from "bun:test"
+import { flush } from "solid-js"
 import { demoSessionChatStateCreate } from "../../../src/ui/demo/demoSessionChatStateCreate.js"
 
 test("demo generating chat stops locally and clears its in-flight response", () => {

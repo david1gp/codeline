@@ -20,8 +20,8 @@ import { serverRepositoryLoad } from "../../src/servers/db/serverRepositoryLoad.
 import { serverTable } from "../../src/servers/db/serverTable.js"
 import { sessionTable } from "../../src/session/db/sessionTable.js"
 import { uuidv7 } from "../../src/uuid/uuidv7.js"
-import { appSseTestDependenciesCreate } from "./fixtures/appSseTestDependenciesCreate.js"
 import { databaseTestConnectionCreate } from "../database/fixtures/databaseTestConnectionCreate.js"
+import { appSseTestDependenciesCreate } from "./fixtures/appSseTestDependenciesCreate.js"
 
 const connection = databaseTestConnectionCreate()
 const database = connection.db

@@ -1,6 +1,6 @@
-import { tmpdir } from "node:os"
 import { expect, test } from "bun:test"
 import { mkdir, mkdtemp, rm } from "node:fs/promises"
+import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { cliBackendAcquire } from "../../src/cli/cliBackendAcquire.js"
 import { cliLocalRuntimeCreate } from "../../src/cli/cliLocalRuntimeCreate.js"

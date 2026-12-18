@@ -1,5 +1,6 @@
 import type { Context } from "hono"
 import { Hono } from "hono"
+import { globalAgentFileCatalogRequest } from "../../agents/actions/globalAgentFileCatalogRequest.js"
 import { apiRequestParse } from "../../api/apiRequestParse.js"
 import type { AppEnvironment } from "../../api/appEnvironment.js"
 import { apiIfNoneMatchMatches } from "../../api/conditional/apiIfNoneMatchMatches.js"
@@ -7,9 +8,9 @@ import type { ApiErrorResponse } from "../../api/errors/apiErrorResponseSchema.j
 import { apiRepresentationEtagCreate } from "../../api/representation/apiRepresentationEtagCreate.js"
 import { apiRepresentationHeadersCreate } from "../../api/representation/apiRepresentationHeadersCreate.js"
 import type { DatabaseClient } from "../../database/databaseClient.js"
-import { projectDiscoveryApiProjectQuerySchema } from "../../project/api/projectDiscoveryApiProjectQuerySchema.js"
-import { projectApiProjectQuerySchema } from "../../project/api/projectApiProjectQuerySchema.js"
 import { projectResolve } from "../../project/actions/projectResolve.js"
+import { projectApiProjectQuerySchema } from "../../project/api/projectApiProjectQuerySchema.js"
+import { projectDiscoveryApiProjectQuerySchema } from "../../project/api/projectDiscoveryApiProjectQuerySchema.js"
 import type { SkillCatalogDiscoverOptions } from "../actions/skillCatalogDiscover.js"
 import { skillCatalogDiscover } from "../actions/skillCatalogDiscover.js"
 import { skillCatalogInspectionResponseCreate } from "../actions/skillCatalogInspectionResponseCreate.js"
@@ -27,7 +28,6 @@ import { skillDiscoverySelectionInspectionQuerySchema } from "./skillDiscoverySe
 import { skillSelectionDefaultQuerySchema } from "./skillSelectionDefaultQuerySchema.js"
 import { skillSelectionDefaultResponseCreate } from "./skillSelectionDefaultResponseCreate.js"
 import { skillSelectionInspectionQuerySchema } from "./skillSelectionInspectionQuerySchema.js"
-import { globalAgentFileCatalogRequest } from "../../agents/actions/globalAgentFileCatalogRequest.js"
 
 type ApiContext = Context<AppEnvironment>
 

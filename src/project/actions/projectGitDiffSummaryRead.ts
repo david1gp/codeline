@@ -1,6 +1,6 @@
 import { createResult, createResultError, type Result } from "@adaptive-ds/result"
-import { type ProjectGitCommandOutput, projectGitCommandRun } from "./projectGitCommandRun.js"
 import type { ProjectGitDiffSummary } from "../schema/projectGitDiffSummarySchema.js"
+import { type ProjectGitCommandOutput, projectGitCommandRun } from "./projectGitCommandRun.js"
 import {
   type ProjectGitCommand,
   type ProjectGitRepository,

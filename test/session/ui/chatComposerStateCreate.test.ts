@@ -1,10 +1,9 @@
-import { flush } from "solid-js"
 import { expect, mock, test } from "bun:test"
 import { createResult } from "@adaptive-ds/result"
 import { EventType, type ModelMessage, type StreamChunk, type UIMessage } from "@tanstack/ai"
 import type { ConnectConnectionAdapter, RunAgentInputContext } from "@tanstack/ai-client"
 import { ChatClient } from "@tanstack/ai-client"
-import { createRoot, createSignal } from "solid-js"
+import { createRoot, createSignal, flush } from "solid-js"
 
 type Deferred<T> = {
   promise: Promise<T>

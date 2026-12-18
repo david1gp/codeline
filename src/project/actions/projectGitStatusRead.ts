@@ -1,8 +1,8 @@
 import { createResult, createResultError, type Result } from "@adaptive-ds/result"
-import { type ProjectGitCommandOutput, projectGitCommandRun } from "./projectGitCommandRun.js"
-import { type ProjectGitCommand, projectGitRepositoryResolve } from "./projectGitRepositoryResolve.js"
 import type { ProjectGitStatusFile } from "../schema/projectGitStatusFileSchema.js"
 import type { ProjectGitStatus } from "../schema/projectGitStatusSchema.js"
+import { type ProjectGitCommandOutput, projectGitCommandRun } from "./projectGitCommandRun.js"
+import { type ProjectGitCommand, projectGitRepositoryResolve } from "./projectGitRepositoryResolve.js"
 import { projectPathValidate } from "./projectPathValidate.js"
 
 const projectGitStatusMaxFiles = 1000

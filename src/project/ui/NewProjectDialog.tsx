@@ -1,13 +1,13 @@
+import { type JSX } from "@solidjs/web"
 import { untrack } from "solid-js"
 import { buttonVariant } from "#ui/interactive/button/buttonCva.js"
 import { CorvuDialog } from "#ui/interactive/dialog/CorvuDialog.jsx"
-import type { ProjectRegistryApiProject } from "../api/projectRegistryApiProjectSchema.js"
-import type { ProjectRegistryState } from "./projectRegistryState.js"
-import type { ActiveProjectState } from "./activeProjectStateCreate.js"
 import { applicationIcon } from "../../ui/applicationIcon.js"
+import type { ProjectRegistryApiProject } from "../api/projectRegistryApiProjectSchema.js"
+import type { ActiveProjectState } from "./activeProjectStateCreate.js"
 import { NewProjectForm } from "./NewProjectForm.js"
 import { newProjectDialogStateCreate } from "./newProjectDialogStateCreate.js"
-import { type JSX } from "@solidjs/web"
+import type { ProjectRegistryState } from "./projectRegistryState.js"
 
 export function NewProjectDialog(props: {
   activeProject: ActiveProjectState

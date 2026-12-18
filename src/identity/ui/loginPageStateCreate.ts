@@ -1,7 +1,7 @@
-import { createSignalObject } from "#ui/utils/createSignalObject.js"
 import { useLocation } from "@solidjs/router"
 import { onCleanup, onSettled } from "solid-js"
 import * as v from "valibot"
+import { createSignalObject } from "#ui/utils/createSignalObject.js"
 import type { AuthProvidersResponse } from "../api/authProvidersResponseSchema.js"
 import { authProvidersResponseSchema } from "../api/authProvidersResponseSchema.js"
 import { authReturnPathResolve } from "./authReturnPathResolve.js"

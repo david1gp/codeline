@@ -1,6 +1,6 @@
-import { flush } from "solid-js"
 import { expect, mock, test } from "bun:test"
 import * as solidRuntime from "solid-js"
+import { flush } from "solid-js"
 
 mock.module("#ui/utils/createSignalObject.js", () => ({
   createSignalObject: <T>(value: T) => {

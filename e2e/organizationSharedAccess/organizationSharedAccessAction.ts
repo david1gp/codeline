@@ -1,6 +1,6 @@
 import { type BrowserContext, expect } from "@playwright/test"
-import { e2eSessionCreate } from "../e2eSessionCreate.js"
 import { e2eOriginGet } from "../e2eOriginGet.js"
+import { e2eSessionCreate } from "../e2eSessionCreate.js"
 
 const baseOrigin = e2eOriginGet()
 

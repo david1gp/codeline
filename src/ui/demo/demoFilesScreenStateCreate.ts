@@ -1,6 +1,6 @@
 import { createSignalObject } from "#ui/utils/createSignalObject.js"
-import type { FilesScreenView } from "../../project/ui/filesScreenView.js"
 import { filesProjectSelectorOptionsDerive } from "../../project/ui/filesProjectSelectorOptionsDerive.js"
+import type { FilesScreenView } from "../../project/ui/filesScreenView.js"
 import { demoProjectBrowserStateCreate } from "./demoProjectBrowserStateCreate.js"
 import { demoProjectsFixture } from "./demoProjectsFixture.js"
 import type { DemoSessionScreenVariant } from "./demoSessionScreenVariant.js"

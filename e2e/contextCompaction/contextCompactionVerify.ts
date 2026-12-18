@@ -1,13 +1,13 @@
 import { type Browser, type BrowserContext } from "@playwright/test"
 import { e2eRunIdCreate } from "../e2eRunIdCreate.js"
-import { contextCompactionSessionCreate } from "./contextCompactionSessionCreate.js"
+import { contextCompactionArgumentReject } from "./contextCompactionArgumentReject.js"
+import { contextCompactionCleanup } from "./contextCompactionCleanup.js"
+import { contextCompactionFollowUpAssert } from "./contextCompactionFollowUpAssert.js"
 import { contextCompactionHistorySubmit } from "./contextCompactionHistorySubmit.js"
 import { contextCompactionManualAssert } from "./contextCompactionManualAssert.js"
 import { contextCompactionReloadAssert } from "./contextCompactionReloadAssert.js"
-import { contextCompactionFollowUpAssert } from "./contextCompactionFollowUpAssert.js"
-import { contextCompactionArgumentReject } from "./contextCompactionArgumentReject.js"
+import { contextCompactionSessionCreate } from "./contextCompactionSessionCreate.js"
 import { contextCompactionSetup } from "./contextCompactionSetup.js"
-import { contextCompactionCleanup } from "./contextCompactionCleanup.js"
 
 export async function contextCompactionVerify(browser: Browser): Promise<void> {
   const runId = e2eRunIdCreate()

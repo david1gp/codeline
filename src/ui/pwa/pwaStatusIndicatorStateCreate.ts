@@ -1,5 +1,5 @@
-import { createSignalObject } from "#ui/utils/createSignalObject.js"
 import { onCleanup, onSettled } from "solid-js"
+import { createSignalObject } from "#ui/utils/createSignalObject.js"
 import { pwaBrowserStatusResolve } from "./pwaBrowserStatusResolve.js"
 import type { PwaInstallPromptEvent } from "./pwaInstallPromptEvent.js"
 import { pwaServiceWorkerRegister } from "./pwaServiceWorkerRegister.js"

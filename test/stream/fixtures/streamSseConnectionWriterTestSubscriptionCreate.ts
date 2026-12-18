@@ -1,5 +1,5 @@
-import type { SessionDetailSseFrame } from "../../../src/session/api/sessionDetailSseFrameSchema.js"
 import type { GlobalSummarySseFrame } from "../../../src/events/api/globalSummarySseFrameSchema.js"
+import type { SessionDetailSseFrame } from "../../../src/session/api/sessionDetailSseFrameSchema.js"
 import type { StreamSseConnectionWriterSource } from "../../../src/stream/actions/streamSseConnectionWriterSource.js"
 
 type StreamSseConnectionWriterTestEvent = GlobalSummarySseFrame | SessionDetailSseFrame

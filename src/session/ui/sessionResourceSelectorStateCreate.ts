@@ -7,9 +7,6 @@ import { agentInstructionInspectionFetch } from "../../instructions/client/agent
 import type { ProjectApiIdentityResponse } from "../../project/api/projectApiIdentityResponseSchema.js"
 import { projectIdentityFetch } from "../../project/client/projectIdentityFetch.js"
 import type { ProjectRegistryState } from "../../project/ui/projectRegistryState.js"
-import type { SessionDetailResponse } from "../api/sessionDetailResponseSchema.js"
-import type { SessionExecutionSelection } from "../schema/sessionExecutionSelectionSchema.js"
-import { sessionDetailFetch } from "../ui/sessionDetailFetch.js"
 import type { SkillCatalogInspectionResponse } from "../../skills/api/skillCatalogInspectionResponseSchema.js"
 import type { SkillPresetInspectionResponse } from "../../skills/api/skillPresetInspectionResponseSchema.js"
 import type { SkillSelectionInspectionResponse } from "../../skills/api/skillSelectionInspectionResponseSchema.js"
@@ -18,6 +15,11 @@ import { skillPresetInspectionFetch } from "../../skills/client/skillPresetInspe
 import { skillSelectionInspectionFetch } from "../../skills/client/skillSelectionInspectionFetch.js"
 import { skillPresetAll } from "../../skills/skillPresetAll.js"
 import { httpQueryStateCreate } from "../../ui/httpQueryStateCreate.js"
+import { signalObjectCreate } from "../../ui/signalObjectCreate.js"
+import { stableListReuse } from "../../ui/stableListReuse.js"
+import type { SessionDetailResponse } from "../api/sessionDetailResponseSchema.js"
+import type { SessionExecutionSelection } from "../schema/sessionExecutionSelectionSchema.js"
+import { sessionDetailFetch } from "../ui/sessionDetailFetch.js"
 import { sessionProjectSelectorOptionsDerive } from "./sessionProjectSelectorOptionsDerive.js"
 import type { SessionProjectTarget } from "./sessionProjectTarget.js"
 import type { SessionResourceSelectorAgentTools, SessionResourceSelectorView } from "./sessionResourceSelectorView.js"
@@ -28,8 +30,6 @@ import type {
   SessionResourceSkillTreeSkillNode,
 } from "./sessionResourceSkillTreeDerive.js"
 import { sessionResourceSkillTreeDerive } from "./sessionResourceSkillTreeDerive.js"
-import { signalObjectCreate } from "../../ui/signalObjectCreate.js"
-import { stableListReuse } from "../../ui/stableListReuse.js"
 
 type SessionResourceSelectorFetch = (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>
 

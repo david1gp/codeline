@@ -1,8 +1,8 @@
 import { createResult, createResultError, type Result } from "@adaptive-ds/result"
 import * as v from "valibot"
 import { apiHttpClientCreate } from "../../api/client/apiHttpClientCreate.js"
-import { runActiveListResponseSchema } from "../api/runActiveListResponseSchema.js"
 import type { RunActiveListResponse } from "../api/runActiveListResponseSchema.js"
+import { runActiveListResponseSchema } from "../api/runActiveListResponseSchema.js"
 
 type RunActiveRunsFetchDependencies = {
   fetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>

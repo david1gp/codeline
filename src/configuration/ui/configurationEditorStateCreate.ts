@@ -1,11 +1,12 @@
-import { createSignalObject } from "#ui/utils/createSignalObject.js"
 import { createEffect, onCleanup } from "solid-js"
 import * as v from "valibot"
+import { createSignalObject } from "#ui/utils/createSignalObject.js"
 import { configurationEntriesSchema } from "./configurationEntriesSchema.js"
 import type { ConfigurationEntry } from "./configurationEntrySchema.js"
 import { configurationFixtures } from "./configurationFixtures.js"
 import { configurationSectionDetailsResolve } from "./configurationSectionDetailsResolve.js"
 import type { ConfigurationSection } from "./configurationSectionSchema.js"
+
 type TextInputEvent = InputEvent & { currentTarget: HTMLInputElement }
 type TextareaInputEvent = InputEvent & { currentTarget: HTMLTextAreaElement }
 function entriesInitial(section: ConfigurationSection, storageKey: string): ConfigurationEntry[] {

@@ -1,4 +1,4 @@
-import { expect, type Browser, type BrowserContext } from "@playwright/test"
+import { type Browser, type BrowserContext, expect } from "@playwright/test"
 import { e2eMetricsCountersRead } from "../e2eMetricsCountersRead.js"
 import { managedOriginDiagnosticsMetricsAction } from "./managedOriginDiagnosticsMetricsAction.js"
 

@@ -1,6 +1,6 @@
 import type { CompactionMessage } from "./compactionMessage.js"
-import type { CompactionTokenUsage } from "./compactionTokenUsage.js"
 import { compactionTokenEstimate } from "./compactionTokenEstimate.js"
+import type { CompactionTokenUsage } from "./compactionTokenUsage.js"
 import { compactionTokenUsageResolve } from "./compactionTokenUsageResolve.js"
 
 type CompactionContextUsageResolution = {

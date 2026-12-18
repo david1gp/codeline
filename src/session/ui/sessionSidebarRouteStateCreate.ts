@@ -1,10 +1,10 @@
 import type { Accessor } from "solid-js"
 import { createEffect, untrack } from "solid-js"
 import * as v from "valibot"
+import { signalObjectCreate } from "../../ui/signalObjectCreate.js"
 import { sessionRouteResolve } from "./sessionRouteResolve.js"
 import { sessionSidebarRouteHrefResolve } from "./sessionSidebarRouteHrefResolve.js"
 import { type SessionSidebarTab, sessionSidebarTabSchema } from "./sessionSidebarTab.js"
-import { signalObjectCreate } from "../../ui/signalObjectCreate.js"
 
 const sessionSidebarTabFallback: SessionSidebarTab = "recent"
 const sessionSidebarTabStorageKey = "codeline.sessionSidebarTab"

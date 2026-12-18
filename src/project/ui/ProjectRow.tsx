@@ -2,11 +2,11 @@ import { For, Show } from "solid-js"
 import { ButtonIconOnly } from "#ui/interactive/button/ButtonIconOnly.jsx"
 import { buttonVariant } from "#ui/interactive/button/buttonCva.js"
 import { Icon } from "#ui/static/icon/Icon.jsx"
-import { ProjectAvatar } from "./ProjectAvatar.js"
-import { applicationIcon } from "../../ui/applicationIcon.js"
 import { SessionSidebarMenu } from "../../session/ui/SessionSidebarMenu.js"
 import type { SessionListState } from "../../session/ui/sessionListStateCreate.js"
 import type { SessionProjectTarget } from "../../session/ui/sessionProjectTarget.js"
+import { applicationIcon } from "../../ui/applicationIcon.js"
+import { ProjectAvatar } from "./ProjectAvatar.js"
 
 type SessionRow = ReturnType<SessionListState["sidebar"]["tabs"]>["recent"][number]
 type Project = ReturnType<SessionListState["sidebar"]["tabs"]>["projects"][number]

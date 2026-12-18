@@ -4,6 +4,7 @@ import { createResult, createResultErrorCode } from "@adaptive-ds/result"
 import { eq } from "drizzle-orm"
 import * as v from "valibot"
 import { databaseConnectionClose } from "../../src/database/databaseConnectionClose.js"
+import { globalSummarySseFrameSchema } from "../../src/events/api/globalSummarySseFrameSchema.js"
 import { applicationUserTable } from "../../src/identity/db/applicationUserTable.js"
 import { journalCursorCodecCreate } from "../../src/journal/actions/journalCursorCodecCreate.js"
 import { journalGlobalSummaryBacklogRead } from "../../src/journal/actions/journalGlobalSummaryBacklogRead.js"
@@ -13,7 +14,6 @@ import { journalEventTable } from "../../src/journal/db/journalEventTable.js"
 import { journalReplayBoundaryTable } from "../../src/journal/db/journalReplayBoundaryTable.js"
 import { journalSequenceCounterTable } from "../../src/journal/db/journalSequenceCounterTable.js"
 import { streamLiveSubscriptionCreate } from "../../src/stream/actions/streamLiveSubscriptionCreate.js"
-import { globalSummarySseFrameSchema } from "../../src/events/api/globalSummarySseFrameSchema.js"
 import { streamSseFrameSerialize } from "../../src/stream/api/streamSseFrameSerialize.js"
 import { databaseTestConnectionCreate } from "../database/fixtures/databaseTestConnectionCreate.js"
 
@@ -27,7 +27,7 @@ const testGlobalCursorCodecCreate = (ownerId: string) => ({
   encodeGlobalSequence: (_journalId: unknown, globalSequence: unknown) =>
     createResult(`global-cursor-${String(globalSequence)}`),
   validate: (cursor: unknown, journalId: unknown) => {
-    const prefix = `global-cursor-`
+    const prefix = "global-cursor-"
     if (typeof cursor !== "string" || !cursor.startsWith(prefix))
       return createResultErrorCode("globalCursorValidate", "The global cursor is invalid.", "cursor_invalid")
     if (journalId !== ownerId)

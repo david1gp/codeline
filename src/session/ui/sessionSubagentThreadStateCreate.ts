@@ -1,6 +1,6 @@
 import { createEffect, untrack } from "solid-js"
-import type { SessionChildConversationLink } from "./sessionChildConversationLink.js"
 import { signalObjectCreate } from "../../ui/signalObjectCreate.js"
+import type { SessionChildConversationLink } from "./sessionChildConversationLink.js"
 
 type SessionSubagentThreadStateOptions = {
   rightPanelClose: () => void

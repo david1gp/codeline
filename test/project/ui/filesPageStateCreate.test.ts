@@ -1,7 +1,6 @@
-import { flush } from "solid-js"
 import { expect, mock, test } from "bun:test"
 import * as solidRuntime from "solid-js"
-import { createRoot } from "solid-js"
+import { createRoot, flush } from "solid-js"
 
 const { filesPageStateCreate } = await import("../../../src/project/ui/filesPageStateCreate.js")
 const { filesScreenViewCreate } = await import("../../../src/project/ui/filesScreenViewCreate.js")

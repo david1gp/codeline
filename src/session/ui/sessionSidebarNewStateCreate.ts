@@ -1,6 +1,6 @@
-import { createSignalObject } from "#ui/utils/createSignalObject.js"
 import { dragAndDrop, tearDown } from "@formkit/drag-and-drop"
 import { createEffect, onCleanup, untrack, useContext } from "solid-js"
+import { createSignalObject } from "#ui/utils/createSignalObject.js"
 import { applicationAccountContext } from "../../ui/applicationAccountContext.js"
 import type { SessionListState } from "./sessionListStateCreate.js"
 import { sessionSidebarNewActiveGroupResolve } from "./sessionSidebarNewActiveGroupResolve.js"

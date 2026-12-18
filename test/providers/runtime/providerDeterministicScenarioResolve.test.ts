@@ -5,8 +5,8 @@ import { providerDelegationAdapterCreate } from "../../../src/providers/runtime/
 import { providerDeterministicScenarioResolve } from "../../../src/providers/runtime/providerDeterministicScenarioResolve.js"
 import { providerExecutionEventFromStreamChunk } from "../../../src/providers/runtime/providerExecutionEventFromStreamChunk.js"
 import { providerRuntimeAdapterCreate } from "../../../src/providers/runtime/providerRuntimeAdapterCreate.js"
-import { executionTranscriptNormalize } from "../../../src/run/actions/executionTranscriptNormalize.js"
 import { executionStreamEventNormalize } from "../../../src/run/actions/executionStreamEventNormalize.js"
+import { executionTranscriptNormalize } from "../../../src/run/actions/executionTranscriptNormalize.js"
 
 type TranscriptInput = Parameters<typeof executionTranscriptNormalize>[0]
 type TranscriptEvent = TranscriptInput["events"][number]

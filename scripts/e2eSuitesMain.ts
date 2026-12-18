@@ -1,12 +1,12 @@
 import { e2eCheckpointStoreCreate } from "../e2e/e2eCheckpointStoreCreate.js"
 import { e2eEnvironmentFileLoad } from "../e2e/e2eEnvironmentFileLoad.js"
-import { e2eFixtureCleanupCreate } from "../e2e/e2eFixtureCleanupCreate.js"
 import { e2eExpiredFixturesCleanupCreate } from "../e2e/e2eExpiredFixturesCleanupCreate.js"
-import { e2eTargetResolve } from "../e2e/e2eTargetResolve.js"
+import { e2eFixtureCleanupCreate } from "../e2e/e2eFixtureCleanupCreate.js"
 import { e2eRepositoryRoot } from "../e2e/e2eRepositoryRoot.js"
 import { e2eSuiteManifestDiscover } from "../e2e/e2eSuiteManifestDiscover.js"
 import { e2eSuiteStepsRun } from "../e2e/e2eSuiteStepsRun.js"
 import { e2eSuitesRun } from "../e2e/e2eSuitesRun.js"
+import { e2eTargetResolve } from "../e2e/e2eTargetResolve.js"
 
 e2eEnvironmentFileLoad()
 const { target, origin, previewOrigin, productionOrigin } = e2eTargetResolve(process.argv[2], process.env)

@@ -22,10 +22,10 @@ import { runTable } from "../../src/run/db/runTable.js"
 import type { RunBudget } from "../../src/run/schema/runBudgetSchema.js"
 import type { RunExecutionSnapshot } from "../../src/run/schema/runExecutionSnapshotSchema.js"
 import { serverTable } from "../../src/servers/db/serverTable.js"
+import { apiSessionRoutesAdd } from "../../src/session/api/apiSessionRoutesAdd.js"
 import { sessionTable } from "../../src/session/db/sessionTable.js"
 import { sessionViewRepositoryAcknowledge } from "../../src/session/db/sessionViewRepositoryAcknowledge.js"
 import { sessionViewTable } from "../../src/session/db/sessionViewTable.js"
-import { apiSessionRoutesAdd } from "../../src/session/api/apiSessionRoutesAdd.js"
 
 const directory = await mkdtemp(path.join(os.tmpdir(), "codeline-session-view-acknowledge."))
 const filePath = path.join(directory, "db.sqlite")

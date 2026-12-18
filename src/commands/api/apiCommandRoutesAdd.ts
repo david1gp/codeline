@@ -1,15 +1,15 @@
 import type { Context } from "hono"
 import { Hono } from "hono"
+import { globalAgentFileCatalogRequest } from "../../agents/actions/globalAgentFileCatalogRequest.js"
 import { apiRequestParse } from "../../api/apiRequestParse.js"
 import type { AppEnvironment } from "../../api/appEnvironment.js"
 import type { ApiErrorResponse } from "../../api/errors/apiErrorResponseSchema.js"
 import type { DatabaseClient } from "../../database/databaseClient.js"
-import { projectDiscoveryApiProjectQuerySchema } from "../../project/api/projectDiscoveryApiProjectQuerySchema.js"
-import { projectApiProjectQuerySchema } from "../../project/api/projectApiProjectQuerySchema.js"
 import { projectResolve } from "../../project/actions/projectResolve.js"
+import { projectApiProjectQuerySchema } from "../../project/api/projectApiProjectQuerySchema.js"
+import { projectDiscoveryApiProjectQuerySchema } from "../../project/api/projectDiscoveryApiProjectQuerySchema.js"
 import { type CommandCatalogDiscoverOptions, commandCatalogDiscover } from "../actions/commandCatalogDiscover.js"
 import { commandCatalogInspectionResponseCreate } from "../actions/commandCatalogInspectionResponseCreate.js"
-import { globalAgentFileCatalogRequest } from "../../agents/actions/globalAgentFileCatalogRequest.js"
 
 type ApiContext = Context<AppEnvironment>
 

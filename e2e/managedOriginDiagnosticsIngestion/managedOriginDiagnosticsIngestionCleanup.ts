@@ -1,4 +1,4 @@
-import { expect, type BrowserContext } from "@playwright/test"
+import { type BrowserContext, expect } from "@playwright/test"
 import { e2eBrowserDiagnosticsInstall } from "../e2eBrowserDiagnosticsInstall.js"
 import { e2eMemberSessionsPurge } from "../e2eMemberSessionsPurge.js"
 

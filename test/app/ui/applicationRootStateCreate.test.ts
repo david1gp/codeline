@@ -1,6 +1,5 @@
-import { flush } from "solid-js"
 import { afterEach, expect, mock, test } from "bun:test"
-import { createRoot } from "solid-js"
+import { createRoot, flush } from "solid-js"
 
 let currentLocation = { hash: "", pathname: "/sessions/session-1", search: "" }
 let storedAccount: string | null = null

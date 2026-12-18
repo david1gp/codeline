@@ -1,9 +1,9 @@
 import { expect, test } from "bun:test"
-import { mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises"
+import { mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
-import { e2eCheckpointStoreCreate } from "../../e2e/e2eCheckpointStoreCreate.js"
 import type { E2eCheckpoint } from "../../e2e/e2eCheckpointSchema.js"
+import { e2eCheckpointStoreCreate } from "../../e2e/e2eCheckpointStoreCreate.js"
 import { e2eSuiteStepsRun } from "../../e2e/e2eSuiteStepsRun.js"
 import { e2eSuitesRun } from "../../e2e/e2eSuitesRun.js"
 

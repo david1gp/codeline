@@ -1,5 +1,5 @@
-import { databaseMigrate } from "../src/database/databaseMigrate.js"
 import { projectRootConfigurationParse } from "../src/configuration/projectRootConfigurationParse.js"
+import { databaseMigrate } from "../src/database/databaseMigrate.js"
 
 const projectRootDirs = projectRootConfigurationParse(Bun.env.CODELINE_PROJECT_ROOTS)
 if (!projectRootDirs.success) {

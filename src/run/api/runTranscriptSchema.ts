@@ -1,10 +1,10 @@
 import * as v from "valibot"
 import { apiPublicIdSchema } from "../../api/schema/apiPublicIdSchema.js"
 import { apiSequenceSchema } from "../../api/schema/apiSequenceSchema.js"
+import { attemptStatusSchema } from "../schema/attemptStatusSchema.js"
 import { runCancellationKindSchema } from "../schema/runCancellationKindSchema.js"
 import { runFailureMetadataSchema } from "../schema/runFailureMetadataSchema.js"
 import { runStatusSchema } from "../schema/runStatusSchema.js"
-import { attemptStatusSchema } from "../schema/attemptStatusSchema.js"
 
 const runTranscriptContentSchema = v.pipe(v.string(), v.maxLength(8_192))
 const runTranscriptIdentifierSchema = v.pipe(v.string(), v.trim(), v.minLength(1), v.maxLength(256))

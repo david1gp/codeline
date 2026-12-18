@@ -1,6 +1,5 @@
-import { flush } from "solid-js"
 import { expect, test } from "bun:test"
-import { createRoot } from "solid-js"
+import { createRoot, flush } from "solid-js"
 import { sessionRenameControlStateCreate } from "../../../src/session/ui/sessionRenameControlStateCreate.js"
 
 const tick = () => new Promise((resolve) => setTimeout(resolve, 0))

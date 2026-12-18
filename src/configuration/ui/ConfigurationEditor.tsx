@@ -1,9 +1,9 @@
 import { For, Show } from "solid-js"
-import { ConfigurationCheckbox as Checkbox } from "./ConfigurationCheckbox.jsx"
 import { Input } from "#ui/input/input/Input.jsx"
 import { Textarea } from "#ui/input/textarea/Textarea.jsx"
 import { Button } from "#ui/interactive/button/Button.jsx"
 import { buttonVariant } from "#ui/interactive/button/buttonCva.js"
+import { ConfigurationCheckbox as Checkbox } from "./ConfigurationCheckbox.jsx"
 import type { configurationEditorStateCreate } from "./configurationEditorStateCreate.js"
 export function ConfigurationEditor(props: { state: ReturnType<typeof configurationEditorStateCreate> }) {
   return (

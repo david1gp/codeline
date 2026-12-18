@@ -1,10 +1,10 @@
 import * as fs from "node:fs"
 import * as fsPromises from "node:fs/promises"
 import { createResult, createResultError, type Result } from "@adaptive-ds/result"
-import { projectDefaultLimits } from "./projectDefaultLimits.js"
 import type { ProjectLimits } from "../schema/projectLimitsSchema.js"
-import { projectPathResolve } from "./projectPathResolve.js"
 import type { ProjectTextReadResult } from "../schema/projectTextReadResultSchema.js"
+import { projectDefaultLimits } from "./projectDefaultLimits.js"
+import { projectPathResolve } from "./projectPathResolve.js"
 
 export async function projectTextRead(
   rootDir: string,

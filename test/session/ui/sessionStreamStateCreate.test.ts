@@ -1,7 +1,6 @@
-import { flush } from "solid-js"
 import { expect, mock, test } from "bun:test"
 import * as solidRuntime from "solid-js"
-import { createRoot, createSignal } from "solid-js"
+import { createRoot, createSignal, flush } from "solid-js"
 import type { SessionDetailEvent } from "../../../src/session/api/sessionDetailEventSchema.js"
 import type { SessionStreamDelegation } from "../../../src/session/ui/sessionStreamGroupsDerive.js"
 

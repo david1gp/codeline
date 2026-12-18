@@ -1,12 +1,12 @@
+import Dialog from "@corvu-next/dialog"
 import { For, Show } from "solid-js"
-import { ConfigurationCheckbox as Checkbox } from "./ConfigurationCheckbox.jsx"
 import { Input } from "#ui/input/input/Input.jsx"
 import { Button } from "#ui/interactive/button/Button.jsx"
 import { buttonVariant } from "#ui/interactive/button/buttonCva.js"
-import Dialog from "@corvu-next/dialog"
 import { classesDialogContentMerge, classesDialogOverlayMerge } from "#ui/interactive/dialog/classesDialogContent.js"
 import type { GlobalAgentPresetResourceCategory } from "../globalAgentPresetResourcesResolve.js"
 import { globalAgentPresetResourcesResolve } from "../globalAgentPresetResourcesResolve.js"
+import { ConfigurationCheckbox as Checkbox } from "./ConfigurationCheckbox.jsx"
 import { globalAgentPresetEditorStateCreate } from "./globalAgentPresetEditorStateCreate.js"
 
 const labels = { skills: "Skill", commands: "Command", tools: "Tool", subagents: "Subagent" }
@@ -63,6 +63,7 @@ export function GlobalAgentSetEditor(props: { category: GlobalAgentPresetResourc
                 <div class="grid gap-1">
                   <strong>{set.name}</strong>
                   <div
+                    role="group"
                     aria-label={`${set.name} members drop zone`}
                     class="flex min-h-12 flex-wrap gap-2 rounded border border-line p-2"
                     ref={(el) =>

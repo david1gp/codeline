@@ -1,6 +1,6 @@
-import type { SessionResourceSelectorView } from "./sessionResourceSelectorView.js"
-import { sessionProjectPickerItemsDerive } from "./sessionProjectPickerItemsDerive.js"
 import { signalObjectCreate } from "../../ui/signalObjectCreate.js"
+import { sessionProjectPickerItemsDerive } from "./sessionProjectPickerItemsDerive.js"
+import type { SessionResourceSelectorView } from "./sessionResourceSelectorView.js"
 
 type SessionProjectPopoverStateOptions = {
   onNewProject: () => void

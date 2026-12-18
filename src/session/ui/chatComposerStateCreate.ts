@@ -1,5 +1,5 @@
-import { createSignalObject } from "#ui/utils/createSignalObject.js"
 import { createEffect, createMemo, untrack } from "solid-js"
+import { createSignalObject } from "#ui/utils/createSignalObject.js"
 import type { CommandInvocation } from "../../commands/schema/commandInvocationSchema.js"
 import type { CodelineExecution } from "../../providers/schema/codelineExecutionSchema.js"
 import { runCancelCommand } from "../../run/client/runCancelCommand.js"

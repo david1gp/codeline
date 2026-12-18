@@ -11,6 +11,7 @@ import { type ProviderApiModelsResponse } from "../../providers/api/providerApiM
 import { providerConnectionTest } from "../../providers/runtime/providerConnectionTest.js"
 import type { ProviderModelDiscoveryOptions } from "../../providers/runtime/providerModelDiscovery.js"
 import { providerModelDiscovery } from "../../providers/runtime/providerModelDiscovery.js"
+import type { ProviderCatalog } from "../../providers/schema/providerCatalogSchema.js"
 import { serverLoad } from "../../servers/actions/serverLoad.js"
 import { agentCreate } from "../actions/agentCreate.js"
 import { agentList } from "../actions/agentList.js"
@@ -22,7 +23,6 @@ import { agentQuerySchema } from "../schema/agentQuerySchema.js"
 import { agentUpdateRequestSchema } from "../schema/agentUpdateRequestSchema.js"
 import { agentDetailResponseCreate } from "./agentDetailResponseCreate.js"
 import { agentListResponseCreate } from "./agentListResponseCreate.js"
-import type { ProviderCatalog } from "../../providers/schema/providerCatalogSchema.js"
 
 type ApiContext = Context<AppEnvironment>
 

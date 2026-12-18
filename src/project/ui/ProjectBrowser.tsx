@@ -222,6 +222,7 @@ export function ProjectBrowser(props: { compact?: boolean; state: ProjectBrowser
                     <Match when={state.isMarkdownPreview() && state.displayMode() === "preview"}>
                       <section
                         class="markdown-content markdown-content--preview max-h-[70vh] overflow-auto"
+                        // biome-ignore lint/a11y/noNoninteractiveTabindex: keyboard-scrollable region must stay focusable
                         tabindex="0"
                         aria-label={`Markdown preview of ${file().name}`}
                         innerHTML={state.markdownPreviewHtml()}
@@ -231,6 +232,7 @@ export function ProjectBrowser(props: { compact?: boolean; state: ProjectBrowser
                       {(preview) => (
                         <pre
                           class="max-h-[70vh] overflow-auto whitespace-pre-wrap break-words font-mono text-xs leading-5 text-subtle"
+                          // biome-ignore lint/a11y/noNoninteractiveTabindex: keyboard-scrollable region must stay focusable
                           tabindex="0"
                         >
                           {preview().content}

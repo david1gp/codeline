@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test"
-import { e2eFixtureCleanupCreate } from "../../e2e/e2eFixtureCleanupCreate.js"
 import type { E2eCheckpoint } from "../../e2e/e2eCheckpointSchema.js"
+import { e2eFixtureCleanupCreate } from "../../e2e/e2eFixtureCleanupCreate.js"
 
 const checkpoint: E2eCheckpoint = {
   version: 2,

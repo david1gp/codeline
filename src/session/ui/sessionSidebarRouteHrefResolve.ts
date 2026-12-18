@@ -1,7 +1,7 @@
-import { sessionRouteResolve } from "./sessionRouteResolve.js"
-import type { SessionSidebarTab } from "./sessionSidebarTab.js"
 import { pageRouteWorkspace } from "../../ui/workspace_url/pageRouteWorkspace.js"
 import { urlWorkspace } from "../../ui/workspace_url/urlWorkspace.js"
+import { sessionRouteResolve } from "./sessionRouteResolve.js"
+import type { SessionSidebarTab } from "./sessionSidebarTab.js"
 
 export function sessionSidebarRouteHrefResolve(
   tab: SessionSidebarTab,

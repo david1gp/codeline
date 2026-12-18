@@ -13,9 +13,9 @@ import { databaseConnectionClose } from "../../../src/database/databaseConnectio
 import { databaseConnectionCreate } from "../../../src/database/databaseConnectionCreate.js"
 import { databaseMigrate } from "../../../src/database/databaseMigrate.js"
 import { applicationUserTable } from "../../../src/identity/db/applicationUserTable.js"
+import { organizationTable } from "../../../src/identity/db/organizationTable.js"
 import { messageRepositoryAppend } from "../../../src/message/db/messageRepositoryAppend.js"
 import { messageTable } from "../../../src/message/db/messageTable.js"
-import { organizationTable } from "../../../src/identity/db/organizationTable.js"
 import { serverTable } from "../../../src/servers/db/serverTable.js"
 import { sessionTable } from "../../../src/session/db/sessionTable.js"
 

@@ -7,8 +7,8 @@ import { serverTable } from "../../servers/db/serverTable.js"
 import { sessionTable } from "../../session/db/sessionTable.js"
 import type { RunDetailResponse } from "../api/runDetailResponseSchema.js"
 import { runErrorCodes } from "../errors/runErrorCodes.js"
-import { runRepositoryDetailLoad } from "./runRepositoryDetailLoad.js"
 import { runDelegationTable } from "./runDelegationTable.js"
+import { runRepositoryDetailLoad } from "./runRepositoryDetailLoad.js"
 import { runTable } from "./runTable.js"
 
 export async function runRepositoryChildConversationLoad(

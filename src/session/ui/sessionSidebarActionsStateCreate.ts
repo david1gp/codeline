@@ -5,12 +5,12 @@ import { projectRegistryFolderRenameRequest } from "../../project/client/project
 import { projectRegistryMoveRequest } from "../../project/client/projectRegistryMoveRequest.js"
 import { projectRegistryRemoveRequest } from "../../project/client/projectRegistryRemoveRequest.js"
 import { projectRegistryRenameRequest } from "../../project/client/projectRegistryRenameRequest.js"
+import { signalObjectCreate } from "../../ui/signalObjectCreate.js"
 import { sessionSidebarProjectLabelOverridesLoad } from "./sessionSidebarProjectLabelOverridesLoad.js"
 import { sessionSidebarProjectLabelOverridesSave } from "./sessionSidebarProjectLabelOverridesSave.js"
 import { sessionSidebarProjectLabelResolve } from "./sessionSidebarProjectLabelResolve.js"
 import { sessionSidebarSessionDelete } from "./sessionSidebarSessionDelete.js"
 import { sessionSidebarSessionRename } from "./sessionSidebarSessionRename.js"
-import { signalObjectCreate } from "../../ui/signalObjectCreate.js"
 
 export type SessionSidebarFolderTarget = {
   id: string

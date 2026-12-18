@@ -1,7 +1,7 @@
 import { Show } from "solid-js"
-import { ProjectBrowser } from "./ProjectBrowser.js"
 import { FilesProjectSelector } from "./FilesProjectSelector.js"
 import type { FilesScreenView } from "./filesScreenView.js"
+import { ProjectBrowser } from "./ProjectBrowser.js"
 
 export function FilesPage(props: { state: FilesScreenView }) {
   const state = props.state

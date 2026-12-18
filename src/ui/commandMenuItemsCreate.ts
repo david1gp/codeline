@@ -1,11 +1,11 @@
+import { urlNotes } from "../note/note_url/urlNote.js"
 import type { ProjectRegistryApiProject } from "../project/api/projectRegistryApiProjectSchema.js"
 import type { SessionShell } from "../session/api/sessionShellSchema.js"
 import { urlSessionDetail, urlSessions } from "../ui/workspace_url/urlWorkspace.js"
+import type { CommandMenuItem } from "./commandMenuItem.js"
 import { pageRouteDashboard } from "./dashboard_url/pageRouteDashboard.js"
 import { pageRouteFiles } from "./files_url/pageRouteFiles.js"
-import { urlNotes } from "../note/note_url/urlNote.js"
 import { pageRouteSettings } from "./settings_url/pageRouteSettings.js"
-import type { CommandMenuItem } from "./commandMenuItem.js"
 
 export function commandMenuItemsCreate(input: {
   projects: readonly ProjectRegistryApiProject[]

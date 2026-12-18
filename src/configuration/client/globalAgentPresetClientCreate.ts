@@ -1,5 +1,5 @@
 import { apiHttpClientCreate } from "../../api/client/apiHttpClientCreate.js"
-import { globalAgentPresetDocumentSchema, type GlobalAgentPresetDocument } from "../globalAgentPresetDocumentSchema.js"
+import { type GlobalAgentPresetDocument, globalAgentPresetDocumentSchema } from "../globalAgentPresetDocumentSchema.js"
 
 export function globalAgentPresetClientCreate(
   fetcher: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response> = fetch,

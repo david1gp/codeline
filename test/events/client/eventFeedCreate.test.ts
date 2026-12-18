@@ -1,8 +1,8 @@
 import { expect, test } from "bun:test"
 import { createResult } from "@adaptive-ds/result"
+import type { GlobalSummarySseFrame } from "../../../src/events/api/globalSummarySseFrameSchema.js"
 import { eventFeedCreate } from "../../../src/events/client/eventFeedCreate.js"
 import { eventFeedOwnerRegistryCreate } from "../../../src/events/client/eventFeedOwnerRegistryCreate.js"
-import type { GlobalSummarySseFrame } from "../../../src/events/api/globalSummarySseFrameSchema.js"
 import type { StreamEventSourceError } from "../../../src/stream/client/streamEventSourceError.js"
 import type { StreamEventSourceEvent } from "../../../src/stream/client/streamEventSourceEvent.js"
 

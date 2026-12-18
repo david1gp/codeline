@@ -1,6 +1,5 @@
-import { flush } from "solid-js"
 import { expect, test } from "bun:test"
-import { createRoot } from "solid-js"
+import { createRoot, flush } from "solid-js"
 import { primaryNavigationProjectCreateStateCreate } from "./primaryNavigationProjectCreateStateCreate.js"
 
 test("new project action opens the app-level registration dialog without workspace actions", () => {

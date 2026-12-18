@@ -27,8 +27,8 @@ import type {
   CliProxyApiAdapterInput,
 } from "../../src/providers/runtime/cliProxyApiAdapterCreate.js"
 import type { ProviderRuntimeAdapterOptions } from "../../src/providers/runtime/providerRuntimeAdapterCreate.js"
-import { runTable } from "../../src/run/db/runTable.js"
 import { runTransition } from "../../src/run/actions/runTransition.js"
+import { runTable } from "../../src/run/db/runTable.js"
 import { serverTable } from "../../src/servers/db/serverTable.js"
 import { apiSessionRoutesAdd } from "../../src/session/api/apiSessionRoutesAdd.js"
 import { sessionTable } from "../../src/session/db/sessionTable.js"

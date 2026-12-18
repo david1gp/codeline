@@ -1,6 +1,6 @@
 import type { E2eCheckpoint } from "./e2eCheckpointSchema.js"
-import type { E2eSuite } from "./e2eSuiteSchema.js"
 import { e2eRunIdCreate } from "./e2eRunIdCreate.js"
+import type { E2eSuite } from "./e2eSuiteSchema.js"
 
 type Store = {
   load(target: E2eCheckpoint["target"]): Promise<E2eCheckpoint | undefined>

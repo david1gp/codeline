@@ -1,11 +1,12 @@
-import { flush } from "solid-js"
 import { expect, mock, test } from "bun:test"
 import * as solidRuntime from "solid-js"
-import { createRoot, createSignal } from "solid-js"
+import { createRoot, createSignal, flush } from "solid-js"
 
 const { activeProjectStateCreate } = await import("../../../src/project/ui/activeProjectStateCreate.js")
 const { newSessionDialogStateCreate } = await import("../../../src/session/ui/newSessionDialogStateCreate.js")
+
 import type { SessionTargetSelectorState } from "../../../src/session/ui/sessionTargetSelectorStateCreate.js"
+
 const { signalObjectCreate } = await import("../../../src/ui/signalObjectCreate.js")
 
 test("confirming an existing project hands off without creating a session", () => {

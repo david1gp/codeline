@@ -1,6 +1,5 @@
-import { flush } from "solid-js"
 import { expect, test } from "bun:test"
-import { createRoot } from "solid-js"
+import { createRoot, flush } from "solid-js"
 import { markdownHtmlRender } from "../../../src/markdown/markdownHtmlRender.js"
 import { noteContentFieldStateCreate } from "../../../src/note/ui/noteContentFieldStateCreate.js"
 import { noteContentTitleDerive } from "../../../src/note/ui/noteContentTitleDerive.js"

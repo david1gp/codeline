@@ -1,6 +1,6 @@
-import { tmpdir } from "node:os"
 import { expect, spyOn, test } from "bun:test"
 import { mkdir, mkdtemp, readFile, rm, stat } from "node:fs/promises"
+import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { appCreate } from "../../src/app/appCreate.js"
 import { cliLocalRuntimeCreate } from "../../src/cli/cliLocalRuntimeCreate.js"

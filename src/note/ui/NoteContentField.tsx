@@ -32,6 +32,7 @@ export function NoteContentField(props: NoteContentFieldProps) {
         id="note-content-preview"
         hidden={!props.state.isPreviewVisible()}
         aria-label="Note preview"
+        // biome-ignore lint/a11y/noNoninteractiveTabindex: keyboard-scrollable region must stay focusable
         tabindex={0}
         class="min-h-[24rem] w-full overflow-auto rounded-xl border border-line bg-surface p-5 text-sm leading-7 text-strong [&>*:first-child]:mt-0 [&>*:last-child]:mb-0 [&_a]:text-accent [&_a]:underline [&_code]:rounded [&_code]:bg-line-subtle [&_code]:px-1 [&_code]:py-0.5 [&_code]:font-mono [&_pre]:max-w-full [&_pre]:overflow-x-auto [&_pre]:rounded-lg [&_pre]:border [&_pre]:border-line [&_pre]:bg-surface-sunken [&_pre]:p-3 [&_pre_code]:bg-transparent [&_pre_code]:p-0"
         innerHTML={props.state.isPreviewEmpty() ? "<p>Nothing to preview yet.</p>" : props.state.previewHtml()}

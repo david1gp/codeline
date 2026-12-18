@@ -1,6 +1,6 @@
 import { Show } from "solid-js"
-import type { ProjectRegistryState } from "../../project/ui/projectRegistryState.js"
 import type { ActiveProjectState } from "../../project/ui/activeProjectStateCreate.js"
+import type { ProjectRegistryState } from "../../project/ui/projectRegistryState.js"
 import { SessionList } from "./SessionList.js"
 import type { SessionListState } from "./sessionListStateCreate.js"
 import type { SessionTargetSelectorState } from "./sessionTargetSelectorStateCreate.js"

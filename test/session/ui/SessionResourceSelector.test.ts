@@ -1,5 +1,5 @@
-import { flush } from "solid-js"
 import { expect, test } from "bun:test"
+import { flush } from "solid-js"
 
 const selector = await Bun.file(new URL("../../../src/session/ui/SessionResourceSelector.tsx", import.meta.url)).text()
 const inspector = await Bun.file(new URL("../../../src/session/ui/SkillCatalogInspector.tsx", import.meta.url)).text()

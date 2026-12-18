@@ -1,6 +1,5 @@
-import { flush, runWithOwner } from "solid-js"
 import { expect, test } from "bun:test"
-import { createRoot, createSignal } from "solid-js"
+import { createRoot, createSignal, flush, runWithOwner } from "solid-js"
 import { sessionChatStateCacheCreate } from "../../../src/session/ui/sessionChatStateCacheCreate.js"
 import type { SessionChatState } from "../../../src/session/ui/sessionChatStateCreate.js"
 

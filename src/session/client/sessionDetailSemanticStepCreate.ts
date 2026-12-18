@@ -1,7 +1,7 @@
 import { createResult, createResultError, type Result } from "@adaptive-ds/result"
 import * as v from "valibot"
-import type { SessionDetailEvent } from "../api/sessionDetailEventSchema.js"
 import { sessionChildReferenceSchema } from "../api/sessionChildReferenceSchema.js"
+import type { SessionDetailEvent } from "../api/sessionDetailEventSchema.js"
 import { type SessionSemanticStep, sessionSemanticStepSchema } from "../api/sessionSemanticStepSchema.js"
 
 type SessionDetailEntryEvent = Extract<SessionDetailEvent, { eventType: "entry" }>

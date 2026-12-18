@@ -1,5 +1,5 @@
-import { createSignalObject } from "#ui/utils/createSignalObject.js"
 import { createMemo, untrack } from "solid-js"
+import { createSignalObject } from "#ui/utils/createSignalObject.js"
 import type { DemoWorkspaceFixture } from "./demoWorkspaceFixture.js"
 
 export function demoWorkspacePanelStateCreate(fixture: () => DemoWorkspaceFixture) {

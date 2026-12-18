@@ -1,10 +1,10 @@
 import { createResult, type Result } from "@adaptive-ds/result"
-import { createSignalObject } from "#ui/utils/createSignalObject.js"
 import { onCleanup, useContext } from "solid-js"
+import { createSignalObject } from "#ui/utils/createSignalObject.js"
 import type { RunFailureMetadata } from "../../run/schema/runFailureMetadataSchema.js"
+import type { SessionChatState } from "../../session/ui/sessionChatStateCreate.js"
 import { eventFeedCoordinatorContext } from "../eventFeedCoordinatorContext.js"
 import { httpQueryStateCreate } from "../httpQueryStateCreate.js"
-import type { SessionChatState } from "../../session/ui/sessionChatStateCreate.js"
 import { simulateInspectorBackendStateDerive } from "./simulateInspectorBackendStateDerive.js"
 
 type SimulateInspectorAttempt = {

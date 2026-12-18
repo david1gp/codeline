@@ -1,6 +1,5 @@
 import type { Accessor } from "solid-js"
-import { useContext } from "solid-js"
-import { createMemo, untrack } from "solid-js"
+import { createMemo, untrack, useContext } from "solid-js"
 import type { AgentDetailResponse } from "../../agents/api/agentDetailResponseSchema.js"
 import { agentDetailFetch } from "../../agents/client/agentDetailFetch.js"
 import type { AgentConfiguration } from "../../agents/schema/agentConfigurationSchema.js"

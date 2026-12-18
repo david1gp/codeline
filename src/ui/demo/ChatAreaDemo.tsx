@@ -26,6 +26,7 @@ export function ChatAreaDemo(props: { state: ReturnType<typeof demoChatAreaState
         ref={props.state.conversationElementSet}
         class="min-h-0 flex-1 overflow-y-auto overscroll-contain scroll-smooth"
         role="region"
+        // biome-ignore lint/a11y/noNoninteractiveTabindex: keyboard-scrollable region must stay focusable
         tabindex={0}
         aria-label="Sample conversation"
         onScroll={(event) => props.state.conversationScroll(event.currentTarget.scrollTop)}
@@ -72,6 +73,7 @@ export function ChatAreaDemo(props: { state: ReturnType<typeof demoChatAreaState
 
       <div class="pointer-events-none relative z-10 shrink-0 px-4 pb-5 max-[640px]:px-3 max-[640px]:pb-3">
         <div class="pointer-events-auto mx-auto w-full max-w-[780px]">
+          {/* biome-ignore lint/a11y/useAriaPropsSupportedByRole: state attribute kept for demo inspection; form does not support it */}
           <form
             class={[
               "overflow-hidden rounded-[20px] border border-line bg-surface-raised shadow-[0_2px_4px_var(--shadow-color),0_20px_55px_-22px_var(--shadow-color-strong)] transition-[border-color,box-shadow] duration-300 ease-out focus-within:border-accent-border focus-within:shadow-[0_2px_4px_var(--shadow-color),0_22px_60px_-20px_var(--shadow-color-strong)] motion-reduce:transition-none",

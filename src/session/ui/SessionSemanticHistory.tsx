@@ -1,9 +1,9 @@
 import { For, Show } from "solid-js"
 import { Button } from "#ui/interactive/button/Button.jsx"
 import { FinalizedMessage } from "../../message/ui/FinalizedMessage.js"
+import { SessionSemanticStepRow } from "./SessionSemanticStepRow.js"
 import type { SelectedSessionView } from "./selectedSessionView.js"
 import { sessionSemanticHistoryStateCreate } from "./sessionSemanticHistoryStateCreate.js"
-import { SessionSemanticStepRow } from "./SessionSemanticStepRow.js"
 
 export function SessionSemanticHistory(props: { state: SelectedSessionView }) {
   const state = sessionSemanticHistoryStateCreate(props.state.latestAnswer)
@@ -26,6 +26,7 @@ export function SessionSemanticHistory(props: { state: SelectedSessionView }) {
               </p>
             </div>
             <div class="px-4 py-4 max-[760px]:px-3.5">
+              {/* biome-ignore lint/a11y/useValidAriaRole: role is the FinalizedMessage message-author prop, not a DOM ARIA role */}
               <FinalizedMessage content={answer.content} role="assistant" state={state.copyState} />
             </div>
           </section>

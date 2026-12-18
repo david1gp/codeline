@@ -20,7 +20,7 @@ async function writeSkill(
   await fs.mkdir(bundleDirectory, { recursive: true })
   await fs.writeFile(
     path.join(bundleDirectory, "SKILL.md"),
-    [`---`, `name: ${name}`, `description: ${description}`, `---`, body].join("\n"),
+    ["---", `name: ${name}`, `description: ${description}`, "---", body].join("\n"),
     "utf8",
   )
   await Promise.all(

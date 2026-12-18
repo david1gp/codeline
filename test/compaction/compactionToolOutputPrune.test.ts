@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test"
-import { compactionToolOutputPrune } from "../../src/compaction/compactionToolOutputPrune.js"
 import type { CompactionMessage } from "../../src/compaction/compactionMessage.js"
+import { compactionToolOutputPrune } from "../../src/compaction/compactionToolOutputPrune.js"
 
 const toolMessage = (content: string, sequence = 1): CompactionMessage => ({ content, role: "tool", sequence })
 

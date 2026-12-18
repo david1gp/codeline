@@ -1,6 +1,5 @@
-import { flush } from "solid-js"
 import { expect, test } from "bun:test"
-import { createRoot } from "solid-js"
+import { createRoot, flush } from "solid-js"
 import { accountPopoverStateCreate } from "../../../src/identity/ui/accountPopoverStateCreate.js"
 
 test("account popover tracks open state and closes before sign-out", () => {

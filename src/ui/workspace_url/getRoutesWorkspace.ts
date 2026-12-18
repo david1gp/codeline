@@ -1,6 +1,6 @@
 import { lazy } from "solid-js"
 import type { RouteConfig } from "../routeConfig.js"
-import { pageNameWorkspace, type PageNameWorkspace } from "./pageNameWorkspace.js"
+import { type PageNameWorkspace, pageNameWorkspace } from "./pageNameWorkspace.js"
 import { pageRouteWorkspace } from "./pageRouteWorkspace.js"
 
 const WorkspaceRoutePage = lazy(() =>

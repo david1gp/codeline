@@ -21,15 +21,15 @@ accepted by `POST /api/servers/:serverId/agents` and
 `PATCH /api/servers/:serverId/agents/:agentId`, returned by the corresponding agent detail API,
 and resolved at chat execution time. Omitted fields use these exact defaults:
 
-| Property | Default | Validation |
-| --- | ---: | --- |
-| `auto` | `true` | Boolean. |
-| `enabled` | `true` | Boolean. |
-| `maxOverflowRetries` | `1` | Safe integer from `0` through `3`. |
-| `maxSummaryTokens` | `1024` | Positive safe integer; no greater than `reserveOutputTokens`. |
-| `pressureThreshold` | `0.8` | Finite number greater than `0` and at most `1`. |
-| `recentTokenBudget` | `4096` | Positive safe integer. |
-| `reserveOutputTokens` | `2048` | Positive safe integer. |
+| Property              | Default | Validation                                                    |
+| --------------------- | ------: | ------------------------------------------------------------- |
+| `auto`                |  `true` | Boolean.                                                      |
+| `enabled`             |  `true` | Boolean.                                                      |
+| `maxOverflowRetries`  |     `1` | Safe integer from `0` through `3`.                            |
+| `maxSummaryTokens`    |  `1024` | Positive safe integer; no greater than `reserveOutputTokens`. |
+| `pressureThreshold`   |   `0.8` | Finite number greater than `0` and at most `1`.               |
+| `recentTokenBudget`   |  `4096` | Positive safe integer.                                        |
+| `reserveOutputTokens` |  `2048` | Positive safe integer.                                        |
 
 The object is strict: unknown properties are rejected. The model context limit comes from model
 metadata when available and otherwise uses the compaction policy fallback of `128000` tokens. The

@@ -1,6 +1,6 @@
 import * as v from "valibot"
-import { globalSummaryEventSchema } from "../../stream/schema/globalSummaryEventSchema.js"
 import { streamSseFrameSerialize } from "../../stream/api/streamSseFrameSerialize.js"
+import { globalSummaryEventSchema } from "../../stream/schema/globalSummaryEventSchema.js"
 
 const globalSummarySseSerializedEventMaximumBytes = 128 * 1024
 const globalSummarySseEventTypeSchema = v.picklist([

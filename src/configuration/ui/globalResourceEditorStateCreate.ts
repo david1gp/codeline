@@ -1,6 +1,6 @@
-import { createSignalObject } from "#ui/utils/createSignalObject.js"
 import { onCleanup, onSettled } from "solid-js"
-import { globalResourceClientCreate, type GlobalResourceKind } from "../client/globalResourceClientCreate.js"
+import { createSignalObject } from "#ui/utils/createSignalObject.js"
+import { type GlobalResourceKind, globalResourceClientCreate } from "../client/globalResourceClientCreate.js"
 
 type Client = ReturnType<typeof globalResourceClientCreate>
 

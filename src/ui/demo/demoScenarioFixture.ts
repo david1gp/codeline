@@ -1,5 +1,5 @@
-import type { DemoSurfaceFixture } from "./demoSurfaceFixture.js"
 import type { DemoSessionWorkspaceFixture } from "./demoSessionWorkspaceFixture.js"
+import type { DemoSurfaceFixture } from "./demoSurfaceFixture.js"
 import type { DemoWorkspaceFixture } from "./demoWorkspaceFixture.js"
 
 export interface DemoScenarioFixture {
