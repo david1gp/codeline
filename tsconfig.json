@@ -1,6 +1,6 @@
 {
   "compilerOptions": {
-    "target": "ES2026",
+    "target": "ESNext",
     "module": "NodeNext",
     "moduleResolution": "NodeNext",
     "paths": {
@@ -9,7 +9,7 @@
       ]
     },
     "lib": [
-      "ES2026",
+      "ESNext",
       "DOM",
       "DOM.Iterable"
     ],
