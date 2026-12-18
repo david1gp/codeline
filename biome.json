@@ -33,13 +33,6 @@
       }
     }
   },
-  "overrides": [
-    {
-      "includes": ["ui/**"],
-      "assist": { "actions": { "source": { "organizeImports": "off" } } },
-      "linter": { "enabled": false }
-    }
-  ],
   "vcs": { "enabled": true, "clientKind": "git", "useIgnoreFile": true },
   "markdown": { "parser": { "frontmatter": true } }
 }
