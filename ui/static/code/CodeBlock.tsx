@@ -1,7 +1,7 @@
+import { type ComponentProps } from "@solidjs/web"
 import { cn } from "cn"
 import type { Component } from "solid-js"
 import { omit } from "solid-js"
-import { type ComponentProps } from "@solidjs/web"
 
 export interface CodeBlockProps extends ComponentProps<"pre"> {
   data: string | object | unknown[]

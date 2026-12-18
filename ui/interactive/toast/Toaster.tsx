@@ -1,4 +1,4 @@
-import { type Element as JSXElement, For } from "solid-js"
+import { For, type Element as JSXElement } from "solid-js"
 import { Toast } from "#ui/interactive/toast/Toast.jsx"
 import { toasterState } from "#ui/interactive/toast/toasterState.js"
 import { classArr } from "#ui/utils/classArr.js"

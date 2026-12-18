@@ -1,9 +1,9 @@
+import { type ComponentProps } from "@solidjs/web"
 import { cn } from "cn"
 import type { Component } from "solid-js"
 import { omit } from "solid-js"
 import { classesDisabledModifier } from "#ui/classes/classesDisabledModifier.js"
 import { classesInputSurface } from "#ui/input/input/classesInputSurface.js"
-import { type ComponentProps } from "@solidjs/web"
 
 /** Styled native multiline textarea element. */
 export const Textarea: Component<ComponentProps<"textarea">> = (p) => {

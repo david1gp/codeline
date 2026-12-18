@@ -1,4 +1,5 @@
 import { mdiLoading } from "@adaptive-ds/mdi/mdiLoading.js"
+import { type ComponentProps } from "@solidjs/web"
 import { cn } from "cn"
 import { type Component, omit } from "solid-js"
 import { Button } from "#ui/interactive/button/Button.jsx"
@@ -6,7 +7,6 @@ import type { ButtonCvaProps, ButtonVariant } from "#ui/interactive/button/butto
 import { buttonIconCva } from "#ui/interactive/button/buttonIconCva.js"
 import { classesButtonClickAnimation } from "#ui/interactive/button/classesButtonClickAnimation.js"
 import { Icon } from "#ui/static/icon/Icon.jsx"
-import { type ComponentProps } from "@solidjs/web"
 
 export interface ButtonIconProps extends ComponentProps<"button">, ButtonCvaProps {
   // icon

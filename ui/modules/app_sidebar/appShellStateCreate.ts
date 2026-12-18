@@ -1,10 +1,10 @@
 import { createEffect, onSettled, untrack } from "solid-js"
 import type { AppSidebarNavGroup } from "#ui/modules/app_sidebar/AppSidebarNavGroup.js"
-import { createSignalObject, type SignalObject } from "#ui/utils/createSignalObject.js"
 import { appShellCollapseCreate } from "#ui/modules/app_sidebar/appShellCollapseCreate.js"
 import { appShellContentAnimate } from "#ui/modules/app_sidebar/appShellContentAnimate.js"
 import { appShellDrawerCreate } from "#ui/modules/app_sidebar/appShellDrawerCreate.js"
 import { appShellHashParse } from "#ui/modules/app_sidebar/appShellHashParse.js"
+import { createSignalObject, type SignalObject } from "#ui/utils/createSignalObject.js"
 
 export function appShellStateCreate(p: {
   settingsOpen?: SignalObject<boolean>

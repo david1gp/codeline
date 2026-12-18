@@ -2,9 +2,9 @@ import { mdiChevronDown } from "@adaptive-ds/mdi/mdiChevronDown.js"
 import Popover from "@corvu-next/popover"
 import { For, Show, useContext } from "solid-js"
 import { ttt } from "#ui/i18n/ttt.js"
-import { Icon } from "#ui/static/icon/Icon.jsx"
 import { appAreaSwitcherStateCreate } from "#ui/modules/app_sidebar/appAreaSwitcherStateCreate.js"
 import { appSidebarPopoverContext } from "#ui/modules/app_sidebar/appSidebarPopoverContext.js"
+import { Icon } from "#ui/static/icon/Icon.jsx"
 
 export function AppAreaSwitcher(p: {
   areas: { id: string; label: string; icon: string }[]

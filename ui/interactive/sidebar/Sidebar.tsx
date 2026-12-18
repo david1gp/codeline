@@ -1,5 +1,5 @@
 import { debounce } from "@solid-primitives/scheduled"
-import { type Element as JSXElement, onSettled, Show, omit, untrack } from "solid-js"
+import { type Element as JSXElement, omit, onSettled, Show, untrack } from "solid-js"
 import type { CorcuDialogTexts } from "#ui/interactive/dialog/CorcuDialogTexts.js"
 import { SidebarMobileDrawer } from "#ui/interactive/sidebar/SidebarMobileDrawer.jsx"
 import type { SidebarState } from "#ui/interactive/sidebar/SidebarState.jsx"

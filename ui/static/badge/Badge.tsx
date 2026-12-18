@@ -1,7 +1,7 @@
+import { type ComponentProps } from "@solidjs/web"
 import type { Component } from "solid-js"
 import { omit } from "solid-js"
 import { type BadgeVariant, badgeCva1 } from "#ui/static/badge/badgeCva.jsx"
-import { type ComponentProps } from "@solidjs/web"
 
 export interface BadgeProps extends ComponentProps<"div"> {
   variant?: BadgeVariant

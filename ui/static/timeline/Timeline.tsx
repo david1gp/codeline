@@ -1,7 +1,7 @@
+import { type ComponentProps } from "@solidjs/web"
 import { cn } from "cn"
 import type { ParentComponent } from "solid-js"
-import { type Component, type Element as JSXElement, merge, Show, omit } from "solid-js"
-import { type ComponentProps } from "@solidjs/web"
+import { type Component, type Element as JSXElement, merge, omit, Show } from "solid-js"
 
 export interface TimelinePropsItem
   extends Omit<TimelineItemProps, "isActive" | "isActiveBullet" | "isCurrent" | "bulletSize" | "lineSize"> {
