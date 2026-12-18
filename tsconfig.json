@@ -4,18 +4,10 @@
     "module": "NodeNext",
     "moduleResolution": "NodeNext",
     "paths": {
-      "#ui/*": [
-        "./ui/*"
-      ]
+      "#ui/*": ["./ui/*"]
     },
-    "lib": [
-      "ESNext",
-      "DOM",
-      "DOM.Iterable"
-    ],
-    "types": [
-      "bun"
-    ],
+    "lib": ["ESNext", "DOM", "DOM.Iterable"],
+    "types": ["bun"],
     "jsx": "preserve",
     "jsxImportSource": "@solidjs/web",
     "noEmit": true,
@@ -39,21 +31,6 @@
     "noFallthroughCasesInSwitch": true,
     "forceConsistentCasingInFileNames": true
   },
-  "include": [
-    "src",
-    "test",
-    "e2e",
-    "scripts",
-    "playwright.config.ts"
-  ],
-  "exclude": [
-    ".github",
-    ".idea",
-    ".vscode",
-    "build",
-    "dist",
-    "docs",
-    "node_modules",
-    "ops"
-  ]
+  "include": ["src", "test", "e2e", "scripts", "playwright.config.ts"],
+  "exclude": [".github", ".idea", ".vscode", "build", "dist", "docs", "node_modules", "ops"]
 }

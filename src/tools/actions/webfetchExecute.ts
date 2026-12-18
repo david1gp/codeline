@@ -26,10 +26,7 @@ type WebfetchExecuteOptions = {
 type WebfetchAbortKind = "aborted" | "timeout"
 
 type WebfetchBodyReadResult =
-  | { bytes: Uint8Array; type: "complete" }
-  | { type: "aborted" }
-  | { type: "failed" }
-  | { type: "too-large" }
+  { bytes: Uint8Array; type: "complete" } | { type: "aborted" } | { type: "failed" } | { type: "too-large" }
 
 type WebfetchPromiseResult<T> = { type: "complete"; value: T } | { type: "aborted" } | { type: "failed" }
 

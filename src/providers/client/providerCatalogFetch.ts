@@ -15,8 +15,7 @@ type ProviderCatalogFetchDependencies = {
 }
 
 export type ProviderCatalogRepresentation =
-  | { data: ProviderApiCatalogResponse; etag: ApiEtag; revision: ApiRevision; status: 200 }
-  | { status: 304 }
+  { data: ProviderApiCatalogResponse; etag: ApiEtag; revision: ApiRevision; status: 200 } | { status: 304 }
 
 /**
  * Typed conditional `GET /api/providers/catalog` read. It keeps the HTTP status

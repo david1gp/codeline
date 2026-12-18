@@ -855,10 +855,7 @@ test.skipIf(!databaseAvailable)(
     await fs.mkdir(directory, { recursive: true })
     const id = `project-primary-${uuidv7()}`
     const file = path.join(directory, `${id}.md`)
-    await fs.writeFile(
-      file,
-      "---\nmode: primary\nprovider: multisub\nmodel: gpt-6-luna\n---\nOriginal project prompt",
-    )
+    await fs.writeFile(file, "---\nmode: primary\nprovider: multisub\nmodel: gpt-6-luna\n---\nOriginal project prompt")
     try {
       const loadedCatalog = await providerAgentCatalogLoad(path.resolve(import.meta.dir, "../../.."))
       if (!loadedCatalog.success) throw new Error(loadedCatalog.errorMessage)
