@@ -26,7 +26,7 @@ export function ConsentSwitch(p: ConsentSwitchProps) {
     >
       <span
         class={classArr(
-          "inline-block size-5 rounded-full bg-white shadow transition-transform",
+          "inline-block size-5 rounded-full bg-white shadow-sm transition-transform",
           p.checked ? "translate-x-6" : "translate-x-1",
         )}
       />
