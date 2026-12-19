@@ -705,7 +705,7 @@ function GroupHeader(p: {
           }}
           onBlur={(event) => finish(event.currentTarget.value)}
           class={classArr(
-            "app-sidebar-rename w-full h-6 px-1 rounded bg-white dark:bg-black", // layout
+            "app-sidebar-rename w-full h-6 px-1 rounded-sm bg-white dark:bg-black", // layout
             "outline-none ring-1 ring-[var(--app-sidebar-accent,var(--color-blue-500))]", // look
             "text-xs font-semibold text-neutral-950 dark:text-neutral-50", // text, matches the label
           )}
@@ -981,7 +981,7 @@ function NavItemButton(p: NavItemButtonProps) {
                 aria-haspopup={"menu"}
                 class={classArr(
                   // focus-visible, not focus: flyouts auto-focus their first entry on a mouse open, which must not reveal the dots.
-                  "absolute right-1 top-1 size-6 flex items-center justify-center rounded cursor-pointer hover:bg-black/10 dark:hover:bg-white/15 focus-visible:opacity-100 group-hover:opacity-100 group-focus-within:opacity-100 group-has-[:focus-visible]:opacity-100 [@media(hover:none)]:opacity-100",
+                  "absolute right-1 top-1 size-6 flex items-center justify-center rounded-sm cursor-pointer hover:bg-black/10 dark:hover:bg-white/15 focus-visible:opacity-100 group-hover:opacity-100 group-focus-within:opacity-100 group-has-[:focus-visible]:opacity-100 [@media(hover:none)]:opacity-100",
                   menu.open() ? "opacity-100" : "opacity-0",
                 )}
               >
@@ -1086,7 +1086,7 @@ function NavItemButton(p: NavItemButtonProps) {
           }}
           onBlur={(event) => finish(event.currentTarget.value)}
           class={classArr(
-            "app-sidebar-rename min-w-0 flex-1 -mx-1 px-1 h-6 rounded bg-white dark:bg-black", // layout
+            "app-sidebar-rename min-w-0 flex-1 -mx-1 px-1 h-6 rounded-sm bg-white dark:bg-black", // layout
             "outline-none ring-1 ring-[var(--app-sidebar-accent,var(--color-blue-500))] text-sm font-medium", // look
           )}
         />
@@ -1373,7 +1373,7 @@ function SearchField(p: {
         fallback={
           <kbd
             class={classArr(
-              "app-sidebar-kbd shrink-0 px-1.5 rounded font-sans text-xs leading-4 font-semibold", // layout
+              "app-sidebar-kbd shrink-0 px-1.5 rounded-sm font-sans text-xs leading-4 font-semibold", // layout
               "border border-neutral-200 bg-white text-neutral-500 dark:border-white/10 dark:bg-white/10 dark:text-neutral-400", // look
             )}
           >

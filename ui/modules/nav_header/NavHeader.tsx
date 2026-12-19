@@ -44,7 +44,7 @@ export function NavHeader(p: NavHeaderProps) {
   return (
     <header
       class={classArr(
-        "sticky top-0 z-40 w-full border-b border-border bg-background/90 text-foreground backdrop-blur",
+        "sticky top-0 z-40 w-full border-b border-border bg-background/90 text-foreground backdrop-blur-sm",
         p.class,
       )}
       style={p.accentColor ? { "--nav-header-accent": p.accentColor } : undefined}
