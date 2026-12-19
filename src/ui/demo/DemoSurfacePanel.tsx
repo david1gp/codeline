@@ -56,7 +56,7 @@ export function DemoSurfacePanel(props: { fixture: DemoSurfaceFixture }) {
                     <article class="rounded-lg border border-line p-3">
                       <div class="flex items-center gap-2">
                         <strong class="font-mono text-xs">/{skill.label}</strong>
-                        <span class="ml-auto rounded bg-muted px-1.5 py-0.5 font-mono text-xs">{skill.scope}</span>
+                        <span class="ml-auto rounded-sm bg-muted px-1.5 py-0.5 font-mono text-xs">{skill.scope}</span>
                       </div>
                       <p class="mb-3 text-xs leading-5 text-faint">{skill.description}</p>
                       <span
@@ -182,7 +182,7 @@ export function DemoSurfacePanel(props: { fixture: DemoSurfaceFixture }) {
                   <For each={fixture().files}>
                     {(file) => (
                       <div class="flex items-center gap-3 px-3 py-3 text-xs">
-                        <span class="rounded bg-success/10 px-1.5 py-0.5 font-mono text-xs text-success">
+                        <span class="rounded-sm bg-success/10 px-1.5 py-0.5 font-mono text-xs text-success">
                           {file.status}
                         </span>
                         <code class="min-w-0 flex-1 truncate">{file.path}</code>

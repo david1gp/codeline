@@ -208,7 +208,7 @@ export function DemoShell(props: {
                     {(file) => (
                       <div
                         class={[
-                          "flex h-7 items-center gap-2 rounded px-2 text-xs",
+                          "flex h-7 items-center gap-2 rounded-sm px-2 text-xs",
                           { "bg-accent-soft": file.label === props.fixture.activeFile },
                         ]}
                         style={{ "padding-left": `${8 + file.depth * 14}px` }}

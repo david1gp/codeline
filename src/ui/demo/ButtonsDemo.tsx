@@ -84,7 +84,7 @@ export function ButtonsDemo() {
         </Button>
         <Button
           variant="none"
-          class={["rounded px-2! py-1! text-xs text-faint", { "bg-line text-strong": true }]}
+          class={["rounded-sm px-2! py-1! text-xs text-faint", { "bg-line text-strong": true }]}
           aria-pressed="true"
         >
           Preview

@@ -90,7 +90,7 @@ export function ProjectBrowser(props: { compact?: boolean; state: ProjectBrowser
                           }
                         >
                           <span
-                            class="rounded border border-line bg-surface-sunken px-1 py-0.5 text-center font-mono text-xs text-accent"
+                            class="rounded-sm border border-line bg-surface-sunken px-1 py-0.5 text-center font-mono text-xs text-accent"
                             aria-hidden="true"
                           >
                             {presentation.marker}
@@ -141,7 +141,7 @@ export function ProjectBrowser(props: { compact?: boolean; state: ProjectBrowser
                       {tab.path.split("/").at(-1)}
                     </Button>
                     <ButtonIconOnly
-                      class="mr-1 rounded p-1 hover:bg-line hover:text-strong"
+                      class="mr-1 rounded-sm p-1 hover:bg-line hover:text-strong"
                       icon={applicationIcon.close}
                       iconClass="size-3 fill-current dark:fill-current"
                       variant="none"
@@ -184,7 +184,7 @@ export function ProjectBrowser(props: { compact?: boolean; state: ProjectBrowser
                               <Button
                                 variant="none"
                                 class={[
-                                  "rounded px-2! py-1! text-xs capitalize text-faint",
+                                  "rounded-sm px-2! py-1! text-xs capitalize text-faint",
                                   { "bg-line text-strong": state.displayMode() === mode },
                                 ]}
                                 aria-pressed={state.displayMode() === mode ? "true" : "false"}

@@ -14,7 +14,7 @@ export function ProjectGitPanel(props: { state: ProjectGitPanelView }) {
           <p class="m-0 mt-1 text-xs text-faint">Local branches in this project repository only.</p>
         </div>
         <Show when={state.status()?.branch} fallback={<span class="text-xs text-faint">Detached HEAD</span>}>
-          {(branch) => <code class="rounded bg-surface-raised px-2 py-1 text-xs text-accent">{branch()}</code>}
+          {(branch) => <code class="rounded-sm bg-surface-raised px-2 py-1 text-xs text-accent">{branch()}</code>}
         </Show>
       </header>
 
@@ -93,7 +93,7 @@ export function ProjectGitPanel(props: { state: ProjectGitPanelView }) {
                               <span class="text-xs uppercase text-success">Current</span>
                             </Show>
                             <button
-                              class="rounded border border-line px-2 py-1 text-xs text-accent disabled:cursor-not-allowed disabled:opacity-40"
+                              class="rounded-sm border border-line px-2 py-1 text-xs text-accent disabled:cursor-not-allowed disabled:opacity-40"
                               type="button"
                               disabled={
                                 branch.isCurrent ||
@@ -129,7 +129,7 @@ export function ProjectGitPanel(props: { state: ProjectGitPanelView }) {
                           </label>
                           <input
                             id={`rename-${branch.name}`}
-                            class="min-w-0 flex-1 basis-0 rounded border border-line-strong bg-surface px-2 py-1 text-xs text-strong"
+                            class="min-w-0 flex-1 basis-0 rounded-sm border border-line-strong bg-surface px-2 py-1 text-xs text-strong"
                             name="newBranch"
                             value={branch.name}
                             required

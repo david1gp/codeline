@@ -96,7 +96,7 @@ export function SelectedSession(props: {
             {(_session) => (
               <div class="min-w-0 flex-1 overflow-x-hidden overflow-y-auto bg-surface-sunken px-5 pt-5 pb-4 max-[760px]:px-3 max-[760px]:pt-3">
                 <div class="mx-auto w-full max-w-[900px] min-w-0">
-                  <header class="sticky top-0 z-10 mb-5 rounded-2xl border border-line bg-surface-raised/95 px-4 py-3 shadow-[0_1px_2px_var(--shadow-color),0_10px_30px_-22px_var(--shadow-color-strong)] backdrop-blur max-[760px]:rounded-xl max-[760px]:px-3">
+                  <header class="sticky top-0 z-10 mb-5 rounded-2xl border border-line bg-surface-raised/95 px-4 py-3 shadow-[0_1px_2px_var(--shadow-color),0_10px_30px_-22px_var(--shadow-color-strong)] backdrop-blur-sm max-[760px]:rounded-xl max-[760px]:px-3">
                     <div class="flex min-w-0 items-center justify-between gap-3 text-lg font-semibold tracking-[-0.025em]">
                       <div class="min-w-0 flex-1">
                         <Show

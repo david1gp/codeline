@@ -45,7 +45,7 @@ export function GlobalAgentPresetEditor() {
               <div class="grid gap-1">
                 <strong>{label}</strong>
                 <div
-                  class="flex min-h-10 flex-wrap gap-2 rounded border border-line p-2"
+                  class="flex min-h-10 flex-wrap gap-2 rounded-sm border border-line p-2"
                   ref={(el) =>
                     state.dragListAttach(
                       el,
@@ -57,7 +57,7 @@ export function GlobalAgentPresetEditor() {
                 >
                   <For each={state.document()?.categories[category].sets || []}>
                     {(set) => (
-                      <span data-drag-member class="cursor-grab rounded bg-surface-hover px-2 py-1 text-sm">
+                      <span data-drag-member class="cursor-grab rounded-sm bg-surface-hover px-2 py-1 text-sm">
                         {set.name}
                       </span>
                     )}
@@ -96,7 +96,7 @@ export function GlobalAgentPresetEditor() {
                   {/* biome-ignore lint/a11y/useAriaPropsSupportedByRole: role="group" would change what assistive tech announces; markup kept as before */}
                   <div
                     aria-label="Preset sets drop zone"
-                    class="flex min-h-12 flex-wrap gap-2 rounded border border-line p-2"
+                    class="flex min-h-12 flex-wrap gap-2 rounded-sm border border-line p-2"
                     ref={(el) =>
                       state.dragListAttach(el, "preset", preset().id, () =>
                         categories.flatMap(({ category, field }) => preset()[field].map((id) => `${category}:${id}`)),
@@ -113,7 +113,7 @@ export function GlobalAgentPresetEditor() {
                       )}
                     >
                       {(item) => (
-                        <span data-drag-member class="cursor-grab rounded bg-surface-hover px-2 py-1 text-sm">
+                        <span data-drag-member class="cursor-grab rounded-sm bg-surface-hover px-2 py-1 text-sm">
                           {item.category}: {item.name}
                         </span>
                       )}
@@ -128,7 +128,7 @@ export function GlobalAgentPresetEditor() {
                   <label for="preset-agent">Execution agent (required)</label>
                   <select
                     id="preset-agent"
-                    class="rounded border border-line bg-surface p-2"
+                    class="rounded-sm border border-line bg-surface p-2"
                     value={state.executionAgentId()}
                     onChange={state.agentInput}
                     disabled={state.busy()}
@@ -146,7 +146,7 @@ export function GlobalAgentPresetEditor() {
                   <label for="preset-model">Model (required)</label>
                   <select
                     id="preset-model"
-                    class="rounded border border-line bg-surface p-2"
+                    class="rounded-sm border border-line bg-surface p-2"
                     value={state.modelId()}
                     onChange={state.modelInput}
                     disabled={state.busy() || state.modelOptions().length === 0}
@@ -228,7 +228,7 @@ export function GlobalAgentPresetEditor() {
                       <label for="preset-subagent">Global subagent</label>
                       <select
                         id="preset-subagent"
-                        class="rounded border border-line bg-surface p-2"
+                        class="rounded-sm border border-line bg-surface p-2"
                         value={state.newResource()}
                         onChange={state.resourceInput}
                         disabled={!state.agentsLoaded() || state.busy()}
