@@ -43,7 +43,7 @@ export function FeatureGridSection(p: FeatureGridSectionProps) {
           <span>{p.title}</span>
           <a
             href={`#${p.id}`}
-            class="opacity-0 group-hover:opacity-100 p-1 rounded hidden sm:flex"
+            class="opacity-0 group-hover:opacity-100 p-1 rounded-[0.25rem] hidden sm:flex"
             title="Link to this section"
           >
             <Icon

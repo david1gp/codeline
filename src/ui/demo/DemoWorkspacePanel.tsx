@@ -13,13 +13,13 @@ export function DemoWorkspacePanel(props: {
       <section class="border-line border-b" aria-label="Project file tree">
         <div class="flex h-9 items-center gap-1 border-line-subtle border-b px-2">
           <strong class="mr-auto text-xs">Project files</strong>
-          <button type="button" onClick={state.uploadOpen} class="rounded px-2 py-1 text-xs hover:bg-accent-soft">
+          <button type="button" onClick={state.uploadOpen} class="rounded-sm px-2 py-1 text-xs hover:bg-accent-soft">
             ↑ Upload
           </button>
-          <button type="button" onClick={state.refresh} class="rounded px-2 py-1 text-xs hover:bg-accent-soft">
+          <button type="button" onClick={state.refresh} class="rounded-sm px-2 py-1 text-xs hover:bg-accent-soft">
             ↻ Refresh
           </button>
-          <button type="button" onClick={state.collapseAll} class="rounded px-2 py-1 text-xs hover:bg-accent-soft">
+          <button type="button" onClick={state.collapseAll} class="rounded-sm px-2 py-1 text-xs hover:bg-accent-soft">
             Collapse
           </button>
         </div>
@@ -34,7 +34,7 @@ export function DemoWorkspacePanel(props: {
                 <button
                   type="button"
                   class={[
-                    "flex h-7 w-full items-center gap-2 rounded border-0 bg-transparent pr-2 text-left text-xs hover:bg-surface-hover",
+                    "flex h-7 w-full items-center gap-2 rounded-sm border-0 bg-transparent pr-2 text-left text-xs hover:bg-surface-hover",
                     { "bg-accent-soft": item.tabId === props.state.activeTabId() },
                   ]}
                   style={{ "padding-left": `${7 + item.depth * 14}px` }}
@@ -55,7 +55,7 @@ export function DemoWorkspacePanel(props: {
                   <Show when={item.status}>
                     <span
                       class={[
-                        "rounded px-1 font-mono text-xs font-bold",
+                        "rounded-sm px-1 font-mono text-xs font-bold",
                         {
                           "bg-danger-soft text-danger": item.status === "conflict",
                           "bg-success-soft text-success": item.status === "added" || item.status === "uploaded",
@@ -123,7 +123,7 @@ export function DemoWorkspacePanel(props: {
             <button
               type="button"
               class={[
-                "rounded border border-code-preview-line px-1.5 py-1",
+                "rounded-sm border border-code-preview-line px-1.5 py-1",
                 { "bg-code-preview-selected text-code-preview-foreground": state.mode() === "preview" },
               ]}
               onClick={() => state.modeSelect("preview")}
@@ -135,7 +135,7 @@ export function DemoWorkspacePanel(props: {
           <button
             type="button"
             class={[
-              "rounded border border-code-preview-line px-1.5 py-1",
+              "rounded-sm border border-code-preview-line px-1.5 py-1",
               { "bg-code-preview-selected text-code-preview-foreground": state.mode() === "source" },
             ]}
             onClick={() => state.modeSelect("source")}
@@ -147,7 +147,7 @@ export function DemoWorkspacePanel(props: {
             <button
               type="button"
               class={[
-                "rounded border border-code-preview-line px-1.5 py-1",
+                "rounded-sm border border-code-preview-line px-1.5 py-1",
                 { "bg-code-preview-selected text-code-preview-foreground": state.mode() === "diff" },
               ]}
               onClick={() => state.modeSelect("diff")}
@@ -159,14 +159,14 @@ export function DemoWorkspacePanel(props: {
           <button
             type="button"
             onClick={state.mentionInsert}
-            class="rounded border border-code-preview-line px-1.5 py-1 text-code-preview-accent"
+            class="rounded-sm border border-code-preview-line px-1.5 py-1 text-code-preview-accent"
           >
             @ Mention
           </button>
           <button
             type="button"
             onClick={state.downloadPrepare}
-            class="rounded border border-code-preview-line px-1.5 py-1"
+            class="rounded-sm border border-code-preview-line px-1.5 py-1"
           >
             ↓ Download
           </button>

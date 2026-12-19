@@ -2,7 +2,7 @@ import { For, Show } from "solid-js"
 import { Button } from "#ui/interactive/button/Button.jsx"
 import type { ChatCommandComposerView } from "./chatCommandView.js"
 
-const metaClass = "rounded border border-line-subtle px-1 py-px text-xs text-faint"
+const metaClass = "rounded-sm border border-line-subtle px-1 py-px text-xs text-faint"
 
 /**
  * Slash-command autocomplete list and detail preview for the composer. The view

@@ -135,7 +135,7 @@ export function NoteWorkspacePage(props: { state: NoteWorkspaceScreenView }) {
       >
         <h2 class="mt-0 mb-3 font-mono text-xs font-semibold tracking-[0.08em] text-faint uppercase">Preview</h2>
         <div
-          class="rounded-xl border border-line bg-surface p-4 text-sm leading-6 text-strong [&>*:first-child]:mt-0 [&>*:last-child]:mb-0 [&_a]:text-accent [&_a]:underline [&_code]:rounded [&_code]:bg-line-subtle [&_code]:px-1 [&_code]:font-mono [&_pre]:overflow-x-auto [&_pre]:rounded-lg [&_pre]:bg-surface-sunken [&_pre]:p-3"
+          class="rounded-xl border border-line bg-surface p-4 text-sm leading-6 text-strong [&>*:first-child]:mt-0 [&>*:last-child]:mb-0 [&_a]:text-accent [&_a]:underline [&_code]:rounded-sm [&_code]:bg-line-subtle [&_code]:px-1 [&_code]:font-mono [&_pre]:overflow-x-auto [&_pre]:rounded-lg [&_pre]:bg-surface-sunken [&_pre]:p-3"
           innerHTML={state.isPreviewEmpty() ? "<p>Nothing to preview yet.</p>" : state.previewHtml()}
         />
 

@@ -45,12 +45,12 @@ export function GlobalAgentSetEditor(props: { category: GlobalAgentPresetResourc
           <div class="grid gap-1">
             <strong>Resource catalog</strong>
             <div
-              class="flex flex-wrap gap-2 min-h-10 rounded border border-line p-2"
+              class="flex flex-wrap gap-2 min-h-10 rounded-sm border border-line p-2"
               ref={(el) => state.dragListAttach(el, "catalog", "catalog", state.availableNames)}
             >
               <For each={state.availableNames()}>
                 {(resource) => (
-                  <span data-drag-member class="cursor-grab rounded bg-surface-hover px-2 py-1 font-mono text-sm">
+                  <span data-drag-member class="cursor-grab rounded-sm bg-surface-hover px-2 py-1 font-mono text-sm">
                     {resource}
                   </span>
                 )}
@@ -65,7 +65,7 @@ export function GlobalAgentSetEditor(props: { category: GlobalAgentPresetResourc
                   {/* biome-ignore lint/a11y/useAriaPropsSupportedByRole: role="group" would change what assistive tech announces; markup kept as before */}
                   <div
                     aria-label={`${set.name} members drop zone`}
-                    class="flex min-h-12 flex-wrap gap-2 rounded border border-line p-2"
+                    class="flex min-h-12 flex-wrap gap-2 rounded-sm border border-line p-2"
                     ref={(el) =>
                       state.dragListAttach(el, "set", set.id, () =>
                         state.document()
@@ -92,7 +92,10 @@ export function GlobalAgentSetEditor(props: { category: GlobalAgentPresetResourc
                       }
                     >
                       {(resource) => (
-                        <span data-drag-member class="cursor-grab rounded bg-surface-hover px-2 py-1 font-mono text-sm">
+                        <span
+                          data-drag-member
+                          class="cursor-grab rounded-sm bg-surface-hover px-2 py-1 font-mono text-sm"
+                        >
                           {resource}
                         </span>
                       )}
@@ -179,7 +182,7 @@ export function GlobalAgentSetEditor(props: { category: GlobalAgentPresetResourc
                         <label for="set-subagent">Global subagent</label>
                         <select
                           id="set-subagent"
-                          class="rounded border border-line bg-surface p-2"
+                          class="rounded-sm border border-line bg-surface p-2"
                           value={state.newResource()}
                           onChange={state.resourceInput}
                           disabled={!state.agentsLoaded() || state.busy()}

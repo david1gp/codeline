@@ -32,7 +32,7 @@ export function GlobalSubagentsViewer() {
         <ul class="m-0 grid list-none gap-2 p-0">
           <For each={state.agents()} fallback={<li>No global agents found.</li>}>
             {(agent) => (
-              <li class="rounded border border-line p-3">
+              <li class="rounded-sm border border-line p-3">
                 <strong class="font-mono">{agent.id}</strong>{" "}
                 <span class="text-faint text-sm">
                   {agent.mode === "primary" ? "Primary only" : "Subagent"}

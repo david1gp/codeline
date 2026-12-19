@@ -945,7 +945,7 @@ function NavItemButton(p: NavItemButtonProps) {
                       event.stopPropagation()
                     }}
                     onClick={() => action.onClick()}
-                    class="flex size-6 items-center justify-center rounded hover:bg-black/10 dark:hover:bg-white/15 disabled:opacity-40"
+                    class="flex size-6 items-center justify-center rounded-[0.25rem] hover:bg-black/10 dark:hover:bg-white/15 disabled:opacity-40"
                   >
                     <Icon path={action.icon} class="size-4" />
                   </button>
@@ -1387,7 +1387,7 @@ function SearchField(p: {
           title={ttt("Clear search")}
           aria-label={ttt("Clear search")}
           class={
-            "flex items-center justify-center shrink-0 size-5 rounded cursor-pointer hover:bg-black/10 dark:hover:bg-white/10"
+            "flex items-center justify-center shrink-0 size-5 rounded-[0.25rem] cursor-pointer hover:bg-black/10 dark:hover:bg-white/10"
           }
         >
           <Icon path={mdiClose} class={"size-3.5"} />

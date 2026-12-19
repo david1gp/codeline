@@ -205,7 +205,7 @@ export function CookieBanner(p: CookieBannerProps) {
                 </Show>
               </div>
 
-              <div class="sticky bottom-0 border-t border-slate-200 bg-white/95 p-4 backdrop-blur sm:p-5 dark:border-neutral-700 dark:bg-neutral-900/95">
+              <div class="sticky bottom-0 border-t border-slate-200 bg-white/95 p-4 backdrop-blur-sm sm:p-5 dark:border-neutral-700 dark:bg-neutral-900/95">
                 <div class="grid gap-2 sm:grid-cols-3">
                   <Button
                     variant={buttonVariant.outline}

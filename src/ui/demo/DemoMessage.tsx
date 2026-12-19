@@ -75,7 +75,7 @@ export function DemoMessage(props: { message: DemoScenarioFixture["messages"][nu
         <Match when={props.message.kind === "attachment"}>
           <div class="overflow-hidden rounded-xl border border-accent-border bg-accent-soft p-2">
             <div class="grid aspect-[16/7] place-items-center rounded-lg bg-[linear-gradient(135deg,var(--accent-soft),var(--danger-soft))]">
-              <div class="rounded-lg border border-line bg-surface/75 px-5 py-4 text-center shadow-sm backdrop-blur">
+              <div class="rounded-lg border border-line bg-surface/75 px-5 py-4 text-center shadow-sm backdrop-blur-sm">
                 <span class="block font-mono text-2xl text-accent">▧</span>
                 <strong class="mt-1 block text-xs">{props.message.body}</strong>
               </div>
@@ -115,7 +115,7 @@ export function DemoMessage(props: { message: DemoScenarioFixture["messages"][nu
           <span>{props.message.detail}</span>
         </Show>
         <For each={props.message.actions}>
-          {(action) => <span class="rounded px-1.5 py-0.5 text-faint group-hover:bg-surface-hover">{action}</span>}
+          {(action) => <span class="rounded-sm px-1.5 py-0.5 text-faint group-hover:bg-surface-hover">{action}</span>}
         </For>
       </div>
     </article>
