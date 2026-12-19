@@ -8,7 +8,6 @@ import { databaseSchema } from "../src/database/databaseSchema.js"
 import { exampleDataSeed } from "../src/database/exampleDataSeed.js"
 import { openLibsql } from "../src/database/openLibsql.js"
 import { providerAgentCatalogLoad } from "../src/providers/catalog/providerAgentCatalogLoad.js"
-import { managedDatabaseConsumersStop } from "./managedDatabaseConsumersStop.js"
 import { managedDatabaseResetLockRun } from "./managedDatabaseResetLockRun.js"
 import { oidcEnvironmentConfigurationResolve } from "./oidcEnvironmentConfigurationResolve.js"
 
@@ -56,14 +55,6 @@ if (reset && Bun.env.CODELINE_MANAGED_DATABASE_RESET_LOCK_HELD !== "1") {
     process.exit(1)
   }
   process.exit(lock.data)
-}
-
-if (reset) {
-  const consumers = managedDatabaseConsumersStop()
-  if (!consumers.success) {
-    console.error(consumers.errorMessage)
-    process.exit(1)
-  }
 }
 
 const configurationStoreResult = await configurationStoreCreate({

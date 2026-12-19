@@ -33,7 +33,6 @@ export default defineConfig(({ mode }) => {
     server: {
       port: uiPort,
       strictPort: true,
-      allowedHosts: ["codeline-preview.david-siewert.com"],
       proxy: {
         ...(oidcCallbackPath === undefined
           ? {}
